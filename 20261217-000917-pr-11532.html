@@ -244,6 +244,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>The PR stops the WSL docker proxy from emptying a bind-mounted file by opening the placeholder without <code>O_TRUNC</code>. It also unmounts what a failed start mounted, returns an error instead of panicking when a stat fails, and releases the entries of a failed create. The data-loss fix and the rest are correct. But the new <code>O_RDONLY</code> open still opens whatever is mounted on the placeholder, and when that is a FIFO, the request blocks forever. <code>O_EXCL</code> avoids opening it.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code changed since this review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The findings below were addressed on 2026-12-17 by rebasing the branch: fixups folded into four of its commits, plus a new commit on top. The cited lines and SHAs no longer match the branch head.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -414,6 +420,7 @@ index c92fb5a98..3e5d8e000 100644
  	bindManager := &amp;bindManager{
  		mountRoot: t.TempDir(),</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed with <code>O_CREATE|O_EXCL</code>, treating EEXIST as done, plus <code>TestPrepareMountPathDoesNotOpenFIFO</code>, folded into <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/eaa1a328e"><code>eaa1a328e</code></a> &quot;Keep the WSL docker proxy from emptying bind-mounted files&quot; (message reworded to match).</p>
     </div>
     <div class="card card-important" data-file="src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux.go">
       <div class="finding-title" id="I2">
@@ -454,6 +461,7 @@ index 44c6b5d91..b77b7e49b 100644
  	(*contextValue)[contextKey] = &amp;mounted
  	for bindKey, target := range mapping {</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/b392d4b56"><code>b392d4b56</code></a>. The comment now says that for a bind that is not mounted, dockerd gets only the placeholder path; the patch&#39;s wording still implied a start.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -539,6 +547,7 @@ time=&quot;2026-12-17T00:27:44-07:00&quot; level=warning msg=&quot;Could not fin
 FAIL</code></pre>
       </details>
     <p>Fix: Add &quot;unless the proxy restarts first&quot; to the comment. Alternatively, <code>persist</code> could skip entries with an empty <code>ContainerID</code>, which would make the old &quot;empty mounts are not written&quot; comment true.</p>
+    <p><strong>Outcome:</strong> Fixed by the alternative: <code>persist</code> leaves out entries without a ContainerID, in the new commit <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/70903d336"><code>70903d336</code></a> &quot;Leave reserved bind mounts out of the proxy&#39;s state file&quot;, with a check in <code>TestBindManagerPersist</code>.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux_test.go">
       <div class="finding-title" id="S2">
@@ -556,6 +565,7 @@ FAIL</code></pre>
 }</code></pre>
     <p>If the munger fails before <code>makeMount</code> runs, for example on a fixture that no longer parses, <code>entries</code> stays empty and the test passes without reaching <code>releaseMounts</code>.</p>
     <p>Fix: <code>assert.ErrorIs(t, err, os.ErrNotExist)</code>. <code>prepareMountPath</code> wraps the stat error with <code>%w</code>.</p>
+    <p><strong>Outcome:</strong> Fixed as proposed, folded into <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/03e4645f5"><code>03e4645f5</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux_test.go">
       <div class="finding-title" id="S3">
@@ -576,6 +586,7 @@ FAIL</code></pre>
 	assert.NoError(t, err)</code></pre>
     <p>These <code>require</code> calls run after the real bind mount and before the response munger removes it, so a failure stops the test with the mount still in place, and <code>t.TempDir</code>&#39;s cleanup then has to remove a directory that is still mounted. The checks they replaced used <code>assert</code>.</p>
     <p>Fix: Use <code>assert.NoError</code> and compare only when both calls succeed, or compare with <code>os.SameFile</code>.</p>
+    <p><strong>Outcome:</strong> Fixed with both: <code>os.Stat</code> checked by <code>assert.NoError</code>, then <code>os.SameFile</code>, folded into <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f9a282ff6"><code>f9a282ff6</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux_test.go">
       <div class="finding-title" id="S4">
@@ -595,6 +606,7 @@ FAIL</code></pre>
 				ContainerID: &quot;container-id&quot;,</code></pre>
     <p><code>TestContainersStart</code> is the only test that mounts for real, and it binds a directory. The data-loss fix is on the file path, where the tests use a symlink in place of the mount.</p>
     <p>Fix: Add a regular file to the entries in <code>TestContainersStart</code>, and check its contents after the start request and after the response.</p>
+    <p><strong>Outcome:</strong> Declined: the test runs only as root, which CI does not, and the symlink stand-in tests cover the open flags without root.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -609,6 +621,7 @@ FAIL</code></pre>
       <li>The three recorded open items (<code>ModifyResponse</code> skipped on a transport failure, overlapping requests for one container, the Director forwarding after a munger failure) came up again, restated as recorded. <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
       <li><strong>(future)</strong> A start whose mount failed can still start the container, when the placeholder exists or dockerd creates it for a <code>-v</code> bind. The container then gets an empty placeholder in place of the user&#39;s bind, and the client gets no warning. That adds weight to the recorded item about the Director forwarding after a munger failure. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
     </ul>
+    <p><strong>Outcome:</strong> All six declined for this PR. The first three predate it and the <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> plan covers them; the last three go with the open items on the Director, transport failures and overlapping requests, to be decided after this review.</p>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
       <li><strong>(in-scope)</strong> Publishing <code>mounted</code> before the loop and adding each bind only after its mount succeeds makes the response unmount exactly what this request mounted. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
