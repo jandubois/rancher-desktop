@@ -244,6 +244,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>All five round 1 fixes hold. Creating the placeholder with <code>O_EXCL</code> leaves an existing placeholder, and anything mounted on it, unopened, and <code>persist</code> now leaves reservations out of the state file. No reviewer found a defect in the code. Two commit messages overstate the old leak: they say nothing ever removed the reserved entries, but before this PR each successful container delete did. Rewording those two messages is the only fix needed.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code changed since this review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>On 2026-12-17 a rebase of the branch addressed the findings below. It folded a test fixup into one commit and reworded two commit messages, so the cited lines and SHAs no longer match the branch head.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -303,6 +309,7 @@ $ sh .scratch/reservation.sh 409
       </details>
     <p>Fix: In <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/03e4645f5"><code>03e4645f5</code></a>, replace &quot;The proxy never removed them, so the next&quot; with &quot;The next&quot;. Then add &quot;until a container delete dropped them&quot; after &quot;every later start of the proxy loaded them back&quot; in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/03e4645f5"><code>03e4645f5</code></a>, and after &quot;every later write saved them again&quot; in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/70903d336"><code>70903d336</code></a>.</p>
     <p>No patch: the fix rewords two commit messages, which takes a rebase, not a change to the tree.</p>
+    <p><strong>Outcome:</strong> Fixed as proposed, except that both messages say &quot;until a delete of any container dropped them&quot;, since the container the entries were reserved for was never created. The reworded commits are <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/c13ea3daf"><code>c13ea3daf</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6affe3d71"><code>6affe3d71</code></a>.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -327,6 +334,7 @@ $ sh .scratch/reservation.sh 409
 	assert.NoFileExists(t, mounted[0])</code></pre>
     <p><code>TestContainersStartUnmountsAfterPartialFailure</code> and <code>TestContainersStartResponseUnmountsAfterFailure</code> accept any error, at lines 415 and 446. The first still passes if <code>prepareMountPath</code> fails on the second bind instead of the injected mount failure, since <code>mounted</code> still holds one entry. Round 1 fixed the same pattern only in <code>TestContainersCreateReleasesMountsOnFailure</code>. Codex had raised all three tests in round 1, and the consolidated finding named only that one.</p>
     <p>Fix: Give each fake its own sentinel (<code>mountErr := errors.New(&quot;injected mount failure&quot;)</code>, returned in place of the <code>fmt.Errorf</code> at lines 390 and 431) and assert <code>assert.ErrorIs(t, err, mountErr)</code>. The <code>%w</code> wrapping at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/70903d3363a2598a5ff0ebd23ccf93802b16bcc0/src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux.go#L394"><code>containers_create_linux.go:394</code></a> and <code>:435</code> and the <code>errors.Join</code> at <code>:421</code> keep the sentinel reachable. Add the <code>errors</code> import. The mount half compiles under <code>GOOS=linux go vet</code>; it was not run, since the test file builds only on Linux.</p>
+    <p><strong>Outcome:</strong> Fixed as proposed, folded into <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/d35aa8e6b"><code>d35aa8e6b</code></a> &quot;Unmount the proxy&#39;s bind mounts after a partial failure&quot;.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -334,8 +342,8 @@ $ sh .scratch/reservation.sh 409
     <div class="card card-design">
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
-      <li><strong>(future)</strong> The cleanup after a partial mount failure works only because the Director forwards a request whose munger failed. <code>mungeContainersStartRequest</code> publishes <code>mounted</code> before the loop and returns on the first failure; only the response munger unmounts, and it runs because <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/70903d3363a2598a5ff0ebd23ccf93802b16bcc0/src/go/wsl-helper/pkg/dockerproxy/serve.go#L95-L101"><code>serve.go:95-101</code></a> logs the error and forwards the request. The recorded follow-up that stops the Director from forwarding has to unmount <code>mounted</code> in the request munger&#39;s error path too, or this PR&#39;s leak returns. <span class="pill pill-claude">Claude Opus 5.5</span></li>
-      <li><strong>(future)</strong> An empty container ID means two things: a reservation, and a container that an inspect could not find. The delete response always resolves to the empty ID, so a deleted container&#39;s own entries never leave the state file, and the delete drops every reservation in flight. This predates the PR and is the mechanism behind I1; the planned delete-ID fix covers it. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>(future)</strong> The cleanup after a partial mount failure works only because the Director forwards a request whose munger failed. <code>mungeContainersStartRequest</code> publishes <code>mounted</code> before the loop and returns on the first failure; only the response munger unmounts, and it runs because <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/70903d3363a2598a5ff0ebd23ccf93802b16bcc0/src/go/wsl-helper/pkg/dockerproxy/serve.go#L95-L101"><code>serve.go:95-101</code></a> logs the error and forwards the request. The recorded follow-up that stops the Director from forwarding has to unmount <code>mounted</code> in the request munger&#39;s error path too, or this PR&#39;s leak returns. <span class="pill pill-claude">Claude Opus 5.5</span> <strong>Outcome:</strong> Skipped; tracked in pending-work, whose Director item now says its fix must unmount what the request munger already mounted.</li>
+      <li><strong>(future)</strong> An empty container ID means two things: a reservation, and a container that an inspect could not find. The delete response always resolves to the empty ID, so a deleted container&#39;s own entries never leave the state file, and the delete drops every reservation in flight. This predates the PR and is the mechanism behind I1; the planned delete-ID fix covers it. <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> Skipped; it predates the PR, and the <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> plan&#39;s delete-ID fix, tracked in pending-work, covers it.</li>
     </ul>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
