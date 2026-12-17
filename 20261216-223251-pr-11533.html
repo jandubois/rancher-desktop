@@ -244,6 +244,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>The PR deletes the OpenSSL hash symlinks in <code>/etc/ssl/certs</code> before Rancher Desktop installs the host&#39;s CA certificates, and on WSL it installs them before the step that runs <code>mkcert -install</code>. The fix is sound, since <code>update-ca-certificates</code> recreates the symlinks right after. Two things need fixing before merge. The new BATS file fails shellcheck, so the <code>test</code> job is red, and the test would still pass if the <code>-L</code> guard that protects regular files were removed.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code Changed Since This Review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The findings below cite the reviewed head <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f3422d05a"><code>f3422d05a</code></a>. The fixes for I1, I2, S1 and S2 were folded into the PR&#39;s two commits, now <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/1ac591ad5"><code>1ac591ad5</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6a8bcc3a8"><code>6a8bcc3a8</code></a>, so the cited lines in <code>backendHelper.ts</code> and <code>ca-certificates.bats</code> have changed.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -322,6 +328,7 @@ index 6d48b66a4..f7a84e218 100644
          set -o errexit
          cd /usr/local/share/ca-certificates</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6a8bcc3a8"><code>6a8bcc3a8</code></a> with this directive; shellcheck 0.10.0 with CI&#39;s flags fails the old file and passes the new one.</p>
     </div>
     <div class="card card-important" data-file="bats/tests/containers/ca-certificates.bats">
       <div class="finding-title" id="I2">
@@ -410,6 +417,7 @@ index 6d48b66a4..7baa94f0a 100644
 +    rdshell test -f /etc/ssl/certs/00000000.0
  }</code></pre>
       </details>
+    <p><strong>Outcome:</strong> test written in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6a8bcc3a8"><code>6a8bcc3a8</code></a> as patched, with the comment scoped to <code>/etc/ssl/certs</code>. <code>00000000.0</code> also matches S1&#39;s narrower glob, so the check still fails if the guard goes. The BATS file has not run on a VM since.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -432,6 +440,7 @@ const STATIC_SPIN_OPERATOR_CHART = `${ STATIC_DIR }/spin-operator.tgz`;
 </code></pre>
     <p><code>c_rehash.c</code> only recognizes a hash link whose suffix is a number or <code>r</code> and a number (<code>handle_symlink</code> rejects anything else). The <code>.*</code> suffix also matches a symlink that someone placed in <code>/etc/ssl/certs</code> by hand, such as <code>0123abcd.pem</code> or <code>deadbeef.crt</code>, and <code>update-ca-certificates</code> doesn&#39;t recreate it. Few users would have one.</p>
     <p>Fix: list the two link forms, <code>/etc/ssl/certs/&lt;8 hex&gt;.[0-9]* /etc/ssl/certs/&lt;8 hex&gt;.r[0-9]*</code>. On a fixture run with <code>/bin/sh</code>, that version, combined with S2&#39;s fix, keeps <code>0123abcd.pem</code> and <code>deadbeef.crt</code>, deletes <code>.0</code>, <code>.12</code> and <code>.r1</code>, and exits 0 when nothing matches.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/1ac591ad5"><code>1ac591ad5</code></a> with the two globs. A glob can&#39;t say &quot;digits only&quot;, so a symlink such as <code>deadbeef.0.bak</code> still matches; the comment at <code>backendHelper.ts</code> says what the globs match.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/backendHelper.ts">
       <div class="finding-title" id="S2">
@@ -451,6 +460,7 @@ const STATIC_CERT_MANAGER_CHART = `${ STATIC_DIR }/cert-manager.tgz`;
 const STATIC_SPIN_OPERATOR_CHART = `${ STATIC_DIR }/spin-operator.tgz`;</code></pre>
     <p>At the merge-base, a failed <code>rm -f .../rd-*.crt</code> made <code>execCommand</code> throw. Now the <code>;</code> discards that status and the loop&#39;s status wins, so the start goes on with old certificates still in place. A failed <code>rm -f</code> as root takes something unusual, such as a directory named <code>rd-1.crt</code>.</p>
     <p>Fix: start the command with <code>set -o errexit;</code>. On the same fixture with a directory named <code>rd-extra.crt</code>, the combined version exits 1 and the PR&#39;s exits 0. The <code>[ -L ]</code> test is an <code>if</code> condition, so errexit ignores its failure and an unmatched glob stays harmless.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/1ac591ad5"><code>1ac591ad5</code></a>; the command starts with <code>set -o errexit</code>.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
       <div class="finding-title" id="S3">
@@ -470,6 +480,7 @@ const STATIC_SPIN_OPERATOR_CHART = `${ STATIC_DIR }/spin-operator.tgz`;</code></
   script: |</code></pre>
     <p>The body says &quot;before each <code>update-ca-certificates</code> run at startup&quot;. On Lima, the boot provisioning script runs <code>mkcert -install</code>, and so <code>update-ca-certificates</code>, before RD&#39;s <code>installCACerts()</code> deletes anything. On WSL, <code>configure-allowed-images</code> runs <code>mkcert -install</code> after <code>installCACerts()</code>, by design, with no deletion in between. Lima&#39;s provisioning script has no <code>errexit</code>, so a crash in its <code>mkcert -install</code> doesn&#39;t stop the start. So only the body&#39;s accuracy is at stake.</p>
     <p>Fix: say the PR deletes the links before RD installs the host&#39;s CA certificates at startup.</p>
+    <p><strong>Outcome:</strong> pending; the body&#39;s first line changes with the next push, after Jan approves the text.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -477,7 +488,7 @@ const STATIC_SPIN_OPERATOR_CHART = `${ STATIC_DIR }/spin-operator.tgz`;</code></
     <div class="card card-design">
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
-      <li><strong>(in-scope) WSL now installs the certificates before the parallel block instead of during it.</strong> In the Windows BATS run of this head&#39;s build (fork run 49982285498), the install took 1.8 s, from the deletion at 05:24:40.959 to the parallel block&#39;s first command at 05:24:42.717 (<code>wsl-exec.log</code>, with over 550 host certificates). The install used to overlap with that block, so WSL startup is now up to 1.8 s slower. The ordering itself was a maintainer decision; this is only the measured cost. <span class="pill pill-claude">Claude Opus 5.5</span></li>
+      <li><strong>(in-scope) WSL now installs the certificates before the parallel block instead of during it.</strong> In the Windows BATS run of this head&#39;s build (fork run 49982285498), the install took 1.8 s, from the deletion at 05:24:40.959 to the parallel block&#39;s first command at 05:24:42.717 (<code>wsl-exec.log</code>, with over 550 host certificates). The install used to overlap with that block, so WSL startup is now up to 1.8 s slower. The ordering itself was a maintainer decision; this is only the measured cost. <span class="pill pill-claude">Claude Opus 5.5</span> <strong>Outcome:</strong> declined; the cost is accepted for the chosen ordering.</li>
     </ul>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
