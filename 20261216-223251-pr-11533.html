@@ -480,7 +480,7 @@ const STATIC_SPIN_OPERATOR_CHART = `${ STATIC_DIR }/spin-operator.tgz`;</code></
   script: |</code></pre>
     <p>The body says &quot;before each <code>update-ca-certificates</code> run at startup&quot;. On Lima, the boot provisioning script runs <code>mkcert -install</code>, and so <code>update-ca-certificates</code>, before RD&#39;s <code>installCACerts()</code> deletes anything. On WSL, <code>configure-allowed-images</code> runs <code>mkcert -install</code> after <code>installCACerts()</code>, by design, with no deletion in between. Lima&#39;s provisioning script has no <code>errexit</code>, so a crash in its <code>mkcert -install</code> doesn&#39;t stop the start. So only the body&#39;s accuracy is at stake.</p>
     <p>Fix: say the PR deletes the links before RD installs the host&#39;s CA certificates at startup.</p>
-    <p><strong>Outcome:</strong> pending; the body&#39;s first line changes with the next push, after Jan approves the text.</p>
+    <p><strong>Outcome:</strong> fixed; the PR body&#39;s first line now says the links go before Rancher Desktop installs the host&#39;s CA certificates.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
