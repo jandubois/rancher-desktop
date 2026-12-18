@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Review: 20261218-123100-pr-11505</title>
+  <style>
+code[class*=language-],pre[class*=language-]{color:#ccc;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:1em;margin:.5em 0;overflow:auto}:not(pre)>code[class*=language-],pre[class*=language-]{background:#2d2d2d}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.token.block-comment,.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#999}.token.punctuation{color:#ccc}.token.attr-name,.token.deleted,.token.namespace,.token.tag{color:#e2777a}.token.function-name{color:#6196cc}.token.boolean,.token.function,.token.number{color:#f08d49}.token.class-name,.token.constant,.token.property,.token.symbol{color:#f8c555}.token.atrule,.token.builtin,.token.important,.token.keyword,.token.selector{color:#cc99cd}.token.attr-value,.token.char,.token.regex,.token.string,.token.variable{color:#7ec699}.token.entity,.token.operator,.token.url{color:#67cdcc}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.token.inserted{color:green}
+  </style>
+  <style>
+/* Deep Review — canonical stylesheet
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Edit this file to change the look of all future reviews.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #1f2937;
+  background: #f8f9fb;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+main { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111827; }
+h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: 1rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.4rem; }
+h3 { font-size: 1.1rem; margin-top: 1.5rem; margin-bottom: 0.8rem; }
+hr { border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0; }
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: #f3f4f6; padding: 0.15em 0.35em; border-radius: 4px; }
+
+/* Code blocks — override Prism defaults */
+pre { margin: 0 !important; border-radius: 0 0 8px 8px !important; }
+pre[class*="language-"] { font-size: 0.78rem; line-height: 1.3; }
+pre code { background: none; padding: 0; }
+
+/* Report metadata table */
+.meta-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.meta-table td { padding: 0.35rem 0.6rem; border: 1px solid #e5e7eb; vertical-align: top; }
+.meta-table td:first-child { font-weight: 600; width: 140px; background: #f9fafb; white-space: nowrap; }
+
+/* Cards — every section and finding lives in a card */
+.card { border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; }
+.card-neutral { background: #f1f3f5; border: 1px solid #d5d9e0; }
+.card-critical { background: #ffeef0; border: 1px solid #f5c6cb; }
+.card-important { background: #fff0e0; border: 1px solid #f5d9a8; }
+.card-suggestion { background: #f0f6ff; border: 1px solid #c7d9f5; }
+.card-design { background: #f0faf4; border: 1px solid #b7e4c7; }
+
+/* Severity section headings — colored to match their cards */
+.section-critical { color: #9b1c1c; }
+.section-important { color: #92400e; }
+.section-suggestion { color: #1e40af; }
+.section-design { color: #065f46; }
+
+/* Agent attribution pills */
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.15em 0.55em; border-radius: 999px; margin-right: 0.3em; vertical-align: middle; letter-spacing: 0.01em; }
+.pill-claude { background: #e9d5ff; color: #6b21a8; }
+.pill-codex { background: #d1fae5; color: #065f46; }
+.pill-gemini { background: #ffe4e6; color: #9f1239; }
+.pill-qwen { background: #fed7aa; color: #9a3412; }
+.pill-gemma { background: #fef9c3; color: #854d0e; }
+.pill-glm { background: #cffafe; color: #155e75; }
+
+/* Finding titles */
+.finding-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; line-height: 1.4; }
+.finding-num { font-weight: 800; }
+.pass-tag, .title-note { font-weight: 400; color: #6b7280; }
+
+/* Code file header — dark bar above each source code block.
+ * The filename is a GitHub permalink to the displayed line range.
+ * Text color is light gray (#adbac7) for the bar, green (#7ee787)
+ * for the hyperlink — matching GitHub's dark-mode file header. */
+.code-file-header { background: #2d333b; color: #adbac7; font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace; font-size: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 8px 8px 0 0; margin-top: 0.8rem; }
+.code-file-header a { color: #7ee787; }
+.code-file-header a:hover { text-decoration: underline; }
+
+/* Line numbers (CSS counters) and line highlighting */
+.code-line { display: block; }
+.code-line::before {
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  width: 3em;
+  margin-right: 0.8em;
+  padding-right: 0.5em;
+  text-align: right;
+  color: #636e7b;
+  border-right: 1px solid #3d4556;
+  user-select: none;
+}
+.line-hl { background: rgba(255, 199, 0, 0.18); }
+
+/* Pilcrow anchor links — hidden until parent is hovered */
+.pilcrow { color: #d1d5db; text-decoration: none; font-weight: 400; margin-left: 0.4em; opacity: 0; transition: opacity 0.15s; }
+h2:hover .pilcrow, h3:hover .pilcrow, .finding-title:hover .pilcrow { opacity: 1; }
+.pilcrow:hover { color: #6b7280; text-decoration: none; }
+
+/* Tables written directly in a section body. parseTable classes only the
+ * Retro and Summary tables, so every other one arrives unclassed. */
+table:not([class]) { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+table:not([class]) th, table:not([class]) td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+table:not([class]) th { background: #f3f4f6; font-weight: 600; }
+table:not([class]) tr:nth-child(even) { background: #f9fafb; }
+/* A long path or job name offers no break of its own, so one cell can push
+ * the whole page into a horizontal scroll. Let those tokens wrap. */
+table:not([class]) code { overflow-wrap: anywhere; }
+
+/* Collapsible folds, for the bulk detail a report keeps out of the way */
+details { margin: 0.8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* Agent retro summary table */
+.retro-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; table-layout: fixed; }
+.retro-table th, .retro-table td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; }
+.retro-table th { background: #f3f4f6; font-weight: 600; }
+.retro-table tr:nth-child(even) { background: #f9fafb; }
+
+/* Supply-chain Summary table — first column gets breathing room,
+ * numeric middle columns center, header keeps its label on one line. */
+.summary-table { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-size: 0.92rem; }
+.summary-table th, .summary-table td {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  vertical-align: top;
+  text-align: left;
+}
+.summary-table th { background: rgba(255, 255, 255, 0.65); font-weight: 600; white-space: nowrap; }
+.summary-table td:first-child { min-width: 11rem; white-space: nowrap; }
+.summary-table th:not(:first-child):not(:last-child),
+.summary-table td:not(:first-child):not(:last-child) { text-align: center; }
+
+/* Lists and paragraphs inside cards */
+.card ul, .card ol { margin: 0.4rem 0; padding-left: 1.5rem; }
+.card li { margin-bottom: 0.3rem; }
+.card p { margin: 0.5rem 0; }
+.card p:first-child { margin-top: 0; }
+
+/* Supply-chain issue rows — used by issueList for bullets that
+ * uniformly start with a `file:line` reference. The location renders
+ * in a dark bar above the description so the eye picks up the path
+ * separately from the prose. */
+.issue-list { margin: 0.6rem 0; }
+.issue-row {
+  margin-bottom: 0.7rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+}
+.issue-loc {
+  background: #2d333b;
+  color: #adbac7;
+  padding: 0.3rem 0.7rem;
+  font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+.issue-loc a { color: #7ee787; text-decoration: none; }
+.issue-loc a:hover { text-decoration: underline; }
+.issue-loc code { background: none; padding: 0; color: inherit; font-size: 1em; }
+.issue-desc { padding: 0.55rem 0.8rem; }
+.issue-desc code { font-size: 0.85em; }
+
+/* Verdict highlight in metadata table */
+.verdict { font-weight: 700; }
+
+/* GitHub reference tooltips — shown on hover for #N links */
+.gh-tooltip {
+  position: absolute;
+  background: #1f2328;
+  color: #e6edf3;
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  max-width: 380px;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.gh-tooltip-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  margin-right: 0.4em;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.gh-state-open { background: #238636; color: #fff; }
+.gh-state-closed { background: #848d97; color: #fff; }
+.gh-state-merged { background: #8957e5; color: #fff; }
+.gh-tooltip-title { vertical-align: baseline; }
+
+/* Mobile */
+@media (max-width: 640px) {
+  body { padding: 1rem 0.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  pre code { font-size: 0.72rem; }
+}
+
+/* Reproducers and patches, collapsed so a long block keeps the next finding on screen */
+details.fold { margin: 0.8rem 0; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+details.fold > summary { cursor: pointer; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #57606a; background: #f6f8fa; user-select: none; }
+details.fold > summary:hover { background: #eef1f4; }
+details.fold[open] > summary { border-bottom: 1px solid #d0d7de; }
+details.fold pre { border-radius: 0 !important; }
+details.fold .code-file-header { margin-top: 0; border-radius: 0; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Deep Review: 20261218-123100-pr-11505</h1>
+
+    <table class="meta-table">
+      <tr><td>Date</td><td>2026-12-18 12:31</td></tr>
+      <tr><td>Repo</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop">rancher-sandbox/rancher-desktop</a></td></tr>
+      <tr><td>Round</td><td>1 (of target)</td></tr>
+      <tr><td>Author</td><td><a href="https://github.com/jandubois">@jandubois</a></td></tr>
+      <tr><td>PR</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/pull/11505" class="gh-ref" data-title="wsl-helper: fix three docker proxy relay bugs" data-state="open" data-type="pr">#11505</a> — wsl-helper: fix three docker proxy relay bugs</td></tr>
+      <tr><td>Branch</td><td><code>docker-proxy-relay-fixes</code></td></tr>
+      <tr><td>Commits</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/192ad078e"><code>192ad078e</code></a> wsl-helper: abort a proxied response that dockerd cuts short<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/4bc0c9d08"><code>4bc0c9d08</code></a> wsl-helper: skip dockerd&#39;s interim responses in the docker proxy<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/04ad64cf3"><code>04ad64cf3</code></a> wsl-helper: close dockerd&#39;s connection when a streaming client leaves<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/36c8ee727"><code>36c8ee727</code></a> wsl-helper: explain why the docker proxy keeps its own relay</td></tr>
+      <tr><td>Review SHA</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/36c8ee72733fea3f277e4447557dce3fa9a90fd8"><code>36c8ee72733fea3f277e4447557dce3fa9a90fd8</code></a></td></tr>
+      <tr><td>Reviewers</td><td><span class="pill pill-claude">Claude Opus 5.5</span> (effort: high), <span class="pill pill-codex">Codex GPT 6.3 Astra</span> (effort: high), <span class="pill pill-gemini">Gemini 3.1 Pro</span> (effort: default), <span class="pill pill-gemini">Gemini 3.5 Flash</span> (effort: default)</td></tr>
+      <tr><td>Verdict</td><td><span class="verdict">Merge with fixes</span> &mdash; the relay code is right; one commit message and one comment misstate what happens</td></tr>
+      <tr><td>Human review</td><td><strong>Report triage</strong>: no hint fires, and the PR changes only the relay and its test (<code>util/reverse_proxy.go</code>)</td></tr>
+      <tr><td>Wall-clock time</td><td><code>16 min 12 s</code></td></tr>
+    </table>
+
+    <hr>
+
+    <hr>
+    <h2 id="executive-summary">Executive Summary <a href="#executive-summary" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>This PR fixes three defects in the WSL docker proxy&#39;s relay. It aborts a response that dockerd cuts short, skips dockerd&#39;s interim 1xx responses, and closes dockerd&#39;s connection when a streaming client leaves. The code is correct on every kind of connection to dockerd. But two pieces of prose are wrong. Commit 04ad64cf3 misstates which Linux clients the change cuts off, and the 1xx comment says the wrong step reads the request body first.</p>
+    </div>
+    <hr>
+    <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-critical">
+    <p>None.</p>
+    </div>
+    <hr>
+    <h2 id="important-issues" class="section-important">Important Issues <a href="#important-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-important" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go">
+      <div class="finding-title" id="I1">
+        <span class="finding-num">I1.</span> Commit 04ad64cf3&#39;s message misstates which clients used to get the whole response <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go#L189-L200">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go</a></div>
+      <pre data-start="189" data-line="194-195"><code class="language-go">	// ends it. net/http also cancels ctx when a client only half-closes,
+	// because it can&#39;t tell that from the client leaving. So a client that
+	// half-closes loses the rest of the response. Upgraded connections are
+	// exempt, because an attach or exec client may half-close before the
+	// proxy hijacks its connection, and it still needs the output.
+	stop := context.AfterFunc(ctx, func() { backendConn.Close() })
+	defer stop()
+
+	// Stream the response body back to the client
+	// flushedWriter is a critical component for supporting
+	// long-running, streaming connections like &quot;docker log -f&quot;
+	fw := newFlushedWriter(ctx, w)</code></pre>
+    <p>Commit <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/04ad64cf3"><code>04ad64cf3</code></a> says that on Linux a client that half-closes right after its request &quot;already failed before this change&quot;. That holds only when net/http cancels the context before the dial finishes. With a request body, net/http watches for a half-close only after the body is read (Go 1.27.5&#39;s <code>net/http/server.go:2144-2148</code>), and the relay reads the body after dialing dockerd. So the merge-base delivered the whole response, and the <code>AfterFunc</code> above now cuts it off on Linux too.</p>
+    <p>The message&#39;s &quot;over HTTP/1.0 it doesn&#39;t even get an error&quot; is wrong when dockerd&#39;s response has a <code>Content-Length</code>, because the client then reports <code>unexpected EOF</code>.</p>
+    <p>The probe ran on macOS, but net/http orders these steps the same way on Linux.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-go">package util
+
+// Save as src/go/wsl-helper/pkg/dockerproxy/util/probe_halfclose_test.go;
+// from src/go/wsl-helper run:
+//   go test -count=1 -v -run &#39;^TestProbe&#39; ./pkg/dockerproxy/util/
+// once as is, and once after
+//   git checkout 8379754a9 -- pkg/dockerproxy/util/reverse_proxy.go
+
+import (
+	&quot;bufio&quot;
+	&quot;context&quot;
+	&quot;io&quot;
+	&quot;net&quot;
+	&quot;net/http&quot;
+	&quot;testing&quot;
+	&quot;time&quot;
+)
+
+// relayOverUnix serves a ReverseProxy on front.sock that dials back.sock
+// with the request context, as platform/serve_linux.go dials dockerd. It
+// sends request from a client, half-closes the client if halfClose, and
+// returns the client connection, dockerd&#39;s end, the request dockerd read,
+// and a channel that closes when net/http cancels the request context.
+func relayOverUnix(t *testing.T, request string, halfClose bool) (net.Conn, net.Conn, *http.Request, &lt;-chan struct{}) {
+	t.Chdir(t.TempDir())
+	front, err := net.Listen(&quot;unix&quot;, &quot;front.sock&quot;)
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := net.Listen(&quot;unix&quot;, &quot;back.sock&quot;)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { back.Close() })
+	cancelled := make(chan struct{})
+	server := &amp;http.Server{Handler: ReverseProxy{
+		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			context.AfterFunc(ctx, func() { close(cancelled) })
+			return (&amp;net.Dialer{}).DialContext(ctx, &quot;unix&quot;, &quot;back.sock&quot;)
+		},
+	}}
+	t.Cleanup(func() { server.Close() })
+	go server.Serve(front)
+	client, err := net.Dial(&quot;unix&quot;, &quot;front.sock&quot;)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { client.Close() })
+	_ = client.SetDeadline(time.Now().Add(2 * time.Second))
+	_, _ = io.WriteString(client, request)
+	if halfClose {
+		_ = client.(*net.UnixConn).CloseWrite()
+	}
+	dockerd, err := back.Accept()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { dockerd.Close() })
+	_ = dockerd.SetDeadline(time.Now().Add(2 * time.Second))
+	req, err := http.ReadRequest(bufio.NewReader(dockerd))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = io.ReadAll(req.Body)
+	return client, dockerd, req, cancelled
+}
+
+func waitCancelled(t *testing.T, cancelled &lt;-chan struct{}) {
+	select {
+	case &lt;-cancelled:
+	case &lt;-time.After(time.Second):
+		t.Fatal(&quot;net/http never cancelled the request context&quot;)
+	}
+}
+
+// The commit message says that on Linux a client that half-closes right
+// after its request already failed before the change. Here the request has
+// a body, and dockerd answers only after net/http cancelled the context.
+func TestProbeHalfCloseAfterRequestWithBody(t *testing.T) {
+	for i := range 5 {
+		t.Run(&quot;&quot;, func(t *testing.T) {
+			client, dockerd, req, cancelled := relayOverUnix(t,
+				&quot;POST /v1.41/containers/x/wait HTTP/1.1\r\n&quot;+
+					&quot;Host: api.moby.localhost\r\nContent-Length: 2\r\n\r\n{}&quot;, true)
+			waitCancelled(t, cancelled)
+			_, _ = io.WriteString(dockerd, &quot;HTTP/1.1 200 OK\r\nContent-Length: 16\r\n\r\n&quot;)
+			resp, err := http.ReadResponse(bufio.NewReader(client), req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			time.Sleep(20 * time.Millisecond)
+			_, _ = io.WriteString(dockerd, `{&quot;StatusCode&quot;:0}`)
+			body, err := io.ReadAll(resp.Body)
+			t.Logf(&quot;run %d: status=%d body=%q err=%v&quot;, i, resp.StatusCode, body, err)
+		})
+	}
+}
+
+// The commit message says an HTTP/1.0 client that half-closes during a
+// normal response &quot;doesn&#39;t even get an error&quot;. Here dockerd&#39;s response has a
+// Content-Length, which the relay passes on.
+func TestProbeHTTP10HalfCloseWithContentLength(t *testing.T) {
+	client, dockerd, req, cancelled := relayOverUnix(t,
+		&quot;POST /v1.41/containers/x/wait HTTP/1.0\r\n&quot;+
+			&quot;Host: api.moby.localhost\r\nContent-Length: 2\r\n\r\n{}&quot;, false)
+	_, _ = io.WriteString(dockerd, &quot;HTTP/1.1 200 OK\r\nContent-Length: 12\r\n\r\nfirst-&quot;)
+	resp, err := http.ReadResponse(bufio.NewReader(client), req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = client.(*net.UnixConn).CloseWrite()
+	waitCancelled(t, cancelled)
+	time.Sleep(20 * time.Millisecond)
+	_, _ = io.WriteString(dockerd, &quot;second&quot;)
+	body, err := io.ReadAll(resp.Body)
+	t.Logf(&quot;proto=%s Content-Length=%s body=%q err=%v&quot;,
+		resp.Proto, resp.Header.Get(&quot;Content-Length&quot;), body, err)
+}</code></pre>
+      <pre><code class="language-text">$ go test -count=1 -v -run &#39;^TestProbe&#39; ./pkg/dockerproxy/util/
+    probe_halfclose_test.go:94: run 0: status=200 body=&quot;&quot; err=unexpected EOF
+    probe_halfclose_test.go:94: run 1: status=200 body=&quot;&quot; err=unexpected EOF
+    probe_halfclose_test.go:94: run 2: status=200 body=&quot;&quot; err=unexpected EOF
+    probe_halfclose_test.go:94: run 3: status=200 body=&quot;&quot; err=unexpected EOF
+    probe_halfclose_test.go:94: run 4: status=200 body=&quot;&quot; err=unexpected EOF
+    probe_halfclose_test.go:116: proto=HTTP/1.0 Content-Length=12 body=&quot;first-&quot; err=unexpected EOF
+ok  	github.com/rancher-sandbox/rancher-desktop/src/go/wsl-helper/pkg/dockerproxy/util	0.303s
+$ git checkout 8379754a9 -- pkg/dockerproxy/util/reverse_proxy.go
+$ go test -count=1 -v -run &#39;^TestProbe&#39; ./pkg/dockerproxy/util/
+    probe_halfclose_test.go:94: run 0: status=200 body=&quot;{\&quot;StatusCode\&quot;:0}&quot; err=&lt;nil&gt;
+    probe_halfclose_test.go:94: run 1: status=200 body=&quot;{\&quot;StatusCode\&quot;:0}&quot; err=&lt;nil&gt;
+    probe_halfclose_test.go:94: run 2: status=200 body=&quot;{\&quot;StatusCode\&quot;:0}&quot; err=&lt;nil&gt;
+    probe_halfclose_test.go:94: run 3: status=200 body=&quot;{\&quot;StatusCode\&quot;:0}&quot; err=&lt;nil&gt;
+    probe_halfclose_test.go:94: run 4: status=200 body=&quot;{\&quot;StatusCode\&quot;:0}&quot; err=&lt;nil&gt;
+    probe_halfclose_test.go:116: proto=HTTP/1.0 Content-Length=12 body=&quot;first-second&quot; err=&lt;nil&gt;
+ok  	github.com/rancher-sandbox/rancher-desktop/src/go/wsl-helper/pkg/dockerproxy/util	0.311s</code></pre>
+      </details>
+    <p>Fix: say that a client that half-closes right after its request is now cut off on both platforms once the relay has dialed dockerd, and limit the HTTP/1.0 clause to responses without a <code>Content-Length</code>.</p>
+    <p>No patch: the fix is a reworded commit message, which is outside the tree.</p>
+    </div>
+    <div class="card card-important" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go">
+      <div class="finding-title" id="I2">
+        <span class="finding-num">I2.</span> The 1xx comment names the wrong step as the first reader of the request body <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-claude">Claude Opus 5.5</span><a href="#I2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go#L129-L141">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go</a></div>
+      <pre data-start="129" data-line="134-136"><code class="language-go">		return
+	}
+
+	// Read the response from the backend. Skip interim 1xx responses other
+	// than 101, such as the 100 Continue that dockerd sends when the
+	// request has `Expect: 100-continue`. The client doesn&#39;t need dockerd&#39;s,
+	// because net/http&#39;s server sent it a 100 Continue when Write read the
+	// request body.
+	bufferedReader := bufio.NewReader(backendConn)
+	var backendResponse *http.Response
+	for {
+		backendResponse, err = http.ReadResponse(bufferedReader, newReq)
+		if err != nil || backendResponse.StatusCode &gt;= http.StatusOK ||</code></pre>
+    <p>net/http sends the client its 100 Continue on the first read of the request body. The new test sends <code>POST /containers/create</code>. For that request, both platforms&#39; mungers read the body in the Director, through <code>readContainersCreateBody</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_body.go#L142"><code>mungers/containers_create_body.go:142</code></a>), and the Director runs before <code>Write</code> at line 127. The comment&#39;s conclusion still holds, because the client already has its 100. But for the create endpoint, the comment names the wrong step.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_body.go#L137-L147">src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_body.go</a></div>
+      <pre data-start="137" data-line="142"><code class="language-go">
+// readContainersCreateBody reads a POST /containers/create request body.  It
+// puts the original bytes back into the request first, so that the request
+// still reaches dockerd unchanged if decoding fails or finds duplicate keys.
+func readContainersCreateBody(req *http.Request) (*containersCreateBody, error) {
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		return nil, fmt.Errorf(&quot;could not read request body: %w&quot;, err)
+	}
+	req.Body = io.NopCloser(bytes.NewReader(buf))
+	body := &amp;containersCreateBody{raw: buf}</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go#L122-L132">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go</a></div>
+      <pre data-start="122" data-line="127"><code class="language-go">	}
+	// Prevent automatic connection closure
+	newReq.Close = false
+
+	// Forward the modified request to the backend
+	if err = newReq.Write(backendConn); err != nil {
+		proxy.sendError(w, &quot;failed to forward the request to the backend: &quot;+err.Error(), http.StatusBadGateway)
+		return
+	}
+
+	// Read the response from the backend. Skip interim 1xx responses other</code></pre>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-go">package util
+
+// Save as src/go/wsl-helper/pkg/dockerproxy/util/probe_continue_test.go;
+// from src/go/wsl-helper run:
+//   go test -count=1 -v -run &#39;^TestProbeContinue&#39; ./pkg/dockerproxy/util/
+
+import (
+	&quot;bufio&quot;
+	&quot;bytes&quot;
+	&quot;io&quot;
+	&quot;net&quot;
+	&quot;net/http&quot;
+	&quot;net/http/httptest&quot;
+	&quot;testing&quot;
+	&quot;time&quot;
+)
+
+// The container-create mungers read the request body in the Director
+// (containers_create_body.go), before the relay calls Write. Which of the
+// two was reading the body when the client got its 100 Continue?
+func TestProbeContinueSentBeforeWrite(t *testing.T) {
+	for _, directorReads := range []bool{true, false} {
+		back := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.Copy(io.Discard, r.Body)
+			w.WriteHeader(http.StatusCreated)
+		}))
+		directorDone := make(chan struct{})
+		front := httptest.NewServer(ReverseProxy{
+			Dial: func(string, string) (net.Conn, error) {
+				return net.Dial(&quot;tcp&quot;, back.Listener.Addr().String())
+			},
+			Director: func(r *http.Request) {
+				if directorReads {
+					b, _ := io.ReadAll(r.Body)
+					r.Body = io.NopCloser(bytes.NewReader(b))
+				}
+				close(directorDone)
+			},
+		})
+		c, err := net.Dial(&quot;tcp&quot;, front.Listener.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = c.SetDeadline(time.Now().Add(2 * time.Second))
+		_, _ = io.WriteString(c, &quot;POST /v1.41/containers/create HTTP/1.1\r\n&quot;+
+			&quot;Host: api.moby.localhost\r\nContent-Length: 2\r\nExpect: 100-continue\r\n\r\n&quot;)
+		br := bufio.NewReader(c)
+		interim, err := http.ReadResponse(br, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reader := &quot;Write&quot;
+		select {
+		case &lt;-directorDone:
+		default:
+			reader = &quot;the Director&quot;
+		}
+		_, _ = io.WriteString(c, &quot;{}&quot;)
+		final, err := http.ReadResponse(br, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf(&quot;directorReads=%t: client got %d while %s was reading the body; final %d&quot;,
+			directorReads, interim.StatusCode, reader, final.StatusCode)
+		c.Close()
+		front.Close()
+		back.Close()
+	}
+}</code></pre>
+      <pre><code class="language-text">$ go test -count=1 -v -run &#39;^TestProbeContinue&#39; ./pkg/dockerproxy/util/
+=== RUN   TestProbeContinueSentBeforeWrite
+    probe_continue_test.go:63: directorReads=true: client got 100 while the Director was reading the body; final 201
+    probe_continue_test.go:63: directorReads=false: client got 100 while Write was reading the body; final 201
+--- PASS: TestProbeContinueSentBeforeWrite (0.00s)
+PASS
+ok  	github.com/rancher-sandbox/rancher-desktop/src/go/wsl-helper/pkg/dockerproxy/util	0.098s</code></pre>
+      </details>
+    <p>Fix: name the first read, wherever it happens. The package&#39;s tests pass with the patch.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go b/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go
+index bb00b9dcc..23015deeb 100644
+--- a/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go
++++ b/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go
+@@ -132,8 +132,8 @@ func (proxy *ReverseProxy) forwardRequest(w http.ResponseWriter, r *http.Request
+ 	// Read the response from the backend. Skip interim 1xx responses other
+ 	// than 101, such as the 100 Continue that dockerd sends when the
+ 	// request has `Expect: 100-continue`. The client doesn&#39;t need dockerd&#39;s,
+-	// because net/http&#39;s server sent it a 100 Continue when Write read the
+-	// request body.
++	// because net/http&#39;s server sent it a 100 Continue when the relay first
++	// read the request body, in Director or in Write.
+ 	bufferedReader := bufio.NewReader(backendConn)
+ 	var backendResponse *http.Response
+ 	for {</code></pre>
+      </details>
+    </div>
+    <hr>
+    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go">
+      <div class="finding-title" id="S1">
+        <span class="finding-num">S1.</span> A 100 Continue followed by a dropped connection skips the mungers&#39; cleanup <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go#L141-L154">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go</a></div>
+      <pre data-start="141" data-line="146-149"><code class="language-go">		if err != nil || backendResponse.StatusCode &gt;= http.StatusOK ||
+			backendResponse.StatusCode == http.StatusSwitchingProtocols {
+			break
+		}
+	}
+	if err != nil {
+		proxy.sendError(w, &quot;failed to read the response from the backend: &quot;+err.Error(), http.StatusBadGateway)
+		return
+	}
+	defer backendResponse.Body.Close()
+	// ModifyResponse function
+	// Allows post-processing of the backend response
+	if proxy.ModifyResponse != nil {
+		err := proxy.ModifyResponse(backendResponse)</code></pre>
+    <p>When dockerd sends a 100 and then drops the connection, the relay returns 502 here without calling <code>ModifyResponse</code>. A start or archive request&#39;s bind mounts then stay mounted, because only the response munger unmounts them (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux.go#L371-L399"><code>mungers/containers_create_linux.go:371-399</code></a>).</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux.go#L366-L404">src/go/wsl-helper/pkg/dockerproxy/mungers/containers_create_linux.go</a></div>
+      <pre data-start="366" data-line="371-399"><code class="language-go">// munge outgoing response to deactivate the mount, on
+// POST /containers/{id}/start
+// POST /containers/{id}/restart
+// HEAD /containers/{id}/archive
+// GET /containers/{id}/archive
+// PUT /containers/{id}/archive
+func (b *bindManager) mungeContainersStartResponse(req *http.Response, contextValue *dockerproxy.RequestContextValue, templates map[string]string) error {
+	binds, ok := (*contextValue)[contextKey].(*map[string]string)
+	if !ok {
+		// No binds, meaning we didn&#39;t do any mounting; nothing to undo here.
+		return nil
+	}
+
+	for bindKey := range *binds {
+		mountDir := path.Join(b.mountRoot, bindKey)
+		logEntry := logrus.WithFields(logrus.Fields{
+			&quot;container&quot;: templates[&quot;id&quot;],
+			&quot;path&quot;:      mountDir,
+		})
+		err := unix.Unmount(mountDir, unix.MNT_DETACH|unix.UMOUNT_NOFOLLOW)
+		if err != nil {
+			logEntry.WithError(err).Error(&quot;failed to unmount&quot;)
+			return fmt.Errorf(&quot;could not unmount bind mount %s: %w&quot;, mountDir, err)
+		}
+		err = os.Remove(mountDir)
+		if err != nil {
+			logEntry.WithError(err).Error(&quot;failed to remove bind directory&quot;)
+			return fmt.Errorf(&quot;could not remove bind mount directory %s: %w&quot;, mountDir, err)
+		}
+		logEntry.Debug(&quot;removed bind mount&quot;)
+	}
+
+	return nil
+}
+
+// DELETE /containers/{id}
+func (b *bindManager) mungeContainersDeleteResponse(resp *http.Response, contextValue *dockerproxy.RequestContextValue, templates map[string]string) error {
+	logEntry := logrus.WithField(&quot;templates&quot;, templates)
+	if resp.StatusCode != http.StatusNoContent &amp;&amp; resp.StatusCode != http.StatusNotFound {</code></pre>
+    <p>At the merge-base, the relay handed the 100 itself to <code>ModifyResponse</code>, so the munger unmounted before dockerd had read the body. A probe saw the hook get &quot;100 Continue&quot; whether dockerd then answered 204 or dropped the connection. At this PR&#39;s head, the hook got the 204 when dockerd answered and wasn&#39;t called when dockerd dropped it. So the PR fixes the normal case. The failure case joins a gap that predates the PR, because any failure to write the request or read dockerd&#39;s reply already skipped the cleanup.</p>
+    <p>Fix: none in this PR. The planned per-container mount lifecycle for <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> removes the dependency on the response munger for every such failure.</p>
+    </div>
+    <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go">
+      <div class="finding-title" id="S2">
+        <span class="finding-num">S2.</span> The stream-close test checks the log before the relay has finished <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go#L305-L321">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go</a></div>
+      <pre data-start="305" data-line="310-316"><code class="language-go">	}
+	defer resp.Body.Close()
+	assert.Equal(t, http.StatusOK, resp.StatusCode)
+	cancel()
+
+	select {
+	case err := &lt;-backendDone:
+		assert.NoError(t, err)
+	case &lt;-time.After(10 * time.Second):
+		t.Fatal(&quot;backend handler did not return&quot;)
+	}
+	assert.Empty(t, logs.String())
+}
+
+// TestReverseProxyUpgrade covers the relay&#39;s 101 Switching Protocols path.
+func TestReverseProxyUpgrade(t *testing.T) {
+	const upgradeRequest = &quot;POST /v1.56/containers/x/attach?stdin=1&amp;stream=1 HTTP/1.1\r\n&quot; +</code></pre>
+    <p>The backend sends on <code>backendDone</code> (line 290) as soon as its own request context ends. The relay&#39;s handler can still be on its way to the log call that the guard at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go#L211"><code>reverse_proxy.go:211</code></a> suppresses. So if a change removed that guard, the test could still pass whenever the assertion runs before the relay logs.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go#L206-L216">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go</a></div>
+      <pre data-start="206" data-line="211"><code class="language-go">		// drops whatever is still buffered when a handler aborts, and the
+		// client should get the bytes copied before the error. Once the client
+		// has gone, ctx is done and the copy error is expected, so the relay
+		// doesn&#39;t log it.
+		flusher.Flush()
+		if ctx.Err() == nil {
+			proxy.logf(&quot;failed to stream the response body to the client: %v&quot;, err)
+		}
+		panic(http.ErrAbortHandler)
+	}
+}</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go#L285-L295">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go</a></div>
+      <pre data-start="285" data-line="290"><code class="language-go">	front, _, logs := newTestRelay(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.(http.Flusher).Flush()
+		select {
+		case &lt;-r.Context().Done():
+			backendDone &lt;- nil
+		case &lt;-time.After(5 * time.Second):
+			backendDone &lt;- errors.New(&quot;backend request context still live&quot;)
+		}
+	}))
+</code></pre>
+    <p>Fix: call <code>front.Close()</code> before the assertion. <code>httptest.Server.Close</code> blocks until all outstanding requests have completed.</p>
+    </div>
+    <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go">
+      <div class="finding-title" id="S3">
+        <span class="finding-num">S3.</span> The pre-upgrade half-close subtest relies on a 200 ms sleep <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go#L330-L342">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go</a></div>
+      <pre data-start="330" data-line="335-337"><code class="language-go">	// cancels the request context before the upgrade. The proxy dials
+	// without that context, as the Windows dialer does.
+	relay := func(t *testing.T, early string, halfCloseFirst bool, serve func(conn net.Conn, r io.Reader), afterUpgrade func(conn *net.TCPConn)) string {
+		t.Helper()
+		front, proxy, logs := newTestRelay(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if halfCloseFirst {
+				time.Sleep(200 * time.Millisecond)
+			}
+			conn, brw, err := http.NewResponseController(w).Hijack()
+			if err != nil {
+				t.Error(err)
+				return
+			}</code></pre>
+    <p>The comment at lines 328-331 says net/http cancels the request context before the upgrade, but only elapsed time makes that so. On a slow runner the backend can send its 101 before net/http notices the half-close, and the subtest then passes on the ordinary upgrade path.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go#L323-L336">src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go</a></div>
+      <pre data-start="323" data-line="328-331"><code class="language-go">
+	// relay starts a backend that hijacks, sends a 101 and hands the
+	// upgraded stream to serve. A raw client sends the upgrade request
+	// followed by early, reads the relayed 101 headers and calls
+	// afterUpgrade. relay returns what the client reads after that.
+	// With halfCloseFirst, the client half-closes right after sending the
+	// request, and the backend waits before it sends the 101. So net/http
+	// cancels the request context before the upgrade. The proxy dials
+	// without that context, as the Windows dialer does.
+	relay := func(t *testing.T, early string, halfCloseFirst bool, serve func(conn net.Conn, r io.Reader), afterUpgrade func(conn *net.TCPConn)) string {
+		t.Helper()
+		front, proxy, logs := newTestRelay(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if halfCloseFirst {
+				time.Sleep(200 * time.Millisecond)</code></pre>
+    <p>Fix: in the dial wrapper at lines 350-352, register <code>context.AfterFunc</code> on the incoming context to close a channel, and have the backend wait for that channel, with a timeout, before it sends the 101.</p>
+    </div>
+    <hr>
+    <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-design">
+    <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><strong>(future) <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11423" class="gh-ref" data-title="docker-proxy: wait for Hyper-V socket connections to complete" data-state="open" data-type="pr">#11423</a> will make two of this PR&#39;s statements stale.</strong> Draft <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11423" class="gh-ref" data-title="docker-proxy: wait for Hyper-V socket connections to complete" data-state="open" data-type="pr">#11423</a> makes the Windows dial honour its context (<code>DialCancelable</code> in its <code>util/dial.go</code>). The test comment at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go#L331"><code>reverse_proxy_test.go:331</code></a> (&quot;as the Windows dialer does&quot;) and the Windows paragraph of commit <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/04ad64cf3"><code>04ad64cf3</code></a>&#39;s message then no longer hold. Whichever PR merges second should update line 331. The stream-close fix itself doesn&#39;t need a change, because go-winio&#39;s <code>HvsockConn.Close</code> also cancels pending I/O. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><em></em>(future) <code>Pipe</code> leaks a goroutine when one direction fails.<em></em> <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/pipe.go#L26-L30"><code>util/pipe.go:26-30</code></a> sends each copy&#39;s result on an unbuffered channel, and <code>Pipe</code> returns on the first error (lines 43-44, 51-52). The other copy goroutine then blocks forever on its send. This predates the PR. In the relay it affects only upgraded connections, but <code>handleConnection</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/start.go#L273"><code>start.go:273</code></a>) also pipes every vsock connection to dockerd through <code>Pipe</code>. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><strong>(in-scope) Closing dockerd&#39;s connection unblocks a pending read on both kinds of connection to dockerd.</strong> On Linux the relay holds a Go <code>*net.UnixConn</code>, whose <code>Close</code> wakes the poller. On Windows it holds linuxkit&#39;s <code>hvsockConn</code>, whose <code>close</code> sets its closing flag, calls <code>CancelIoEx</code> and waits for pending I/O; a read that starts during the close sees the flag and cancels itself (<code>hvsock_windows.go:367-379</code>, <code>414-438</code>). The PR body says nobody has run the relay against dockerd from Windows yet. This source reading covers the close path, but that run is still missing. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li><strong>(in-scope) Skipping 1xx responses also fixes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11532" class="gh-ref" data-title="Keep the WSL docker proxy from emptying bind-mounted files" data-state="merged" data-type="pr">#11532</a>&#39;s create munger.</strong> At the merge-base an <code>Expect: 100-continue</code> create handed the 100 to <code>ModifyResponse</code>, whose <code>StatusCode != StatusCreated</code> branch then released the reservations of a container that dockerd went on to create. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>(in-scope) The cancellation starts after the 101 branch,</strong> so attach and exec clients that half-close early keep their output, and the &quot;half-close before 101&quot; subtest fails if the <code>AfterFunc</code> moves above that branch. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="testing-assessment">Testing Assessment <a href="#testing-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>Each fix has a test that fails without it. CI ran them on Ubuntu (<code>yarn test</code> reported <code>dockerproxy/util</code> ok, uncached), and they pass in the review worktree on macOS; <code>GOOS=windows go vet ./pkg/dockerproxy/...</code> is clean. CI doesn&#39;t run these tests on Windows, and nobody has yet run the relay against dockerd from Windows or a WSL distribution.</p>
+    <p>No required test is missing. S1&#39;s failure path needs a fake bind manager to test and belongs with the <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> work. S2 and S3 make two existing tests deterministic; both are optional.</p>
+    </div>
+    <hr>
+    <h2 id="documentation-assessment">Documentation Assessment <a href="#documentation-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>I1 and I2 cover the two statements that the code contradicts. The <code>ServeHTTP</code> comment says the method must run under net/http&#39;s server. That holds, because <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/serve.go#L121"><code>serve.go:121</code></a> is the only caller. The <code>ReverseProxy</code> doc comment&#39;s early-data reason for keeping the relay holds against Go 1.26.0&#39;s <code>httputil</code> source. Its &quot;since Go 1.25&quot; for half-closes is only partly checked, because no 1.25 toolchain was available. <code>httputil</code> doesn&#39;t call <code>CloseWrite</code> in Go 1.24.13 and does in 1.26.0.</p>
+    </div>
+    <hr>
+    <h2 id="commit-structure">Commit Structure <a href="#commit-structure" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The first three commits each hold one fix with its test, and the fourth explains why the proxy keeps its own relay. I1 needs a reword of <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/04ad64cf3"><code>04ad64cf3</code></a>.</p>
+    </div>
+    <hr>
+    <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>These rulings came from the 2026-12-12 maintainer-stance review of an earlier head. Do not re-suggest them.</p>
+    <ul>
+      <li><strong>Half-closing clients lose the rest of an ordinary response.</strong> The comment above the <code>AfterFunc</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go#L187-L193"><code>reverse_proxy.go:187-193</code></a>) and commit <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/04ad64cf3"><code>04ad64cf3</code></a> state the trade-off; I1 concerns only how the message describes the affected clients.</li>
+      <li><strong>A client that leaves before dockerd sends the response headers holds dockerd&#39;s connection until they arrive.</strong> dockerd&#39;s response time bounds the wait.</li>
+      <li><em></em>The relay stays; porting rancher-desktop-2&#39;s <code>httputil.ReverseProxy</code> proxy was declined.<em></em> The PR body and the <code>ReverseProxy</code> doc comment give the reasons.</li>
+      <li><strong>The three fixes stay in one PR.</strong></li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="agent-performance-retro">Agent Performance Retro <a href="#agent-performance-retro" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="claude-opus-5-5"><span class="pill pill-claude">Claude Opus 5.5</span> <a href="#claude-opus-5-5" class="pilcrow">&#182;</a></h3>
+    <p>Claude found I1 through a different mechanism from Codex&#39;s. Even without a request body, the merge-base relay won the dial race about half the time on Unix sockets, and Claude measured that split. It also caught the HTTP/1.0 half of I1, which no other agent did, and the two statements that <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11423" class="gh-ref" data-title="docker-proxy: wait for Hyper-V socket connections to complete" data-state="open" data-type="pr">#11423</a> will make stale. It rated the 1xx comment a Suggestion; the repo&#39;s rule rates a statement that contradicts the code as Important, so it moved to I2. Its mutation runs (removing the flush or the log guard, moving the <code>AfterFunc</code> above the 101 branch) are the strongest evidence that the tests guard each fix.</p>
+    <h3 id="codex-gpt-6-3-astra"><span class="pill pill-codex">Codex GPT 6.3 Astra</span> <a href="#codex-gpt-6-3-astra" class="pilcrow">&#182;</a></h3>
+    <p>Codex gave I1 its cleanest mechanism, net/http&#39;s body-then-background-read ordering, with a deterministic probe, and found S1, S2 and S3 alone. It rated S1 Important as a regression, but at the merge-base, the hook ran on the 100 and unmounted too early, so the PR improves the normal case and the failure case joins an existing gap. It also suggested logging failed <code>Close</code> calls on dockerd&#39;s connection; that was dropped, since line 102 already ignores the same error and nobody can act on it. <code>collect-metrics --commands</code> listed only its first call, because Codex wrapped the rest in a stored helper; its session log shows 18 calls to that helper, with dozens of <code>go test</code> runs among them. My own probes reproduced the I1, I2 and S1 results it quoted.</p>
+    <h3 id="gemini-3-1-pro"><span class="pill pill-gemini">Gemini 3.1 Pro</span> <a href="#gemini-3-1-pro" class="pilcrow">&#182;</a></h3>
+    <p>Gemini reported two findings, both about <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11532" class="gh-ref" data-title="Keep the WSL docker proxy from emptying bind-mounted files" data-state="merged" data-type="pr">#11532</a>&#39;s munger rather than this PR, and both were dropped. Its I1, that a failed request write or header read skips the munger cleanup, is accurate but predates the PR and is already planned for <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a>. Its C1, that the archive response munger unmounts before dockerd streams the tar, came without evidence. I think dockerd makes its own bind of the source before it sends the headers, so the proxy&#39;s unmount probably doesn&#39;t reach it, but nobody ran it. It missed this report&#39;s I1 and I2. gemini-cli&#39;s policy refused one command, an <code>ls</code> of the go-winio module cache, probably because the path had appeared in earlier shell output.</p>
+    <h3 id="gemini-3-5-flash"><span class="pill pill-gemini">Gemini 3.5 Flash</span> <a href="#gemini-3-5-flash" class="pilcrow">&#182;</a></h3>
+    <p>Flash didn&#39;t report any findings and marked <code>reverse_proxy.go</code> reviewed with no issues, missing both Important findings. Its test and lint runs did happen. Its source reading of each connection type&#39;s <code>Close</code> agreed with the other agents. gemini-cli&#39;s policy refused two <code>grep</code> commands on the same module-cache path. With Gemini Pro it forms one opinion, and the two converged only on the strengths.</p>
+    <h3 id="summary">Summary <a href="#summary" class="pilcrow">&#182;</a></h3>
+    <table class="retro-table">
+      <thead><tr><th></th><th><span class="pill pill-claude">Claude Opus 5.5</span></th><th><span class="pill pill-codex">Codex GPT 6.3 Astra</span></th><th><span class="pill pill-gemini">Gemini 3.1 Pro</span></th><th><span class="pill pill-gemini">Gemini 3.5 Flash</span></th></tr></thead>
+      <tbody>
+        <tr><td>Duration</td><td>8m 35s</td><td>6m 45s</td><td>5m 58s</td><td>11m 18s</td></tr>
+        <tr><td>Findings</td><td>2I</td><td>2I 3S</td><td>none</td><td>none</td></tr>
+        <tr><td>Tool calls</td><td>44 (Bash 37, Read 7)</td><td>31 (exec 25, stdin 5, shell 1)</td><td>18 (run<em>shell</em>command 15, read<em>file 2, update</em>topic 1)</td><td>60 (run<em>shell</em>command 38, read<em>file 18, grep</em>search 2)</td></tr>
+        <tr><td>Design observations</td><td>5</td><td>5</td><td>3</td><td>3</td></tr>
+        <tr><td>False positives</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>Unique insights</td><td>2</td><td>3</td><td>0</td><td>0</td></tr>
+        <tr><td>Files reviewed</td><td>2</td><td>2</td><td>2</td><td>2</td></tr>
+        <tr><td>Coverage misses</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td><strong>Totals</strong></td><td><strong>2I</strong></td><td><strong>2I 3S</strong></td><td><strong>none</strong></td><td><strong>none</strong></td></tr>
+        <tr><td>Downgraded</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>Dropped</td><td>0</td><td>1</td><td>2</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>Reconciliation: Codex pass 1, S1 (interim response then EOF skips cleanup): important → suggestion, because the merge-base ran the cleanup too early on the same path. Claude pass 1, I2 (1xx comment): suggestion → important, under the rule that a statement contradicting the code is Important. Dropped: Codex&#39;s &quot;log unexpected close errors&quot;, Gemini&#39;s C1 (archive unmount) and I1 (transport failures skip cleanup).</p>
+    </div>
+  </main>
+  <script>window.Prism = window.Prism || {}; Prism.manual = true;</script>
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/prismjs@1.29.0/prism.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(e){var t=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,n=0,a={},r={manual:e.Prism&&e.Prism.manual,disableWorkerMessageHandler:e.Prism&&e.Prism.disableWorkerMessageHandler,util:{encode:function e(t){return t instanceof s?new s(t.type,e(t.content),t.alias):Array.isArray(t)?t.map(e):t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++n}),e.__id},clone:function e(t,n){var a,s;switch(n=n||{},r.util.type(t)){case"Object":if(s=r.util.objId(t),n[s])return n[s];for(var i in a={},n[s]=a,t)t.hasOwnProperty(i)&&(a[i]=e(t[i],n));return a;case"Array":return s=r.util.objId(t),n[s]?n[s]:(a=[],n[s]=a,t.forEach((function(t,r){a[r]=e(t,n)})),a);default:return t}},getLanguage:function(e){for(;e;){var n=t.exec(e.className);if(n)return n[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,n){e.className=e.className.replace(RegExp(t,"gi"),""),e.classList.add("language-"+n)},currentScript:function(){if("undefined"==typeof document)return null;if("currentScript"in document)return document.currentScript;try{throw new Error}catch(a){var e=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(a.stack)||[])[1];if(e){var t=document.getElementsByTagName("script");for(var n in t)if(t[n].src==e)return t[n]}return null}},isActive:function(e,t,n){for(var a="no-"+t;e;){var r=e.classList;if(r.contains(t))return!0;if(r.contains(a))return!1;e=e.parentElement}return!!n}},languages:{plain:a,plaintext:a,text:a,txt:a,extend:function(e,t){var n=r.util.clone(r.languages[e]);for(var a in t)n[a]=t[a];return n},insertBefore:function(e,t,n,a){var s=(a=a||r.languages)[e],i={};for(var o in s)if(s.hasOwnProperty(o)){if(o==t)for(var l in n)n.hasOwnProperty(l)&&(i[l]=n[l]);n.hasOwnProperty(o)||(i[o]=s[o])}var u=a[e];return a[e]=i,r.languages.DFS(r.languages,(function(t,n){n===u&&t!=e&&(this[t]=i)})),i},DFS:function e(t,n,a,s){s=s||{};var i=r.util.objId;for(var o in t)if(t.hasOwnProperty(o)){n.call(t,o,t[o],a||o);var l=t[o],u=r.util.type(l);"Object"!==u||s[i(l)]?"Array"!==u||s[i(l)]||(s[i(l)]=!0,e(l,n,o,s)):(s[i(l)]=!0,e(l,n,null,s))}}},plugins:{},highlightAll:function(e,t){r.highlightAllUnder(document,e,t)},highlightAllUnder:function(e,t,n){var a={callback:n,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};r.hooks.run("before-highlightall",a),a.elements=Array.prototype.slice.apply(a.container.querySelectorAll(a.selector)),r.hooks.run("before-all-elements-highlight",a);for(var s,i=0;s=a.elements[i++];)r.highlightElement(s,!0===t,a.callback)},highlightElement:function(t,n,a){var s=r.util.getLanguage(t),i=r.languages[s];r.util.setLanguage(t,s);var o=t.parentElement;o&&"pre"===o.nodeName.toLowerCase()&&r.util.setLanguage(o,s);var l={element:t,language:s,grammar:i,code:t.textContent};function u(e){l.highlightedCode=e,r.hooks.run("before-insert",l),l.element.innerHTML=l.highlightedCode,r.hooks.run("after-highlight",l),r.hooks.run("complete",l),a&&a.call(l.element)}if(r.hooks.run("before-sanity-check",l),(o=l.element.parentElement)&&"pre"===o.nodeName.toLowerCase()&&!o.hasAttribute("tabindex")&&o.setAttribute("tabindex","0"),!l.code)return r.hooks.run("complete",l),void(a&&a.call(l.element));if(r.hooks.run("before-highlight",l),l.grammar)if(n&&e.Worker){var g=new Worker(r.filename);g.onmessage=function(e){u(e.data)},g.postMessage(JSON.stringify({language:l.language,code:l.code,immediateClose:!0}))}else u(r.highlight(l.code,l.grammar,l.language));else u(r.util.encode(l.code))},highlight:function(e,t,n){var a={code:e,grammar:t,language:n};if(r.hooks.run("before-tokenize",a),!a.grammar)throw new Error('The language "'+a.language+'" has no grammar.');return a.tokens=r.tokenize(a.code,a.grammar),r.hooks.run("after-tokenize",a),s.stringify(r.util.encode(a.tokens),a.language)},tokenize:function(e,t){var n=t.rest;if(n){for(var a in n)t[a]=n[a];delete t.rest}var r=new l;return u(r,r.head,e),o(e,r,t,r.head,0),function(e){var t=[],n=e.head.next;for(;n!==e.tail;)t.push(n.value),n=n.next;return t}(r)},hooks:{all:{},add:function(e,t){var n=r.hooks.all;n[e]=n[e]||[],n[e].push(t)},run:function(e,t){var n=r.hooks.all[e];if(n&&n.length)for(var a,s=0;a=n[s++];)a(t)}},Token:s};function s(e,t,n,a){this.type=e,this.content=t,this.alias=n,this.length=0|(a||"").length}function i(e,t,n,a){e.lastIndex=t;var r=e.exec(n);if(r&&a&&r[1]){var s=r[1].length;r.index+=s,r[0]=r[0].slice(s)}return r}function o(e,t,n,a,l,c){for(var d in n)if(n.hasOwnProperty(d)&&n[d]){var p=n[d];p=Array.isArray(p)?p:[p];for(var m=0;m<p.length;++m){if(c&&c.cause==d+","+m)return;var h=p[m],f=h.inside,v=!!h.lookbehind,b=!!h.greedy,y=h.alias;if(b&&!h.pattern.global){var F=h.pattern.toString().match(/[imsuy]*$/)[0];h.pattern=RegExp(h.pattern.source,F+"g")}for(var x=h.pattern||h,k=a.next,w=l;k!==t.tail&&!(c&&w>=c.reach);w+=k.value.length,k=k.next){var A=k.value;if(t.length>e.length)return;if(!(A instanceof s)){var P,$=1;if(b){if(!(P=i(x,w,e,v))||P.index>=e.length)break;var S=P.index,E=P.index+P[0].length,_=w;for(_+=k.value.length;S>=_;)_+=(k=k.next).value.length;if(w=_-=k.value.length,k.value instanceof s)continue;for(var j=k;j!==t.tail&&(_<E||"string"==typeof j.value);j=j.next)$++,_+=j.value.length;$--,A=e.slice(w,_),P.index-=w}else if(!(P=i(x,0,A,v)))continue;S=P.index;var C=P[0],L=A.slice(0,S),z=A.slice(S+C.length),O=w+A.length;c&&O>c.reach&&(c.reach=O);var T=k.prev;if(L&&(T=u(t,T,L),w+=L.length),g(t,T,$),k=u(t,T,new s(d,f?r.tokenize(C,f):C,y,C)),z&&u(t,k,z),$>1){var M={cause:d+","+m,reach:O};o(e,t,n,k.prev,w,M),c&&M.reach>c.reach&&(c.reach=M.reach)}}}}}}function l(){var e={value:null,prev:null,next:null},t={value:null,prev:e,next:null};e.next=t,this.head=e,this.tail=t,this.length=0}function u(e,t,n){var a=t.next,r={value:n,prev:t,next:a};return t.next=r,a.prev=r,e.length++,r}function g(e,t,n){for(var a=t.next,r=0;r<n&&a!==e.tail;r++)a=a.next;t.next=a,a.prev=t,e.length-=r}if(e.Prism=r,s.stringify=function e(t,n){if("string"==typeof t)return t;if(Array.isArray(t)){var a="";return t.forEach((function(t){a+=e(t,n)})),a}var s={type:t.type,content:e(t.content,n),tag:"span",classes:["token",t.type],attributes:{},language:n},i=t.alias;i&&(Array.isArray(i)?Array.prototype.push.apply(s.classes,i):s.classes.push(i)),r.hooks.run("wrap",s);var o="";for(var l in s.attributes)o+=" "+l+'="'+(s.attributes[l]||"").replace(/"/g,"&quot;")+'"';return"<"+s.tag+' class="'+s.classes.join(" ")+'"'+o+">"+s.content+"</"+s.tag+">"},!e.document)return e.addEventListener?(r.disableWorkerMessageHandler||e.addEventListener("message",(function(t){var n=JSON.parse(t.data),a=n.language,s=n.code,i=n.immediateClose;e.postMessage(r.highlight(s,r.languages[a],a)),i&&e.close()}),!1),r):r;var c=r.util.currentScript();function d(){r.manual||r.highlightAll()}if(c&&(r.filename=c.src,c.hasAttribute("data-manual")&&(r.manual=!0)),!r.manual){var p=document.readyState;"loading"===p||"interactive"===p&&c&&c.defer?document.addEventListener("DOMContentLoaded",d):window.requestAnimationFrame?window.requestAnimationFrame(d):window.setTimeout(d,16)}return r}(_self);
+/**
+ * Prism: Lightweight, robust, elegant syntax highlighting
+ *
+ * @license MIT <https://opensource.org/licenses/MIT>
+ * @author Lea Verou <https://lea.verou.me>
+ * @namespace
+ * @public
+ */"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism),Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",(function(e){"entity"===e.type&&(e.attributes.title=e.content.replace(/&amp;/,"&"))})),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(e,t){var n={};n["language-"+t]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[t]},n.cdata=/^<!\[CDATA\[|\]\]>$/i;var a={"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:n}};a["language-"+t]={pattern:/[\s\S]+/,inside:Prism.languages[t]};var r={};r[e]={pattern:RegExp(/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(/__/g,(function(){return e})),"i"),lookbehind:!0,greedy:!0,inside:a},Prism.languages.insertBefore("markup","cdata",r)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(e,t){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp(/(^|["'\s])/.source+"(?:"+e+")"+/\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))/.source,"i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[t,"language-"+t],inside:Prism.languages[t]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml,function(e){var t=/(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')/;e.languages.css={comment:/\/\*[\s\S]*?\*\//,atrule:{pattern:RegExp("@[\\w-](?:"+/[^;{\s"']|\s+(?!\s)/.source+"|"+t.source+")*?"+/(?:;|(?=\s*\{))/.source),inside:{rule:/^@[\w-]+/,"selector-function-argument":{pattern:/(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^()]*\))*\))+(?=\s*\))/,lookbehind:!0,alias:"selector"},keyword:{pattern:/(^|[^\w-])(?:and|not|only|or)(?![\w-])/,lookbehind:!0}}},url:{pattern:RegExp("\\burl\\((?:"+t.source+"|"+/(?:[^\\\r\n()"']|\\[\s\S])*/.source+")\\)","i"),greedy:!0,inside:{function:/^url/i,punctuation:/^\(|\)$/,string:{pattern:RegExp("^"+t.source+"$"),alias:"url"}}},selector:{pattern:RegExp("(^|[{}\\s])[^{}\\s](?:[^{};\"'\\s]|\\s+(?![\\s{])|"+t.source+")*(?=\\s*\\{)"),lookbehind:!0},string:{pattern:t,greedy:!0},property:{pattern:/(^|[^-\w\xA0-\uFFFF])(?!\s)[-_a-z\xA0-\uFFFF](?:(?!\s)[-\w\xA0-\uFFFF])*(?=\s*:)/i,lookbehind:!0},important:/!important\b/i,function:{pattern:/(^|[^-a-z0-9])[-a-z0-9]+(?=\()/i,lookbehind:!0},punctuation:/[(){};:,]/},e.languages.css.atrule.inside.rest=e.languages.css;var n=e.languages.markup;n&&(n.tag.addInlined("style","css"),n.tag.addAttribute("style","css"))}(Prism),Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/},Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp(/(^|[^\w$])/.source+"(?:"+/NaN|Infinity/.source+"|"+/0[bB][01]+(?:_[01]+)*n?/.source+"|"+/0[oO][0-7]+(?:_[0-7]+)*n?/.source+"|"+/0[xX][\dA-Fa-f]+(?:_[\dA-Fa-f]+)*n?/.source+"|"+/\d+(?:_\d+)*n/.source+"|"+/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?/.source+")"+/(?![\w$])/.source),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp(/((?:^|[^$\w\xA0-\uFFFF."'\])\s]|\b(?:return|yield))\s*)/.source+/\//.source+"(?:"+/(?:\[(?:[^\]\\\r\n]|\\.)*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}/.source+"|"+/(?:\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.)*\])*\])*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}v[dgimyus]{0,7}/.source+")"+/(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:$|[\r\n,.;:})\]]|\/\/))/.source),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute(/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/.source,"javascript")),Prism.languages.js=Prism.languages.javascript,function(){if(void 0!==Prism&&"undefined"!=typeof document){Element.prototype.matches||(Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector);var e={js:"javascript",py:"python",rb:"ruby",ps1:"powershell",psm1:"powershell",sh:"bash",bat:"batch",h:"c",tex:"latex"},t="data-src-status",n="loading",a="loaded",r="pre[data-src]:not(["+t+'="'+a+'"]):not(['+t+'="'+n+'"])';Prism.hooks.add("before-highlightall",(function(e){e.selector+=", "+r})),Prism.hooks.add("before-sanity-check",(function(s){var i=s.element;if(i.matches(r)){s.code="",i.setAttribute(t,n);var o=i.appendChild(document.createElement("CODE"));o.textContent="Loading…";var l=i.getAttribute("data-src"),u=s.language;if("none"===u){var g=(/\.(\w+)$/.exec(l)||[,"none"])[1];u=e[g]||g}Prism.util.setLanguage(o,u),Prism.util.setLanguage(i,u);var c=Prism.plugins.autoloader;c&&c.loadLanguages(u),function(e,t,n){var a=new XMLHttpRequest;a.open("GET",e,!0),a.onreadystatechange=function(){4==a.readyState&&(a.status<400&&a.responseText?t(a.responseText):a.status>=400?n("✖ Error "+a.status+" while fetching file: "+a.statusText):n("✖ Error: File does not exist or is empty"))},a.send(null)}(l,(function(e){i.setAttribute(t,a);var n=function(e){var t=/^\s*(\d+)\s*(?:(,)\s*(?:(\d+)\s*)?)?$/.exec(e||"");if(t){var n=Number(t[1]),a=t[2],r=t[3];return a?r?[n,Number(r)]:[n,void 0]:[n,n]}}(i.getAttribute("data-range"));if(n){var r=e.split(/\r\n?|\n/g),s=n[0],l=null==n[1]?r.length:n[1];s<0&&(s+=r.length),s=Math.max(0,Math.min(s-1,r.length)),l<0&&(l+=r.length),l=Math.max(0,Math.min(l,r.length)),e=r.slice(s,l).join("\n"),i.hasAttribute("data-start")||i.setAttribute("data-start",String(s+1))}o.textContent=e,Prism.highlightElement(o)}),(function(e){i.setAttribute(t,"failed"),o.textContent=e}))}})),Prism.plugins.fileHighlight={highlight:function(e){for(var t,n=(e||document).querySelectorAll(r),a=0;t=n[a++];)Prism.highlightElement(t)}};var s=!1;Prism.fileHighlight=function(){s||(console.warn("Prism.fileHighlight is deprecated. Use `Prism.plugins.fileHighlight.highlight` instead."),s=!0),Prism.plugins.fileHighlight.highlight.apply(this,arguments)}}}();
+//# sourceMappingURL=/sm/1f55244a569fc0911044b5e4725a97872b6d85b0662a3429a809bb62f713c381.map
+Prism.languages.go=Prism.languages.extend("clike",{string:{pattern:/(^|[^\\])"(?:\\.|[^"\\\r\n])*"|`[^`]*`/,lookbehind:!0,greedy:!0},keyword:/\b(?:break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go(?:to)?|if|import|interface|map|package|range|return|select|struct|switch|type|var)\b/,boolean:/\b(?:_|false|iota|nil|true)\b/,number:[/\b0(?:b[01_]+|o[0-7_]+)i?\b/i,/\b0x(?:[a-f\d_]+(?:\.[a-f\d_]*)?|\.[a-f\d_]+)(?:p[+-]?\d+(?:_\d+)*)?i?(?!\w)/i,/(?:\b\d[\d_]*(?:\.[\d_]*)?|\B\.\d[\d_]*)(?:e[+-]?[\d_]+)?i?(?!\w)/i],operator:/[*\/%^!=]=?|\+[=+]?|-[=-]?|\|[=|]?|&(?:=|&|\^=?)?|>(?:>=?|=)?|<(?:<=?|=|-)?|:=|\.\.\./,builtin:/\b(?:append|bool|byte|cap|close|complex|complex(?:64|128)|copy|delete|error|float(?:32|64)|u?int(?:8|16|32|64)?|imag|len|make|new|panic|print(?:ln)?|real|recover|rune|string|uintptr)\b/}),Prism.languages.insertBefore("go","string",{char:{pattern:/'(?:\\.|[^'\\\r\n]){0,10}'/,greedy:!0}}),delete Prism.languages.go["class-name"];
+!function(e){e.languages.diff={coord:[/^(?:\*{3}|-{3}|\+{3}).*$/m,/^@@.*@@$/m,/^\d.*$/m]};var n={"deleted-sign":"-","deleted-arrow":"<","inserted-sign":"+","inserted-arrow":">",unchanged:" ",diff:"!"};Object.keys(n).forEach((function(a){var i=n[a],r=[];/^\w+$/.test(a)||r.push(/\w+/.exec(a)[0]),"diff"===a&&r.push("bold"),e.languages.diff[a]={pattern:RegExp("^(?:["+i+"].*(?:\r\n?|\n|(?![\\s\\S])))+","m"),alias:r,inside:{line:{pattern:/(.)(?=[\s\S]).*(?:\r\n?|\n)?/,lookbehind:!0},prefix:{pattern:/[\s\S]/,alias:/\w+/.exec(a)[0]}}}})),Object.defineProperty(e.languages.diff,"PREFIXES",{value:n})}(Prism);
+  </script>
+  <script>
+/* Deep Review — Prism initialization and line-number wrapping.
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Runs synchronously at the end of <body> — no event listeners.
+ *
+ * Prerequisite: a preceding <script> must set Prism.manual = true
+ * before the Prism core <script> loads.
+ */
+
+Prism.highlightAll();
+
+document.querySelectorAll('pre[data-start]').forEach(function(pre) {
+  var startLine = parseInt(pre.getAttribute('data-start'), 10) || 1;
+  var hlAttr = pre.getAttribute('data-line') || '';
+
+  /* Parse data-line into a Set of line numbers to highlight.
+   * Accepts comma-separated values: "75,76,77" or ranges: "75-84". */
+  var hlLines = new Set();
+  hlAttr.split(',').forEach(function(part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      for (var i = parseInt(m[1], 10); i <= parseInt(m[2], 10); i++) hlLines.add(i);
+    } else {
+      hlLines.add(parseInt(part, 10));
+    }
+  });
+
+  var code = pre.querySelector('code');
+  if (!code) return;
+
+  var html = code.innerHTML;
+  var lines = html.split('\n');
+  /* Strip a trailing empty line that Prism sometimes leaves. */
+  if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+
+  var wrapped = lines.map(function(line, idx) {
+    var lineNum = startLine + idx;
+    var cls = 'code-line' + (hlLines.has(lineNum) ? ' line-hl' : '');
+    return '<span class="' + cls + '">' + line + '</span>';
+  });
+
+  /* Join with '' (empty string) — NOT '\n'.
+   * Inside <pre>, newlines are literal whitespace. Since .code-line uses
+   * display: block, joining with '\n' produces double line spacing. */
+  code.innerHTML = wrapped.join('');
+  pre.style.counterReset = 'line ' + (startLine - 1);
+});
+
+/* GitHub reference tooltips — show title and state on hover for #N links.
+ * Links must have class="gh-ref" and data-title set by the generator. */
+document.querySelectorAll('a.gh-ref[data-title]').forEach(function(link) {
+  var tip = null;
+
+  link.addEventListener('mouseenter', function() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.className = 'gh-tooltip';
+
+    var state = link.getAttribute('data-state') || '';
+    var type = link.getAttribute('data-type') || 'issue';
+    var label = state.charAt(0).toUpperCase() + state.slice(1).toLowerCase();
+
+    var pill = document.createElement('span');
+    pill.className = 'gh-tooltip-state gh-state-' + state;
+    pill.textContent = label + (type === 'pr' ? ' PR' : '');
+
+    var title = document.createElement('span');
+    title.className = 'gh-tooltip-title';
+    title.textContent = link.getAttribute('data-title');
+
+    tip.appendChild(pill);
+    tip.appendChild(title);
+    document.body.appendChild(tip);
+
+    var rect = link.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var left = rect.left + window.scrollX;
+    var top = rect.top + window.scrollY - th - 8;
+
+    if (left + tw > window.innerWidth - 12) left = window.innerWidth - tw - 12;
+    if (left < 4) left = 4;
+    if (top < window.scrollY + 4) top = rect.bottom + window.scrollY + 8;
+
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.opacity = '1';
+  });
+
+  link.addEventListener('mouseleave', function() {
+    if (tip) { tip.remove(); tip = null; }
+  });
+});
+
+  </script>
+</body>
+</html>
