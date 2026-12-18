@@ -1,0 +1,89 @@
+name: Hyper-V socket dial probe
+
+on:
+  push:
+    branches: [hvsock-dial-probe]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: probe/go.mod
+        cache-dependency-path: probe/go.sum
+
+    - name: Show WSL and runner image versions
+      shell: pwsh
+      run: |
+        wsl --version
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        Write-Host "ImageOS=$env:ImageOS ImageVersion=$env:ImageVersion"
+
+    - name: Install WSL2 distribution
+      shell: pwsh
+      run: |
+        wsl --install --no-launch --web-download --name openSUSE openSUSE-Leap-16.1
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        # Prevent first-boot from running
+        wsl --distribution openSUSE --user root --exec sed -i -e '/^command/d' /etc/wsl-distribution.conf
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        wsl --distribution openSUSE --user root --exec /usr/sbin/useradd --create-home --uid 1000 user
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+    - name: Install socat in WSL
+      shell: pwsh
+      run: |
+        # Actions prepends "$ErrorActionPreference = 'stop'", under which a
+        # failing native command throws and would abort the retry loop.
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        foreach ($attempt in 1..3) {
+            wsl.exe --distribution openSUSE --user root --exec zypper --non-interactive install socat
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Write-Host "zypper install failed (attempt $attempt)"
+            if ($attempt -lt 3) { Start-Sleep -Seconds ($attempt * 15) }
+        }
+        exit 1
+
+    - name: Start guest listener and run probe
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        # Double quotes keep "SYSTEM:echo hello" one argument through wsl.exe.
+        Start-Process -NoNewWindow -FilePath wsl.exe -ArgumentList '--distribution openSUSE --user root --exec socat VSOCK-LISTEN:6000,fork,reuseaddr "SYSTEM:echo hello"'
+        $listening = $false
+        foreach ($i in 1..30) {
+            $out = wsl.exe --distribution openSUSE --user root --exec ss --vsock --listening --numeric
+            if ($LASTEXITCODE) {
+                # ss is missing or lacks --vsock; give socat a moment instead.
+                Write-Host "ss --vsock failed (exit $LASTEXITCODE); sleeping 5 s instead"
+                Start-Sleep -Seconds 5
+                $listening = $true
+                break
+            }
+            if ($out -match ':6000\b') { $listening = $true; break }
+            Start-Sleep -Seconds 1
+        }
+        if (-not $listening) { Write-Host "listener on vsock port 6000 never appeared"; exit 1 }
+        $out
+        Set-Location probe
+        go build -o probe.exe .
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        ./probe.exe -listen-port 6000 -dead-port 6001 -concurrent 20 -max-wait 10m
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+    - name: List compute systems
+      if: always()
+      shell: pwsh
+      run: hcsdiag list
