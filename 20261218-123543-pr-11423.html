@@ -384,7 +384,7 @@ index 53da253eb..98c00f37d 100644
  	}
  	return dial, nil</code></pre>
       </details>
-    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e0facee59"><code>e0facee59</code></a>: the comment now says a disconnect ends the dial only for a request without a body, and the commit message likewise; the PR body edit waits for the push.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e0facee59"><code>e0facee59</code></a>: the comment now says a disconnect ends the dial only for a request without a body, and the commit message and PR body likewise.</p>
     </div>
     <div class="card card-important" data-file="src/go/wsl-helper/pkg/dockerproxy/platform/serve_windows.go">
       <div class="finding-title" id="I2">
@@ -531,7 +531,7 @@ func DialCancelable(ctx context.Context, dial func() (net.Conn, error)) (net.Con
       </div>
     <p>The PR body says the failure hasn&#39;t been reproduced and the change hasn&#39;t been seen to fix it, and the issue thread asks the reporter to use the CI build for a day. Merging with <code>Fixes</code> closes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a> before that answer arrives.</p>
     <p>Fix: write <code>Refs <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a></code>, and close the issue once the reporter confirms.</p>
-    <p><strong>Outcome:</strong> pending: the PR body&#39;s <code>Fixes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a></code> becomes <code>Refs <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a></code> with the push.</p>
+    <p><strong>Outcome:</strong> fixed: the PR body now says <code>Refs <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a></code>.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
