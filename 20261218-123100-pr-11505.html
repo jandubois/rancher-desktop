@@ -244,6 +244,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>This PR fixes three defects in the WSL docker proxy&#39;s relay. It aborts a response that dockerd cuts short, skips dockerd&#39;s interim 1xx responses, and closes dockerd&#39;s connection when a streaming client leaves. The code is correct on every kind of connection to dockerd. But two pieces of prose are wrong. Commit 04ad64cf3 misstates which Linux clients the change cuts off, and the 1xx comment says the wrong step reads the request body first.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code changed since this review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The fixes were amended into the commits that introduced the code, so the branch&#39;s commits after <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/192ad078e"><code>192ad078e</code></a> have new SHAs (<a href="https://github.com/rancher-sandbox/rancher-desktop/commit/186c6eba7"><code>186c6eba7</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5f6039194"><code>5f6039194</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/68d8454fd"><code>68d8454fd</code></a>), and the cited lines in <code>reverse_proxy.go</code> and <code>reverse_proxy_test.go</code> have moved.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -412,6 +418,7 @@ ok  	github.com/rancher-sandbox/rancher-desktop/src/go/wsl-helper/pkg/dockerprox
       </details>
     <p>Fix: say that a client that half-closes right after its request is now cut off on both platforms once the relay has dialed dockerd, and limit the HTTP/1.0 clause to responses without a <code>Content-Length</code>.</p>
     <p>No patch: the fix is a reworded commit message, which is outside the tree.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5f6039194"><code>5f6039194</code></a>, whose message now says that once the relay has dialed dockerd, both platforms cut off a client that half-closes right after its request, and limits the HTTP/1.0 clause to responses without a Content-Length.</p>
     </div>
     <div class="card card-important" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy.go">
       <div class="finding-title" id="I2">
@@ -554,6 +561,7 @@ index bb00b9dcc..23015deeb 100644
  	var backendResponse *http.Response
  	for {</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/186c6eba7"><code>186c6eba7</code></a> with the patch above.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -620,6 +628,7 @@ func (b *bindManager) mungeContainersDeleteResponse(resp *http.Response, context
 	if resp.StatusCode != http.StatusNoContent &amp;&amp; resp.StatusCode != http.StatusNotFound {</code></pre>
     <p>At the merge-base, the relay handed the 100 itself to <code>ModifyResponse</code>, so the munger unmounted before dockerd had read the body. A probe saw the hook get &quot;100 Continue&quot; whether dockerd then answered 204 or dropped the connection. At this PR&#39;s head, the hook got the 204 when dockerd answered and wasn&#39;t called when dockerd dropped it. So the PR fixes the normal case. The failure case joins a gap that predates the PR, because any failure to write the request or read dockerd&#39;s reply already skipped the cleanup.</p>
     <p>Fix: none in this PR. The planned per-container mount lifecycle for <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> removes the dependency on the response munger for every such failure.</p>
+    <p><strong>Outcome:</strong> declined. It joins the pre-existing gap in the mungers&#39; cleanup that the <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> mount lifecycle closes, and the <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> entry in pending-work tracks this case.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go">
       <div class="finding-title" id="S2">
@@ -669,6 +678,7 @@ func TestReverseProxyUpgrade(t *testing.T) {
 	}))
 </code></pre>
     <p>Fix: call <code>front.Close()</code> before the assertion. <code>httptest.Server.Close</code> blocks until all outstanding requests have completed.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5f6039194"><code>5f6039194</code></a>. The test calls <code>front.Close()</code> before the log assertion.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go">
       <div class="finding-title" id="S3">
@@ -705,6 +715,7 @@ func TestReverseProxyUpgrade(t *testing.T) {
 			if halfCloseFirst {
 				time.Sleep(200 * time.Millisecond)</code></pre>
     <p>Fix: in the dial wrapper at lines 350-352, register <code>context.AfterFunc</code> on the incoming context to close a channel, and have the backend wait for that channel, with a timeout, before it sends the 101.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5f6039194"><code>5f6039194</code></a>. The dial wrapper closes a channel when net/http cancels the request context, and the backend waits on it instead of sleeping.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -712,8 +723,8 @@ func TestReverseProxyUpgrade(t *testing.T) {
     <div class="card card-design">
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
-      <li><strong>(future) <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11423" class="gh-ref" data-title="docker-proxy: wait for Hyper-V socket connections to complete" data-state="open" data-type="pr">#11423</a> will make two of this PR&#39;s statements stale.</strong> Draft <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11423" class="gh-ref" data-title="docker-proxy: wait for Hyper-V socket connections to complete" data-state="open" data-type="pr">#11423</a> makes the Windows dial honour its context (<code>DialCancelable</code> in its <code>util/dial.go</code>). The test comment at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go#L331"><code>reverse_proxy_test.go:331</code></a> (&quot;as the Windows dialer does&quot;) and the Windows paragraph of commit <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/04ad64cf3"><code>04ad64cf3</code></a>&#39;s message then no longer hold. Whichever PR merges second should update line 331. The stream-close fix itself doesn&#39;t need a change, because go-winio&#39;s <code>HvsockConn.Close</code> also cancels pending I/O. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
-      <li><em></em>(future) <code>Pipe</code> leaks a goroutine when one direction fails.<em></em> <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/pipe.go#L26-L30"><code>util/pipe.go:26-30</code></a> sends each copy&#39;s result on an unbuffered channel, and <code>Pipe</code> returns on the first error (lines 43-44, 51-52). The other copy goroutine then blocks forever on its send. This predates the PR. In the relay it affects only upgraded connections, but <code>handleConnection</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/start.go#L273"><code>start.go:273</code></a>) also pipes every vsock connection to dockerd through <code>Pipe</code>. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>(future) <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11423" class="gh-ref" data-title="docker-proxy: wait for Hyper-V socket connections to complete" data-state="open" data-type="pr">#11423</a> will make two of this PR&#39;s statements stale.</strong> Draft <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11423" class="gh-ref" data-title="docker-proxy: wait for Hyper-V socket connections to complete" data-state="open" data-type="pr">#11423</a> makes the Windows dial honour its context (<code>DialCancelable</code> in its <code>util/dial.go</code>). The test comment at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/reverse_proxy_test.go#L331"><code>reverse_proxy_test.go:331</code></a> (&quot;as the Windows dialer does&quot;) and the Windows paragraph of commit <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/04ad64cf3"><code>04ad64cf3</code></a>&#39;s message then no longer hold. Whichever PR merges second should update line 331. The stream-close fix itself doesn&#39;t need a change, because go-winio&#39;s <code>HvsockConn.Close</code> also cancels pending I/O. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5f6039194"><code>5f6039194</code></a>. The test comment now gives the test&#39;s own reason for dialing without the context. The commit message&#39;s Windows paragraph describes the code as of that commit, so it stays.</li>
+      <li><em></em>(future) <code>Pipe</code> leaks a goroutine when one direction fails.<em></em> <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/util/pipe.go#L26-L30"><code>util/pipe.go:26-30</code></a> sends each copy&#39;s result on an unbuffered channel, and <code>Pipe</code> returns on the first error (lines 43-44, 51-52). The other copy goroutine then blocks forever on its send. This predates the PR. In the relay it affects only upgraded connections, but <code>handleConnection</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/36c8ee72733fea3f277e4447557dce3fa9a90fd8/src/go/wsl-helper/pkg/dockerproxy/start.go#L273"><code>start.go:273</code></a>) also pipes every vsock connection to dockerd through <code>Pipe</code>. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> declined. It predates the PR, and pending-work tracks the fix.</li>
     </ul>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
