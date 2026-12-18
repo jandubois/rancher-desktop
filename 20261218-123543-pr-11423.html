@@ -244,6 +244,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>The PR drops the one-second limit on the Windows docker proxy&#39;s per-request Hyper-V dial, moves the dial to go-winio, and closes connections that complete after their request gave up. The code does what its tests check. But the new comment, the commit message and the PR body say a client disconnect ends a waiting dial, and for a request with a body, such as <code>POST /containers/create</code>, it doesn&#39;t. Nobody has run two concurrent <code>winio.Dial</code> calls against the VM yet.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code changed since this review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The PR&#39;s commit was amended to <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e0facee59"><code>e0facee59</code></a> after this review. The code at the cited lines of <code>platform/serve_windows.go</code> and <code>util/dial.go</code> has changed; the excerpts above show the reviewed commit <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/063e2f2b0"><code>063e2f2b0</code></a>.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -378,6 +384,7 @@ index 53da253eb..98c00f37d 100644
  	}
  	return dial, nil</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e0facee59"><code>e0facee59</code></a>: the comment now says a disconnect ends the dial only for a request without a body, and the commit message likewise; the PR body edit waits for the push.</p>
     </div>
     <div class="card card-important" data-file="src/go/wsl-helper/pkg/dockerproxy/platform/serve_windows.go">
       <div class="finding-title" id="I2">
@@ -398,6 +405,7 @@ index 53da253eb..98c00f37d 100644
     <p>go-winio v0.6.4 binds each client socket to the remote address before it calls <code>ConnectEx</code> (<code>hvsock.go:342-343</code>), and virtsock&#39;s <code>Dial</code> didn&#39;t bind at all. So concurrent requests through the proxy, such as a Compose burst, all bind the same address. If Windows refuses the second bind, the change trades the timeout for a bind error in the case it targets. Against that, go-winio&#39;s own tests (<code>clientServer</code> in <code>hvsock_test.go</code>) bind a client to an address that a live listener has bound, and that bind succeeds. But those tests dial one connection at a time, never two clients to one address.</p>
     <p>Unproven: Hyper-V socket bind rules are Windows behavior, and this macOS host can&#39;t open a Hyper-V socket. The issue&#39;s 20-way parallel <code>docker version</code> script, run against the PR&#39;s MSI on Windows, settles it in minutes.</p>
     <p>Fix: run that script. Zero failures and no <code>bind</code> error in <code>wsl-helper.log</code> close this finding.</p>
+    <p><strong>Outcome:</strong> pending: Jan runs the script on his Windows server with the MSI from Package run 46050521831; the later fixes leave <code>winio.Dial</code> unchanged.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -447,6 +455,7 @@ index 53da253eb..98c00f37d 100644
 func DialCancelable(ctx context.Context, dial func() (net.Conn, error)) (net.Conn, error) {
 	ch := make(chan dialResult, 1)</code></pre>
     <p>Fix: recheck <code>ctx.Err()</code> in the result case and close the connection, or say in the doc comment that a dial finishing as ctx ends may still win. With the recheck, the probe got no connection back in three runs, and <code>TestDialCancelable</code> still passed.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e0facee59"><code>e0facee59</code></a>: any result that arrives after ctx ended returns <code>ctx.Err()</code>, and a successful connection is closed; no test, since the race can&#39;t be made deterministic.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/platform/serve_windows.go">
       <div class="finding-title" id="S2">
@@ -466,6 +475,7 @@ func DialCancelable(ctx context.Context, dial func() (net.Conn, error)) (net.Con
 // dialHvsock creates a net.Conn to a Hyper-V VM running Linux with the given</code></pre>
     <p><code>TestDialCancelable/slow_dial_succeeds</code> checks that the helper adds no timeout, but the decision not to add one is this line, in a Windows-only file. With <code>ctx, cancel := context.WithTimeout(ctx, time.Second)</code> added before it, <code>go test ./...</code> in <code>src/go/wsl-helper</code> stays green and <code>GOOS=windows go vet</code> passes. The <code>platform</code> package&#39;s tests, <code>TestRacer</code> included, build only for Windows, and CI runs Go tests on Linux only. For now, only the comment above the line guards the decision.</p>
     <p>Fix: a Windows Go test job would cover this file and <code>hyperv.go</code>. Until one exists, a Linux test can&#39;t reach this line.</p>
+    <p><strong>Outcome:</strong> declined: needs a Windows Go test job, new CI infrastructure; the comment above the line guards the decision.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/util/dial.go">
       <div class="finding-title" id="S3">
@@ -513,6 +523,7 @@ func DialCancelable(ctx context.Context, dial func() (net.Conn, error)) (net.Con
 		}
 		return conn, nil</code></pre>
     <p>Fix: close only when <code>result.err == nil</code>. Then <code>dialHvsock</code> can return <code>winio.Dial</code>&#39;s result directly and drop the comment.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e0facee59"><code>e0facee59</code></a>: the cleanup goroutine closes only when <code>err == nil</code>, <code>dialHvsock</code> returns <code>winio.Dial</code>&#39;s result directly, and a new <code>TestDialCancelable</code> subtest returns a typed nil after cancellation.</p>
     </div>
     <div class="card card-suggestion" data-file="">
       <div class="finding-title" id="S4">
@@ -520,6 +531,7 @@ func DialCancelable(ctx context.Context, dial func() (net.Conn, error)) (net.Con
       </div>
     <p>The PR body says the failure hasn&#39;t been reproduced and the change hasn&#39;t been seen to fix it, and the issue thread asks the reporter to use the CI build for a day. Merging with <code>Fixes</code> closes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a> before that answer arrives.</p>
     <p>Fix: write <code>Refs <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a></code>, and close the issue once the reporter confirms.</p>
+    <p><strong>Outcome:</strong> pending: the PR body&#39;s <code>Fixes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a></code> becomes <code>Refs <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11413" class="gh-ref" data-title="Unpredictable Hyper-V timeout in 1.25.0" data-state="open" data-type="issue">#11413</a></code> with the push.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -556,6 +568,7 @@ func DialCancelable(ctx context.Context, dial func() (net.Conn, error)) (net.Con
 
     <div class="card card-neutral">
     <p>I1 lists the three places that promise a disconnect ends the dial. The commit message also gives bursts as the cause. It says the guest sets up connections one at a time, &quot;so in a burst of requests ... the later connections can miss that limit. Users saw those requests fail&quot;. But on 2026-12-01 the reporter saw the error on the Containers page, and the maintainer reply that day says that page sends one request at a time. Nobody has reproduced the failure either. So bursts are only a suspected trigger, and the commit message should say so. The PR body doesn&#39;t name a cause, and it says the failure hasn&#39;t been reproduced.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e0facee59"><code>e0facee59</code></a>: the commit message calls bursts a suspected trigger.</p>
     </div>
     <hr>
     <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
