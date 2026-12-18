@@ -37,7 +37,13 @@ func dial(vmID guid.GUID, port uint32, maxWait time.Duration) result {
 	done := make(chan result, 1)
 	go func() {
 		conn, err := winio.Dial(context.Background(), addr)
-		done <- result{conn: conn, err: err, elapsed: time.Since(start)}
+		r := result{err: err, elapsed: time.Since(start)}
+		// On error winio.Dial returns a nil *HvsockConn, which would make
+		// r.conn a non-nil net.Conn.
+		if err == nil {
+			r.conn = conn
+		}
+		done <- r
 	}()
 	select {
 	case r := <-done:
