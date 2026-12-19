@@ -230,7 +230,7 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
       <tr><td>Commits</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/8a9a8871d"><code>8a9a8871d</code></a> Move virtio-fs devices to INTx interrupts on VZ<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/96108b26e"><code>96108b26e</code></a> Add a setting to keep virtio-fs devices on MSI-X<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6f8271125"><code>6f8271125</code></a> BATS: Default to virtiofs mounts on VZ<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f797524e2"><code>f797524e2</code></a> BATS: Test the interrupt mode of virtio-fs devices on VZ</td></tr>
       <tr><td>Review SHA</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f797524e2302e99218fa537d1abbaa0dbaaa6294"><code>f797524e2302e99218fa537d1abbaa0dbaaa6294</code></a></td></tr>
       <tr><td>Reviewers</td><td><span class="pill pill-claude">Claude Opus 5.5</span> (effort: high), <span class="pill pill-codex">Codex GPT 6.3 Astra</span> (effort: high), <span class="pill pill-gemini">Gemini 3.1 Pro</span> (effort: default), <span class="pill pill-gemini">Gemini 3.5 Flash</span> (effort: default)</td></tr>
-      <tr><td>Verdict</td><td><span class="verdict">Merge with fixes</span> &mdash; the setting reaches the guest as a Lima <code>param</code>, which breaks a rollback to 1.25.x</td></tr>
+      <tr><td>Verdict</td><td><span class="verdict">Merge as-is</span> &mdash; no Critical or Important finding; S1&#39;s fix is cheap and removes a trap for a later release</td></tr>
       <tr><td>Human review</td><td><strong>Code review</strong> — a root boot script in <code>lima-config.yaml</code> decodes the kernel&#39;s <code>/proc/mounts</code> escapes, and CI doesn&#39;t run its Apple silicon path</td></tr>
       <tr><td>Wall-clock time</td><td><code>24 min 6 s</code></td></tr>
     </table>
@@ -241,7 +241,7 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <h2 id="executive-summary">Executive Summary <a href="#executive-summary" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-neutral">
-    <p>The PR adds a boot script that moves virtio-fs devices to INTx interrupts on Apple silicon VZ guests, plus a darwin-only setting to keep them on MSI-X. The script holds up, but the setting reaches the guest as a Lima <code>param</code>. After a rollback to 1.25.x, <code>lima.yaml</code> keeps the <code>param</code> but loses the script that reads it, so Lima rejects the file. The fix drops the <code>param</code> and leaves the script out of <code>lima.yaml</code> when the setting is off.</p>
+    <p>The PR adds a boot script that moves virtio-fs devices to INTx interrupts on Apple silicon VZ guests, plus a darwin-only setting to keep them on MSI-X. The script holds up. This round converged, and its suggestions are optional. The most useful is S1. The setting reaches the guest as a Lima <code>param</code>, which outlasts its script in <code>lima.yaml</code>, so a later release that drops the script would break upgrades.</p>
     </div>
     <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
@@ -252,9 +252,15 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <hr>
     <h2 id="important-issues" class="section-important">Important Issues <a href="#important-issues" class="pilcrow">&#182;</a></h2>
 
-    <div class="card card-important" data-file="pkg/rancher-desktop/backend/lima.ts">
-      <div class="finding-title" id="I1">
-        <span class="finding-num">I1.</span> A rollback to 1.25.x leaves an unused <code>param</code>, and Lima refuses to load <code>lima.yaml</code> <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I1" class="pilcrow">&#182;</a>
+    <div class="card card-important">
+    <p>None.</p>
+    </div>
+    <hr>
+    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/lima.ts">
+      <div class="finding-title" id="S1">
+        <span class="finding-num">S1.</span> The setting reaches the guest as a Lima <code>param</code>, which outlasts the script that reads it <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S1" class="pilcrow">&#182;</a>
       </div>
       <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/backend/lima.ts#L677-L687">pkg/rancher-desktop/backend/lima.ts</a></div>
       <pre data-start="677" data-line="682"><code class="language-typescript">      cpus:         this.cfg?.virtualMachine.numberCPUs || 4,
@@ -268,7 +274,7 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
         hosts: {
           // As far as lima is concerned, the instance name is &#39;lima-0&#39;.
           // We change the hostname in a provisioning script.</code></pre>
-    <p><code>updateConfig</code> builds <code>lima.yaml</code> as <code>merge({}, &lt;current lima.yaml&gt;, DEFAULT_CONFIG, …)</code> (line 663), as 1.25.0 does. lodash merges <code>provision</code> by index, so after a rollback 1.25.0&#39;s shorter list overwrites the new script while <code>param</code> stays. Lima 2.3.0.rd2, bundled by both, rejects a <code>param</code> that no script reads, so <code>limactl start</code> fails until the user edits <code>lima.yaml</code> or runs a factory reset. Both releases use settings version 19, so 1.25.0 still accepts the settings file. In the probe&#39;s output, the merge-base&#39;s config still loads after a rollback.</p>
+    <p><code>updateConfig</code> builds <code>lima.yaml</code> as <code>merge({}, &lt;current lima.yaml&gt;, DEFAULT_CONFIG, …)</code> (line 663), which keeps every key already in <code>lima.yaml</code>. Lima rejects a <code>param</code> that no script reads. So once a release drops this script, an upgrade keeps the <code>param</code>, and <code>limactl start</code> fails unless that release also deletes the key. A rollback to 1.25.0 hits the same failure today, as the probe below shows with the bundled <code>limactl</code>. Downgrading without a factory reset is unsupported, so the rollback alone isn&#39;t Important.</p>
       <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/backend/lima.ts#L658-L668">pkg/rancher-desktop/backend/lima.ts</a></div>
       <pre data-start="658" data-line="663"><code class="language-typescript">  protected async updateConfig(allowRoot = true) {
     const currentConfig = await this.getLimaConfig();
@@ -338,74 +344,11 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
 == worktree
 == worktree-then-1.25.0</code></pre>
       </details>
-    <p>Fix: drop the <code>param</code>, and have <code>updateConfig</code> leave the INTx script out of <code>lima.yaml</code> when the setting is off. No suite exercises <code>updateConfig</code>, so only the reproducer tests the fix. The Testing Assessment lists the checks run with the patch.</p>
-      <details class="fold">
-        <summary>Patch</summary>
-      <pre><code class="language-diff">diff --git a/pkg/rancher-desktop/assets/lima-config.yaml b/pkg/rancher-desktop/assets/lima-config.yaml
-index e82175144..58de607e1 100644
---- a/pkg/rancher-desktop/assets/lima-config.yaml
-+++ b/pkg/rancher-desktop/assets/lima-config.yaml
-@@ -116,7 +116,7 @@ provision:
-   # give an Intel guest&#39;s virtio devices a legacy interrupt line, so Intel
-   # guests keep MSI-X.
-   # With experimental.virtualMachine.mount.virtiofs.legacyInterrupts set to
--  # false, the virtio-fs devices keep MSI-X too.
-+  # false, Rancher Desktop leaves this script out of lima.yaml (backend/lima.ts).
-   mode: system
-   script: |
-     #!/bin/sh
-@@ -125,7 +125,6 @@ provision:
-     set -o nounset -o xtrace
-     grep -qx &#39;Apple Virtualization Generic Platform&#39; /sys/class/dmi/id/product_name || exit 0
-     [ &quot;$(uname -m)&quot; = aarch64 ] || exit 0
--    [ &quot;${PARAM_VIRTIOFS_LEGACY_INTERRUPTS:-true}&quot; = true ] || exit 0
-     rc=0
-     # remount mounts each of the current device&#39;s shares that isn&#39;t mounted,
-     # with the options Lima gave them.
-diff --git a/pkg/rancher-desktop/backend/lima.ts b/pkg/rancher-desktop/backend/lima.ts
-index aad79361c..89bff9215 100644
---- a/pkg/rancher-desktop/backend/lima.ts
-+++ b/pkg/rancher-desktop/backend/lima.ts
-@@ -130,7 +130,6 @@ export interface LimaConfiguration {
-   video?: {
-     display?: string;
-   }
--  param?:     Record&lt;string, string&gt;;
-   provision?: {
-     mode:   &#39;system&#39; | &#39;user&#39;;
-     script: string;
-@@ -679,7 +678,6 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
-       disk:         this.cfg?.experimental.virtualMachine.diskSize ?? &#39;100GiB&#39;,
-       mounts:       this.getMounts(),
-       mountType:    this.cfg?.virtualMachine.mount.type,
--      param:        { VIRTIOFS_LEGACY_INTERRUPTS: String(this.cfg?.experimental.virtualMachine.mount.virtiofs.legacyInterrupts ?? true) },
-       ssh:          { localPort: await this.sshPort },
-       hostResolver: {
-         hosts: {
-@@ -697,6 +695,15 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
-       config.firmware.legacyBIOS = false;
-     }
- 
-+    // With legacy interrupts off, leave out the provision script that moves
-+    // virtio-fs devices to INTx. Don&#39;t pass the setting as a Lima param. An
-+    // older release merges its own provision scripts over lima.yaml, which
-+    // drops this script but keeps the param, and Lima then refuses to load
-+    // lima.yaml because the param is unused.
-+    if (!(this.cfg?.experimental.virtualMachine.mount.virtiofs.legacyInterrupts ?? true)) {
-+      config.provision = config.provision?.filter(entry =&gt; !entry.script.includes(&#39;/sys/fs/virtiofs/&#39;));
-+    }
-+
-     // RD used to store additional keys in lima.yaml that are not supported by lima (and no longer used by RD).
-     // They must be removed because lima intends to switch to strict YAML parsing, so typos can be detected.
-     delete (config as unknown as Record&lt;string, unknown&gt;).k3s;</code></pre>
-      </details>
+    <p>Fix: drop the <code>param</code>, and have <code>updateConfig</code> leave the INTx script out of <code>lima.yaml</code> when the setting is off. The probe then validates all four files; the Testing Assessment lists the other checks run with that change.</p>
     </div>
-    <hr>
-    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
-
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
-      <div class="finding-title" id="S1">
-        <span class="finding-num">S1.</span> <code>printf &#39;%b&#39;</code> misdecodes a mount point whose escaped space is followed by a digit <span class="pill pill-claude">Claude Opus 5.5</span><a href="#S1" class="pilcrow">&#182;</a>
+      <div class="finding-title" id="S2">
+        <span class="finding-num">S2.</span> <code>printf &#39;%b&#39;</code> misdecodes a mount point whose escaped space is followed by a digit <span class="pill pill-claude">Claude Opus 5.5</span><a href="#S2" class="pilcrow">&#182;</a>
       </div>
       <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L130-L140">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
       <pre data-start="130" data-line="135"><code class="language-sh">    # remount mounts each of the current device&#39;s shares that isn&#39;t mounted,
@@ -437,8 +380,8 @@ index aad79361c..89bff9215 100644
 +        path=$(printf &#39;%s\n&#39; &quot;$mnt&quot; | unescape_fstab.sh)</code></pre>
     </div>
     <div class="card card-suggestion" data-file="bats/tests/containers/virtiofs-interrupts.bats">
-      <div class="finding-title" id="S2">
-        <span class="finding-num">S2.</span> The tests take the expected devices from the guest under test <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-claude">Claude Opus 5.5</span><a href="#S2" class="pilcrow">&#182;</a>
+      <div class="finding-title" id="S3">
+        <span class="finding-num">S3.</span> The tests take the expected devices from the guest under test <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-claude">Claude Opus 5.5</span><a href="#S3" class="pilcrow">&#182;</a>
       </div>
       <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/bats/tests/containers/virtiofs-interrupts.bats#L51-L62">bats/tests/containers/virtiofs-interrupts.bats</a></div>
       <pre data-start="51" data-line="56-57"><code class="language-bash">assert_virtiofs_shares_mounted() {
@@ -469,8 +412,8 @@ index aad79361c..89bff9215 100644
     <p>Fix: take the expected tags from the guest&#39;s <code>/etc/fstab</code>, where Lima&#39;s <code>05-lima-mounts.sh</code> reads them, and require a sysfs device and exactly one mount for each.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
-      <div class="finding-title" id="S3">
-        <span class="finding-num">S3.</span> A tag mounted more than once gets the whole share at every mount point <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span><a href="#S3" class="pilcrow">&#182;</a>
+      <div class="finding-title" id="S4">
+        <span class="finding-num">S4.</span> A tag mounted more than once gets the whole share at every mount point <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span><a href="#S4" class="pilcrow">&#182;</a>
       </div>
       <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L145-L155">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
       <pre data-start="145" data-line="150"><code class="language-sh">      pci=$(basename &quot;$(readlink -f &quot;$fs/device/..&quot;)&quot;)
@@ -512,8 +455,8 @@ index aad79361c..89bff9215 100644
     <p>Fix: read <code>/proc/self/mountinfo</code> and leave the device on MSI-X when any mount of the tag has a root other than <code>/</code>; let <code>remount</code> continue past a failure and return it at the end.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/tests/containers/virtiofs-interrupts.bats">
-      <div class="finding-title" id="S4">
-        <span class="finding-num">S4.</span> The opt-out tests start from a factory reset only <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S4" class="pilcrow">&#182;</a>
+      <div class="finding-title" id="S5">
+        <span class="finding-num">S5.</span> The opt-out tests start from a factory reset only <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S5" class="pilcrow">&#182;</a>
       </div>
       <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/bats/tests/containers/virtiofs-interrupts.bats#L86-L102">bats/tests/containers/virtiofs-interrupts.bats</a></div>
       <pre data-start="86" data-line="91-97"><code class="language-bash">
@@ -533,12 +476,12 @@ index aad79361c..89bff9215 100644
 @test &#39;virtio-fs devices keep MSI-X interrupts when legacy interrupts are off&#39; {
     assert_virtiofs_interrupts MSI-X
 }</code></pre>
-    <p>Both opt-out tests start from a fresh <code>lima.yaml</code>. Changing the setting on an existing VM depends on its <code>requiresRestartReasons</code> entry (<code>lima.ts:2292</code>) and, with I1&#39;s patch, on <code>updateConfig</code> dropping the script from an existing <code>lima.yaml</code>. The file&#39;s tests never change the setting on a running VM.</p>
+    <p>Both opt-out tests start from a fresh <code>lima.yaml</code>. Changing the setting on an existing VM depends on its <code>requiresRestartReasons</code> entry (<code>lima.ts:2292</code>) and, with S1&#39;s fix, on <code>updateConfig</code> dropping the script from an existing <code>lima.yaml</code>. The file&#39;s tests never change the setting on a running VM.</p>
     <p>Fix: after the default-mode checks, set the setting to false with <code>rdctl set</code>, wait for the VM to restart, and check for MSI-X again.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
-      <div class="finding-title" id="S5">
-        <span class="finding-num">S5.</span> The tag check prints a <code>grep</code> error when no virtio-fs device is left <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S5" class="pilcrow">&#182;</a>
+      <div class="finding-title" id="S6">
+        <span class="finding-num">S6.</span> The tag check prints a <code>grep</code> error when no virtio-fs device is left <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S6" class="pilcrow">&#182;</a>
       </div>
       <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L158-L168">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
       <pre data-start="158" data-line="163"><code class="language-sh">        continue
@@ -561,8 +504,8 @@ index aad79361c..89bff9215 100644
     <div class="card card-design">
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
-      <li>(future) <code>updateConfig</code> merges the <code>provision</code> array by index (<code>lima.ts:663</code>). Inserting an entry mid-list is safe on upgrade, because every entry has only <code>mode</code> and <code>script</code> and the new list overwrites them all. After a rollback, the older release&#39;s shorter list leaves the newer list&#39;s last entry behind as a duplicate. Today that entry is the user script that removes <code>~/.cache/trivy</code>, which is harmless to run twice. I1 is the same mechanism hitting a key that Lima validates. <span class="pill pill-claude">Claude Opus 5.5</span></li>
-      <li>(future) The script has to unmount and remount shares because Lima mounts them before any provision script runs. A Lima hook between loading the virtio-fs driver and mounting the shares would remove the remount, and with it S1 and S3. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li>(future) <code>updateConfig</code> merges the <code>provision</code> array by index (<code>lima.ts:663</code>). Inserting an entry mid-list is safe on upgrade, because every entry has only <code>mode</code> and <code>script</code> and the new list overwrites them all. After a rollback, the older release&#39;s shorter list leaves the newer list&#39;s last entry behind as a duplicate. Today that entry is the user script that removes <code>~/.cache/trivy</code>, which is harmless to run twice. S1 is the same mechanism hitting a key that Lima validates. <span class="pill pill-claude">Claude Opus 5.5</span></li>
+      <li>(future) The script has to unmount and remount shares because Lima mounts them before any provision script runs. A Lima hook between loading the virtio-fs driver and mounting the shares would remove the remount, and with it S2 and S4. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
     </ul>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
@@ -577,9 +520,9 @@ index aad79361c..89bff9215 100644
     <div class="card card-neutral">
     <ul>
       <li><strong>CI on the reviewed head:</strong> every check that ran passed (e2e on Linux and Windows, unit tests, lint, the four package jobs, CodeQL, DCO). These checks don&#39;t boot a VZ guest, so CI never runs the script&#39;s Apple silicon path (see Acknowledged Limitations).</li>
-      <li><strong>Run for this review, in the lead worktree:</strong> <code>settingsValidator.spec.ts</code> passed (258 tests) on the reviewed head; with I1&#39;s patch, the backend and commandServer suites passed (8 suites, 344 passed, 1 skipped), <code>eslint</code> passed on <code>lima.ts</code>, and <code>tsc -p tsconfig.jest.json</code> reported no errors. I1&#39;s probe ran with the <code>limactl</code> that Rancher Desktop bundles, before and after the patch.</li>
+      <li><strong>Run for this review, in the lead worktree:</strong> <code>settingsValidator.spec.ts</code> passed (258 tests) on the reviewed head; with S1&#39;s fix, the backend and commandServer suites passed (8 suites, 344 passed, 1 skipped), <code>eslint</code> passed on <code>lima.ts</code>, and <code>tsc -p tsconfig.jest.json</code> reported no errors. S1&#39;s probe ran with the <code>limactl</code> that Rancher Desktop bundles, before and after the patch.</li>
       <li><strong>macOS BATS under the new default:</strong> this PR switches the macOS BATS jobs to virtiofs under VZ. Fork run 50256586147 ran only <code>containers/virtiofs-interrupts.bats</code>, so the rest of the macOS suite has not run with virtiofs yet; <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/bats/tests/containers/volumes.bats#L270"><code>volumes.bats:270</code></a> already marks one test <code>known_failure_on_mount_type virtiofs</code>. A fork dispatch of the full macOS suite before merging would show which other tests the switch breaks.</li>
-      <li><strong>S2 and S4</strong> are optional test gaps, rated in their findings.</li>
+      <li><strong>S3 and S5</strong> are optional test gaps, rated in their findings.</li>
     </ul>
     </div>
     <hr>
@@ -608,32 +551,32 @@ index aad79361c..89bff9215 100644
 
     <div class="card card-neutral">
     <h3 id="claude-opus-5-5"><span class="pill pill-claude">Claude Opus 5.5</span> <a href="#claude-opus-5-5" class="pilcrow">&#182;</a></h3>
-    <p>Found I1 and confirmed it with its own probe of Lima&#39;s <code>validateParamIsUsed</code>. It was the only reviewer to find S1, the <code>printf &#39;%b&#39;</code> digit case, and it backed S1 with a fix that reuses Lima&#39;s own decoder. It also read Lima&#39;s <code>boot.sh</code> and settled the open question about a failing script&#39;s exit status. Its severities matched the consolidated ones, and it didn&#39;t report any false positives. Its coverage summary marked <code>lima-config.yaml</code> with S1 only, missing S3 and S5.</p>
+    <p>Found S1 and confirmed it with its own probe of Lima&#39;s <code>validateParamIsUsed</code>. It was the only reviewer to find S2, the <code>printf &#39;%b&#39;</code> digit case, and it backed S2 with a fix that reuses Lima&#39;s own decoder. It also read Lima&#39;s <code>boot.sh</code> and settled the open question about a failing script&#39;s exit status. It rated S1 Important, which the author&#39;s ruling on downgrades lowered, and it didn&#39;t report any false positives. Its coverage summary marked <code>lima-config.yaml</code> with S2 only, missing S4 and S6.</p>
     <h3 id="codex-gpt-6-3-astra"><span class="pill pill-codex">Codex GPT 6.3 Astra</span> <a href="#codex-gpt-6-3-astra" class="pilcrow">&#182;</a></h3>
-    <p>Found I1 independently and ran the real Lima parser on the merged files; the session log confirms the run. It contributed the bind-mount case (S3), the restart-path gap (S4) and the release-note point about the issue&#39;s override. It overrated three findings: the bind mount and the test gap as Important, and the remount-readiness point as a new Important, though the stance review had already kept it. It ran its commands through a JavaScript helper stored under an empty name, which hid 29 of its 30 commands from the review tooling until this round fixed the tooling&#39;s log reader.</p>
+    <p>Found S1 independently and ran the real Lima parser on the merged files; the session log confirms the run. It contributed the bind-mount case (S4), the restart-path gap (S5) and the release-note point about the issue&#39;s override. It overrated three findings: the bind mount and the test gap as Important, and the remount-readiness point as a new Important, though the stance review had already kept it. It ran its commands through a JavaScript helper stored under an empty name, which hid 29 of its 30 commands from the review tooling until this round fixed the tooling&#39;s log reader.</p>
     <h3 id="gemini-3-1-pro"><span class="pill pill-gemini">Gemini 3.1 Pro</span> <a href="#gemini-3-1-pro" class="pilcrow">&#182;</a></h3>
-    <p>Raised the <code>echo</code> decoding claim as Important even though its own probe, <code>sh -c &#39;echo &quot;a\040b&quot;&#39;</code>, printed <code>a\040b</code> undecoded; the PR&#39;s Apple silicon run refutes the claim. It tried <code>docker run alpine</code> twice to test BusyBox, and the policy refused both. Its remount-stops-early finding is real but matters only with several mounts of one tag, so this report merges it into S3. It missed I1, though it marked <code>lima.ts</code> reviewed with no issues.</p>
+    <p>Raised the <code>echo</code> decoding claim as Important even though its own probe, <code>sh -c &#39;echo &quot;a\040b&quot;&#39;</code>, printed <code>a\040b</code> undecoded; the PR&#39;s Apple silicon run refutes the claim. It tried <code>docker run alpine</code> twice to test BusyBox, and the policy refused both. Its remount-stops-early finding is real but matters only with several mounts of one tag, so this report merges it into S4. It missed S1, though it marked <code>lima.ts</code> reviewed with no issues.</p>
     <h3 id="gemini-3-5-flash"><span class="pill pill-gemini">Gemini 3.5 Flash</span> <a href="#gemini-3-5-flash" class="pilcrow">&#182;</a></h3>
-    <p>Made the same <code>echo</code> claim as Gemini 3.1 Pro, and its quoted reproducer output never came from a run. The policy refused both attempts to execute that script. Its optional-chaining suggestion is a false positive, since <code>this.cfg</code> always holds the full defaults and the neighbouring lines use the same form. It agreed with Gemini 3.1 Pro on S5; the two share a model family, so that counts as one opinion. It missed I1.</p>
+    <p>Made the same <code>echo</code> claim as Gemini 3.1 Pro, and its quoted reproducer output never came from a run. The policy refused both attempts to execute that script. Its optional-chaining suggestion is a false positive, since <code>this.cfg</code> always holds the full defaults and the neighbouring lines use the same form. It agreed with Gemini 3.1 Pro on S6; the two share a model family, so that counts as one opinion. It missed S1.</p>
     <h3 id="summary">Summary <a href="#summary" class="pilcrow">&#182;</a></h3>
     <table class="retro-table">
       <thead><tr><th></th><th><span class="pill pill-claude">Claude Opus 5.5</span></th><th><span class="pill pill-codex">Codex GPT 6.3 Astra</span></th><th><span class="pill pill-gemini">Gemini 3.1 Pro</span></th><th><span class="pill pill-gemini">Gemini 3.5 Flash</span></th></tr></thead>
       <tbody>
         <tr><td>Duration</td><td>8m 14s</td><td>6m 12s</td><td>4m 58s</td><td>14m 07s</td></tr>
-        <tr><td>Findings</td><td>1I 2S</td><td>1I 3S</td><td>2S</td><td>1S</td></tr>
+        <tr><td>Findings</td><td>3S</td><td>4S</td><td>2S</td><td>1S</td></tr>
         <tr><td>Tool calls</td><td>52 (Bash 47, Read 5)</td><td>30 (shell 30)</td><td>30 (run<em>shell</em>command 29, read_file 1)</td><td>92 (grep<em>search 34, read</em>file 26, run<em>shell</em>command 19)</td></tr>
         <tr><td>Design observations</td><td>4</td><td>3</td><td>0</td><td>3</td></tr>
         <tr><td>False positives</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
         <tr><td>Unique insights</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
         <tr><td>Files reviewed</td><td>8</td><td>8</td><td>8</td><td>8</td></tr>
         <tr><td>Coverage misses</td><td>0</td><td>0</td><td>2</td><td>1</td></tr>
-        <tr><td><strong>Totals</strong></td><td><strong>1I 2S</strong></td><td><strong>1I 3S</strong></td><td><strong>2S</strong></td><td><strong>1S</strong></td></tr>
-        <tr><td>Downgraded</td><td>0</td><td>2</td><td>1</td><td>0</td></tr>
+        <tr><td><strong>Totals</strong></td><td><strong>3S</strong></td><td><strong>4S</strong></td><td><strong>2S</strong></td><td><strong>1S</strong></td></tr>
+        <tr><td>Downgraded</td><td>1</td><td>3</td><td>1</td><td>0</td></tr>
         <tr><td>Dropped</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
       </tbody>
     </table>
-    <p>Reconciliation: Codex I2 (bind mount): important → suggestion S3. Codex I4 (test gap): important → suggestion S2. Codex I3 (failed remount reports ready): important → Acknowledged Limitations (the stance review kept it). Gemini 3.1 Pro I1 (remount stops early): important → merged into suggestion S3.</p>
-    <p>Claude and Codex gave the most value: both found I1 on their own and proved it. Claude alone found S1, and Codex added the most suggestions. The Gemini pair spent their main finding on the <code>echo</code> claim, and the PR&#39;s Apple silicon run refutes it.</p>
+    <p>Reconciliation: Claude I1 and Codex I1 (rollback leaves an unused <code>param</code>): important → suggestion S1, because downgrading without a factory reset is unsupported. Codex I2 (bind mount): important → suggestion S4. Codex I4 (test gap): important → suggestion S3. Codex I3 (failed remount reports ready): important → Acknowledged Limitations (the stance review kept it). Gemini 3.1 Pro I1 (remount stops early): important → merged into suggestion S4.</p>
+    <p>Claude and Codex gave the most value: both found S1 on their own and proved it. Claude alone found S2, and Codex added the most suggestions. The Gemini pair spent their main finding on the <code>echo</code> claim, and the PR&#39;s Apple silicon run refutes it.</p>
     </div>
     <hr>
     <h2 id="review-process-notes">Review Process Notes <a href="#review-process-notes" class="pilcrow">&#182;</a></h2>
