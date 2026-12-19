@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Review: 20261218-230847-pr-11549</title>
+  <style>
+code[class*=language-],pre[class*=language-]{color:#ccc;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:1em;margin:.5em 0;overflow:auto}:not(pre)>code[class*=language-],pre[class*=language-]{background:#2d2d2d}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.token.block-comment,.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#999}.token.punctuation{color:#ccc}.token.attr-name,.token.deleted,.token.namespace,.token.tag{color:#e2777a}.token.function-name{color:#6196cc}.token.boolean,.token.function,.token.number{color:#f08d49}.token.class-name,.token.constant,.token.property,.token.symbol{color:#f8c555}.token.atrule,.token.builtin,.token.important,.token.keyword,.token.selector{color:#cc99cd}.token.attr-value,.token.char,.token.regex,.token.string,.token.variable{color:#7ec699}.token.entity,.token.operator,.token.url{color:#67cdcc}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.token.inserted{color:green}
+  </style>
+  <style>
+/* Deep Review — canonical stylesheet
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Edit this file to change the look of all future reviews.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #1f2937;
+  background: #f8f9fb;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+main { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111827; }
+h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: 1rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.4rem; }
+h3 { font-size: 1.1rem; margin-top: 1.5rem; margin-bottom: 0.8rem; }
+hr { border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0; }
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: #f3f4f6; padding: 0.15em 0.35em; border-radius: 4px; }
+
+/* Code blocks — override Prism defaults */
+pre { margin: 0 !important; border-radius: 0 0 8px 8px !important; }
+pre[class*="language-"] { font-size: 0.78rem; line-height: 1.3; }
+pre code { background: none; padding: 0; }
+
+/* Report metadata table */
+.meta-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.meta-table td { padding: 0.35rem 0.6rem; border: 1px solid #e5e7eb; vertical-align: top; }
+.meta-table td:first-child { font-weight: 600; width: 140px; background: #f9fafb; white-space: nowrap; }
+
+/* Cards — every section and finding lives in a card */
+.card { border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; }
+.card-neutral { background: #f1f3f5; border: 1px solid #d5d9e0; }
+.card-critical { background: #ffeef0; border: 1px solid #f5c6cb; }
+.card-important { background: #fff0e0; border: 1px solid #f5d9a8; }
+.card-suggestion { background: #f0f6ff; border: 1px solid #c7d9f5; }
+.card-design { background: #f0faf4; border: 1px solid #b7e4c7; }
+
+/* Severity section headings — colored to match their cards */
+.section-critical { color: #9b1c1c; }
+.section-important { color: #92400e; }
+.section-suggestion { color: #1e40af; }
+.section-design { color: #065f46; }
+
+/* Agent attribution pills */
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.15em 0.55em; border-radius: 999px; margin-right: 0.3em; vertical-align: middle; letter-spacing: 0.01em; }
+.pill-claude { background: #e9d5ff; color: #6b21a8; }
+.pill-codex { background: #d1fae5; color: #065f46; }
+.pill-gemini { background: #ffe4e6; color: #9f1239; }
+.pill-qwen { background: #fed7aa; color: #9a3412; }
+.pill-gemma { background: #fef9c3; color: #854d0e; }
+.pill-glm { background: #cffafe; color: #155e75; }
+
+/* Finding titles */
+.finding-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; line-height: 1.4; }
+.finding-num { font-weight: 800; }
+.pass-tag, .title-note { font-weight: 400; color: #6b7280; }
+
+/* Code file header — dark bar above each source code block.
+ * The filename is a GitHub permalink to the displayed line range.
+ * Text color is light gray (#adbac7) for the bar, green (#7ee787)
+ * for the hyperlink — matching GitHub's dark-mode file header. */
+.code-file-header { background: #2d333b; color: #adbac7; font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace; font-size: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 8px 8px 0 0; margin-top: 0.8rem; }
+.code-file-header a { color: #7ee787; }
+.code-file-header a:hover { text-decoration: underline; }
+
+/* Line numbers (CSS counters) and line highlighting */
+.code-line { display: block; }
+.code-line::before {
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  width: 3em;
+  margin-right: 0.8em;
+  padding-right: 0.5em;
+  text-align: right;
+  color: #636e7b;
+  border-right: 1px solid #3d4556;
+  user-select: none;
+}
+.line-hl { background: rgba(255, 199, 0, 0.18); }
+
+/* Pilcrow anchor links — hidden until parent is hovered */
+.pilcrow { color: #d1d5db; text-decoration: none; font-weight: 400; margin-left: 0.4em; opacity: 0; transition: opacity 0.15s; }
+h2:hover .pilcrow, h3:hover .pilcrow, .finding-title:hover .pilcrow { opacity: 1; }
+.pilcrow:hover { color: #6b7280; text-decoration: none; }
+
+/* Tables written directly in a section body. parseTable classes only the
+ * Retro and Summary tables, so every other one arrives unclassed. */
+table:not([class]) { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+table:not([class]) th, table:not([class]) td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+table:not([class]) th { background: #f3f4f6; font-weight: 600; }
+table:not([class]) tr:nth-child(even) { background: #f9fafb; }
+/* A long path or job name offers no break of its own, so one cell can push
+ * the whole page into a horizontal scroll. Let those tokens wrap. */
+table:not([class]) code { overflow-wrap: anywhere; }
+
+/* Collapsible folds, for the bulk detail a report keeps out of the way */
+details { margin: 0.8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* Agent retro summary table */
+.retro-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; table-layout: fixed; }
+.retro-table th, .retro-table td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; }
+.retro-table th { background: #f3f4f6; font-weight: 600; }
+.retro-table tr:nth-child(even) { background: #f9fafb; }
+
+/* Supply-chain Summary table — first column gets breathing room,
+ * numeric middle columns center, header keeps its label on one line. */
+.summary-table { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-size: 0.92rem; }
+.summary-table th, .summary-table td {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  vertical-align: top;
+  text-align: left;
+}
+.summary-table th { background: rgba(255, 255, 255, 0.65); font-weight: 600; white-space: nowrap; }
+.summary-table td:first-child { min-width: 11rem; white-space: nowrap; }
+.summary-table th:not(:first-child):not(:last-child),
+.summary-table td:not(:first-child):not(:last-child) { text-align: center; }
+
+/* Lists and paragraphs inside cards */
+.card ul, .card ol { margin: 0.4rem 0; padding-left: 1.5rem; }
+.card li { margin-bottom: 0.3rem; }
+.card p { margin: 0.5rem 0; }
+.card p:first-child { margin-top: 0; }
+
+/* Supply-chain issue rows — used by issueList for bullets that
+ * uniformly start with a `file:line` reference. The location renders
+ * in a dark bar above the description so the eye picks up the path
+ * separately from the prose. */
+.issue-list { margin: 0.6rem 0; }
+.issue-row {
+  margin-bottom: 0.7rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+}
+.issue-loc {
+  background: #2d333b;
+  color: #adbac7;
+  padding: 0.3rem 0.7rem;
+  font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+.issue-loc a { color: #7ee787; text-decoration: none; }
+.issue-loc a:hover { text-decoration: underline; }
+.issue-loc code { background: none; padding: 0; color: inherit; font-size: 1em; }
+.issue-desc { padding: 0.55rem 0.8rem; }
+.issue-desc code { font-size: 0.85em; }
+
+/* Verdict highlight in metadata table */
+.verdict { font-weight: 700; }
+
+/* GitHub reference tooltips — shown on hover for #N links */
+.gh-tooltip {
+  position: absolute;
+  background: #1f2328;
+  color: #e6edf3;
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  max-width: 380px;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.gh-tooltip-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  margin-right: 0.4em;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.gh-state-open { background: #238636; color: #fff; }
+.gh-state-closed { background: #848d97; color: #fff; }
+.gh-state-merged { background: #8957e5; color: #fff; }
+.gh-tooltip-title { vertical-align: baseline; }
+
+/* Mobile */
+@media (max-width: 640px) {
+  body { padding: 1rem 0.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  pre code { font-size: 0.72rem; }
+}
+
+/* Reproducers and patches, collapsed so a long block keeps the next finding on screen */
+details.fold { margin: 0.8rem 0; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+details.fold > summary { cursor: pointer; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #57606a; background: #f6f8fa; user-select: none; }
+details.fold > summary:hover { background: #eef1f4; }
+details.fold[open] > summary { border-bottom: 1px solid #d0d7de; }
+details.fold pre { border-radius: 0 !important; }
+details.fold .code-file-header { margin-top: 0; border-radius: 0; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Deep Review: 20261218-230847-pr-11549</h1>
+
+    <table class="meta-table">
+      <tr><td>Date</td><td>2026-12-18 23:08</td></tr>
+      <tr><td>Repo</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop">rancher-sandbox/rancher-desktop</a></td></tr>
+      <tr><td>Round</td><td>1</td></tr>
+      <tr><td>Author</td><td><a href="https://github.com/jandubois">@jandubois</a></td></tr>
+      <tr><td>PR</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/pull/11549" class="gh-ref" data-title="Move virtio-fs devices to INTx interrupts on VZ" data-state="open" data-type="pr">#11549</a> — Move virtio-fs devices to INTx interrupts on VZ</td></tr>
+      <tr><td>Branch</td><td><code>virtiofs-intx</code></td></tr>
+      <tr><td>Commits</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/8a9a8871d"><code>8a9a8871d</code></a> Move virtio-fs devices to INTx interrupts on VZ<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/96108b26e"><code>96108b26e</code></a> Add a setting to keep virtio-fs devices on MSI-X<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6f8271125"><code>6f8271125</code></a> BATS: Default to virtiofs mounts on VZ<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f797524e2"><code>f797524e2</code></a> BATS: Test the interrupt mode of virtio-fs devices on VZ</td></tr>
+      <tr><td>Review SHA</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f797524e2302e99218fa537d1abbaa0dbaaa6294"><code>f797524e2302e99218fa537d1abbaa0dbaaa6294</code></a></td></tr>
+      <tr><td>Reviewers</td><td><span class="pill pill-claude">Claude Opus 5.5</span> (effort: high), <span class="pill pill-codex">Codex GPT 6.3 Astra</span> (effort: high), <span class="pill pill-gemini">Gemini 3.1 Pro</span> (effort: default), <span class="pill pill-gemini">Gemini 3.5 Flash</span> (effort: default)</td></tr>
+      <tr><td>Verdict</td><td><span class="verdict">Merge with fixes</span> &mdash; the setting reaches the guest as a Lima <code>param</code>, which breaks a rollback to 1.25.x</td></tr>
+      <tr><td>Human review</td><td><strong>Code review</strong> — a root boot script in <code>lima-config.yaml</code> decodes the kernel&#39;s <code>/proc/mounts</code> escapes, and CI doesn&#39;t run its Apple silicon path</td></tr>
+      <tr><td>Wall-clock time</td><td><code>24 min 6 s</code></td></tr>
+    </table>
+
+    <hr>
+
+    <hr>
+    <h2 id="executive-summary">Executive Summary <a href="#executive-summary" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The PR adds a boot script that moves virtio-fs devices to INTx interrupts on Apple silicon VZ guests, plus a darwin-only setting to keep them on MSI-X. The script holds up, but the setting reaches the guest as a Lima <code>param</code>. After a rollback to 1.25.x, <code>lima.yaml</code> keeps the <code>param</code> but loses the script that reads it, so Lima rejects the file. The fix drops the <code>param</code> and leaves the script out of <code>lima.yaml</code> when the setting is off.</p>
+    </div>
+    <hr>
+    <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-critical">
+    <p>None.</p>
+    </div>
+    <hr>
+    <h2 id="important-issues" class="section-important">Important Issues <a href="#important-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-important" data-file="pkg/rancher-desktop/backend/lima.ts">
+      <div class="finding-title" id="I1">
+        <span class="finding-num">I1.</span> A rollback to 1.25.x leaves an unused <code>param</code>, and Lima refuses to load <code>lima.yaml</code> <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/backend/lima.ts#L677-L687">pkg/rancher-desktop/backend/lima.ts</a></div>
+      <pre data-start="677" data-line="682"><code class="language-typescript">      cpus:         this.cfg?.virtualMachine.numberCPUs || 4,
+      memory:       (this.cfg?.virtualMachine.memoryInGB || 4) * 1024 * 1024 * 1024,
+      disk:         this.cfg?.experimental.virtualMachine.diskSize ?? &#39;100GiB&#39;,
+      mounts:       this.getMounts(),
+      mountType:    this.cfg?.virtualMachine.mount.type,
+      param:        { VIRTIOFS_LEGACY_INTERRUPTS: String(this.cfg?.experimental.virtualMachine.mount.virtiofs.legacyInterrupts ?? true) },
+      ssh:          { localPort: await this.sshPort },
+      hostResolver: {
+        hosts: {
+          // As far as lima is concerned, the instance name is &#39;lima-0&#39;.
+          // We change the hostname in a provisioning script.</code></pre>
+    <p><code>updateConfig</code> builds <code>lima.yaml</code> as <code>merge({}, &lt;current lima.yaml&gt;, DEFAULT_CONFIG, …)</code> (line 663), as 1.25.0 does. lodash merges <code>provision</code> by index, so after a rollback 1.25.0&#39;s shorter list overwrites the new script while <code>param</code> stays. Lima 2.3.0.rd2, bundled by both, rejects a <code>param</code> that no script reads, so <code>limactl start</code> fails until the user edits <code>lima.yaml</code> or runs a factory reset. Both releases use settings version 19, so 1.25.0 still accepts the settings file. In the probe&#39;s output, the merge-base&#39;s config still loads after a rollback.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/backend/lima.ts#L658-L668">pkg/rancher-desktop/backend/lima.ts</a></div>
+      <pre data-start="658" data-line="663"><code class="language-typescript">  protected async updateConfig(allowRoot = true) {
+    const currentConfig = await this.getLimaConfig();
+    const baseConfig: Partial&lt;LimaConfiguration&gt; = currentConfig || {};
+    // We use {} as the first argument because merge() modifies
+    // it, and it would be less safe to modify baseConfig.
+    const config: LimaConfiguration = merge({}, baseConfig, DEFAULT_CONFIG as LimaConfiguration, {
+      vmType:  this.cfg?.virtualMachine.type,
+      vmOpts: {
+        vz: {
+          rosetta: {
+            enabled: this.cfg?.virtualMachine.useRosetta,</code></pre>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash">#!/bin/bash
+# Save as .probe/downgrade.sh in a rancher-desktop checkout with node_modules
+# installed and the v1.25.0 tag fetched; run:
+#   bash .probe/downgrade.sh &lt;limactl 2.3.0.rd2, e.g. resources/darwin/lima/bin/limactl&gt;
+# Builds lima.yaml the way updateConfig() merges it, merge({}, &lt;current
+# lima.yaml&gt;, DEFAULT_CONFIG, overrides), first with the merge-base&#39;s or the
+# working tree&#39;s lima-config.yaml, then with v1.25.0&#39;s, and validates each.
+# Like lima.ts, it adds the VIRTIOFS_LEGACY_INTERRUPTS param only when a
+# provision script reads it.
+set -o errexit -o nounset -o pipefail
+limactl=$1
+out=$(mktemp -d)
+export LIMA_HOME=&quot;$out/lima-home&quot;
+mkdir -p &quot;$LIMA_HOME&quot;
+git show d3ba0fd6c:pkg/rancher-desktop/assets/lima-config.yaml &gt;&quot;$out/default-merge-base.yaml&quot;
+cp pkg/rancher-desktop/assets/lima-config.yaml &quot;$out/default-worktree.yaml&quot;
+git show v1.25.0:pkg/rancher-desktop/assets/lima-config.yaml &gt;&quot;$out/default-1.25.0.yaml&quot;
+OUT=$out node --input-type=commonjs &lt;&lt;&#39;JS&#39;
+const merge = require(&#39;lodash/merge&#39;);
+const yaml = require(&#39;yaml&#39;);
+const fs = require(&#39;fs&#39;);
+const out = process.env.OUT;
+const read = name =&gt; fs.readFileSync(`${ out }/default-${ name }.yaml`, &#39;utf8&#39;);
+const write = (name, obj) =&gt; {
+  fs.writeFileSync(`${ out }/${ name }.yaml`, yaml.stringify(obj, { lineWidth: 0 }));
+  return yaml.parse(fs.readFileSync(`${ out }/${ name }.yaml`, &#39;utf8&#39;));
+};
+// Only the overrides Lima&#39;s validation needs; updateConfig() sets more.
+const overrides = { images: [{ location: &#39;/tmp/alpine-lima.iso&#39;, arch: &#39;aarch64&#39; }] };
+for (const name of [&#39;merge-base&#39;, &#39;worktree&#39;]) {
+  const param = read(name).includes(&#39;PARAM_VIRTIOFS_LEGACY_INTERRUPTS&#39;) ? { param: { VIRTIOFS_LEGACY_INTERRUPTS: &#39;true&#39; } } : {};
+  const written = write(name, merge({}, {}, yaml.parse(read(name)), overrides, param));
+  write(`${ name }-then-1.25.0`, merge({}, written, yaml.parse(read(&#39;1.25.0&#39;)), overrides));
+}
+JS
+for f in merge-base merge-base-then-1.25.0 worktree worktree-then-1.25.0; do
+  echo &quot;== $f&quot;
+  &quot;$limactl&quot; validate &quot;$out/$f.yaml&quot; 2&gt;&amp;1 | grep -v -E &#39;level=(info|debug)&#39; || true
+done</code></pre>
+      <pre><code class="language-text">$ bash .probe/downgrade.sh resources/darwin/lima/bin/limactl
+== merge-base
+== merge-base-then-1.25.0
+== worktree
+== worktree-then-1.25.0
+time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` key `VIRTIOFS_LEGACY_INTERRUPTS` is not used in any provision, probe, copyToHost, or portForward&quot;</code></pre>
+      </details>
+    <p>With the patch below applied, the same probe validates all four files:</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-text">$ bash .probe/downgrade.sh resources/darwin/lima/bin/limactl
+== merge-base
+== merge-base-then-1.25.0
+== worktree
+== worktree-then-1.25.0</code></pre>
+      </details>
+    <p>Fix: drop the <code>param</code>, and have <code>updateConfig</code> leave the INTx script out of <code>lima.yaml</code> when the setting is off. No suite exercises <code>updateConfig</code>, so only the reproducer tests the fix. The Testing Assessment lists the checks run with the patch.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/pkg/rancher-desktop/assets/lima-config.yaml b/pkg/rancher-desktop/assets/lima-config.yaml
+index e82175144..58de607e1 100644
+--- a/pkg/rancher-desktop/assets/lima-config.yaml
++++ b/pkg/rancher-desktop/assets/lima-config.yaml
+@@ -116,7 +116,7 @@ provision:
+   # give an Intel guest&#39;s virtio devices a legacy interrupt line, so Intel
+   # guests keep MSI-X.
+   # With experimental.virtualMachine.mount.virtiofs.legacyInterrupts set to
+-  # false, the virtio-fs devices keep MSI-X too.
++  # false, Rancher Desktop leaves this script out of lima.yaml (backend/lima.ts).
+   mode: system
+   script: |
+     #!/bin/sh
+@@ -125,7 +125,6 @@ provision:
+     set -o nounset -o xtrace
+     grep -qx &#39;Apple Virtualization Generic Platform&#39; /sys/class/dmi/id/product_name || exit 0
+     [ &quot;$(uname -m)&quot; = aarch64 ] || exit 0
+-    [ &quot;${PARAM_VIRTIOFS_LEGACY_INTERRUPTS:-true}&quot; = true ] || exit 0
+     rc=0
+     # remount mounts each of the current device&#39;s shares that isn&#39;t mounted,
+     # with the options Lima gave them.
+diff --git a/pkg/rancher-desktop/backend/lima.ts b/pkg/rancher-desktop/backend/lima.ts
+index aad79361c..89bff9215 100644
+--- a/pkg/rancher-desktop/backend/lima.ts
++++ b/pkg/rancher-desktop/backend/lima.ts
+@@ -130,7 +130,6 @@ export interface LimaConfiguration {
+   video?: {
+     display?: string;
+   }
+-  param?:     Record&lt;string, string&gt;;
+   provision?: {
+     mode:   &#39;system&#39; | &#39;user&#39;;
+     script: string;
+@@ -679,7 +678,6 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
+       disk:         this.cfg?.experimental.virtualMachine.diskSize ?? &#39;100GiB&#39;,
+       mounts:       this.getMounts(),
+       mountType:    this.cfg?.virtualMachine.mount.type,
+-      param:        { VIRTIOFS_LEGACY_INTERRUPTS: String(this.cfg?.experimental.virtualMachine.mount.virtiofs.legacyInterrupts ?? true) },
+       ssh:          { localPort: await this.sshPort },
+       hostResolver: {
+         hosts: {
+@@ -697,6 +695,15 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
+       config.firmware.legacyBIOS = false;
+     }
+ 
++    // With legacy interrupts off, leave out the provision script that moves
++    // virtio-fs devices to INTx. Don&#39;t pass the setting as a Lima param. An
++    // older release merges its own provision scripts over lima.yaml, which
++    // drops this script but keeps the param, and Lima then refuses to load
++    // lima.yaml because the param is unused.
++    if (!(this.cfg?.experimental.virtualMachine.mount.virtiofs.legacyInterrupts ?? true)) {
++      config.provision = config.provision?.filter(entry =&gt; !entry.script.includes(&#39;/sys/fs/virtiofs/&#39;));
++    }
++
+     // RD used to store additional keys in lima.yaml that are not supported by lima (and no longer used by RD).
+     // They must be removed because lima intends to switch to strict YAML parsing, so typos can be detected.
+     delete (config as unknown as Record&lt;string, unknown&gt;).k3s;</code></pre>
+      </details>
+    </div>
+    <hr>
+    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
+      <div class="finding-title" id="S1">
+        <span class="finding-num">S1.</span> <code>printf &#39;%b&#39;</code> misdecodes a mount point whose escaped space is followed by a digit <span class="pill pill-claude">Claude Opus 5.5</span><a href="#S1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L130-L140">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
+      <pre data-start="130" data-line="135"><code class="language-sh">    # remount mounts each of the current device&#39;s shares that isn&#39;t mounted,
+    # with the options Lima gave them.
+    remount() {
+      echo &quot;$mounts&quot; | while read -r mnt opts; do
+        [ -n &quot;$mnt&quot; ] || continue
+        path=$(printf &#39;%b&#39; &quot;$mnt&quot;)
+        mountpoint -q &quot;$path&quot; || mount -t virtiofs -o &quot;$opts&quot; &quot;$tag&quot; &quot;$path&quot; || exit 1
+      done
+    }
+    for fs in /sys/fs/virtiofs/*; do
+      [ -e &quot;$fs/tag&quot; ] || continue</code></pre>
+    <p>The kernel escapes a space as <code>\040</code>, and <code>%b</code> reads <code>\0</code> plus up to three more octal digits. So <code>%b</code> decodes <code>Desktop\0402.app</code> to <code>Desktop</code>, byte 002, <code>.app</code>. Both bash&#39;s <code>printf</code> and macOS&#39;s <code>/usr/bin/printf</code> do this. BusyBox follows the same POSIX <code>\0ddd</code> rule, though this review didn&#39;t run BusyBox. <code>paths.resources</code> is a share when the app lives outside <code>~</code>, as with a second copy named <code>Rancher Desktop 2.app</code>. With that path, <code>umount</code> at line 153 fails, the device stays on MSI-X, and the script exits 1.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L148-L158">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
+      <pre data-start="148" data-line="153"><code class="language-yaml">      # Unmount only this device&#39;s shares.
+      # /proc/mounts writes a space in a path as \040.
+      mounts=$(awk -v tag=&quot;$tag&quot; &#39;$1 == tag &amp;&amp; $3 == &quot;virtiofs&quot; {print $2, $4}&#39; /proc/mounts)
+      if ! echo &quot;$mounts&quot; | while read -r mnt opts; do
+        [ -n &quot;$mnt&quot; ] || continue
+        umount &quot;$(printf &#39;%b&#39; &quot;$mnt&quot;)&quot; || exit 1
+      done; then
+        echo &quot;virtio-fs device $pci ($tag) has a share that won&#39;t unmount; leaving it on MSI-X&quot; &gt;&amp;2
+        rc=1
+        remount || rc=1
+        continue</code></pre>
+    <p>Fix: decode with Lima&#39;s <code>unescape_fstab.sh</code>, as Lima&#39;s own mount scripts do. <code>boot.sh:48</code> puts it on <code>PATH</code> for provision scripts. Make the same change at line 153.</p>
+      <pre><code class="language-diff">-        path=$(printf &#39;%b&#39; &quot;$mnt&quot;)
++        path=$(printf &#39;%s\n&#39; &quot;$mnt&quot; | unescape_fstab.sh)</code></pre>
+    </div>
+    <div class="card card-suggestion" data-file="bats/tests/containers/virtiofs-interrupts.bats">
+      <div class="finding-title" id="S2">
+        <span class="finding-num">S2.</span> The tests take the expected devices from the guest under test <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-claude">Claude Opus 5.5</span><a href="#S2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/bats/tests/containers/virtiofs-interrupts.bats#L51-L62">bats/tests/containers/virtiofs-interrupts.bats</a></div>
+      <pre data-start="51" data-line="56-57"><code class="language-bash">assert_virtiofs_shares_mounted() {
+    local devices
+    local device
+    local mounts
+    local tag
+    run -0 virtiofs_devices
+    mapfile -t devices &lt;&lt;&lt;&quot;${output}&quot;
+    run -0 --separate-stderr rdshell cat /proc/mounts
+    assert_output
+    mounts=${output}
+    for device in &quot;${devices[@]}&quot;; do
+        tag=${device%% *}</code></pre>
+    <p>Both assertions list the devices from <code>/sys/fs/virtiofs</code> after boot (lines 32 and 56). A device whose tag never comes back, and whose move back to MSI-X also fails, drops out of both lists, so the test passes with a share missing. If only the tag goes missing, the move back puts the device on MSI-X, and the INTx test already fails on Apple silicon. So only that double failure gets through. A test for it would need fault injection, so this review rates it optional.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/bats/tests/containers/virtiofs-interrupts.bats#L27-L37">bats/tests/containers/virtiofs-interrupts.bats</a></div>
+      <pre data-start="27" data-line="32"><code class="language-bash">    local mode=$1
+    local devices
+    local device
+    local expected
+    local pci
+    run -0 virtiofs_devices
+    mapfile -t devices &lt;&lt;&lt;&quot;${output}&quot;
+    run -0 --separate-stderr rdshell cat /proc/interrupts
+    assert_output
+    for device in &quot;${devices[@]}&quot;; do
+        pci=${device#* }</code></pre>
+    <p>Fix: take the expected tags from the guest&#39;s <code>/etc/fstab</code>, where Lima&#39;s <code>05-lima-mounts.sh</code> reads them, and require a sysfs device and exactly one mount for each.</p>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
+      <div class="finding-title" id="S3">
+        <span class="finding-num">S3.</span> A tag mounted more than once gets the whole share at every mount point <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span><a href="#S3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L145-L155">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
+      <pre data-start="145" data-line="150"><code class="language-sh">      pci=$(basename &quot;$(readlink -f &quot;$fs/device/..&quot;)&quot;)
+      # With msi_bus at 0 the kernel won&#39;t use MSI for the next driver bound to the device.
+      [ &quot;$(cat &quot;/sys/bus/pci/devices/$pci/msi_bus&quot;)&quot; = 0 ] &amp;&amp; continue
+      # Unmount only this device&#39;s shares.
+      # /proc/mounts writes a space in a path as \040.
+      mounts=$(awk -v tag=&quot;$tag&quot; &#39;$1 == tag &amp;&amp; $3 == &quot;virtiofs&quot; {print $2, $4}&#39; /proc/mounts)
+      if ! echo &quot;$mounts&quot; | while read -r mnt opts; do
+        [ -n &quot;$mnt&quot; ] || continue
+        umount &quot;$(printf &#39;%b&#39; &quot;$mnt&quot;)&quot; || exit 1
+      done; then
+        echo &quot;virtio-fs device $pci ($tag) has a share that won&#39;t unmount; leaving it on MSI-X&quot; &gt;&amp;2</code></pre>
+    <p>The script treats every <code>/proc/mounts</code> line with the device&#39;s tag as the share mounted at its root. Lima runs <code>override.yaml</code> provisions first (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/src/go/wsl-helper/pkg/dockerproxy/defaults.go#L472"><code>defaults.go:472</code></a>), so a user&#39;s override can bind-mount a subdirectory of a share before this script runs, and that bind mount shows the same tag. The script unmounts it and then mounts the whole share at the bind target, which changes what the directory shows. Also, <code>remount</code> stops at the first mount that fails (line 136), and the tag&#39;s later mounts stay unmounted. RD&#39;s own provisions bind only <code>/</code> and the data volume (lines 26 and 202), so this needs a user override.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L21-L31">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
+      <pre data-start="21" data-line="26"><code class="language-yaml">  mode: system
+  script: |
+    #!/bin/sh
+    set -o errexit -o nounset -o xtrace
+    mkdir -p /bootfs
+    mount --bind / /bootfs
+    # /bootfs/etc is empty on first boot because it has been moved to /mnt/data/etc by lima
+    if [ -f /bootfs/etc/os-release ]; then
+      # Alpine ships /etc/os-release as a symlink to ../usr/lib/os-release; lima&#39;s
+      # first-boot `mv /etc /mnt/data/` preserves that symlink in /mnt/data/etc.
+      # Symlinks always resolve to the current ISO&#39;s /usr/lib/os-release on the root</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L131-L141">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
+      <pre data-start="131" data-line="136"><code class="language-yaml">    # with the options Lima gave them.
+    remount() {
+      echo &quot;$mounts&quot; | while read -r mnt opts; do
+        [ -n &quot;$mnt&quot; ] || continue
+        path=$(printf &#39;%b&#39; &quot;$mnt&quot;)
+        mountpoint -q &quot;$path&quot; || mount -t virtiofs -o &quot;$opts&quot; &quot;$tag&quot; &quot;$path&quot; || exit 1
+      done
+    }
+    for fs in /sys/fs/virtiofs/*; do
+      [ -e &quot;$fs/tag&quot; ] || continue
+      tag=$(cat &quot;$fs/tag&quot;)</code></pre>
+    <p>Fix: read <code>/proc/self/mountinfo</code> and leave the device on MSI-X when any mount of the tag has a root other than <code>/</code>; let <code>remount</code> continue past a failure and return it at the end.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/tests/containers/virtiofs-interrupts.bats">
+      <div class="finding-title" id="S4">
+        <span class="finding-num">S4.</span> The opt-out tests start from a factory reset only <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S4" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/bats/tests/containers/virtiofs-interrupts.bats#L86-L102">bats/tests/containers/virtiofs-interrupts.bats</a></div>
+      <pre data-start="86" data-line="91-97"><code class="language-bash">
+@test &#39;virtio-fs shares are mounted&#39; {
+    assert_virtiofs_shares_mounted
+}
+
+@test &#39;factory reset before turning legacy interrupts off&#39; {
+    factory_reset
+}
+
+@test &#39;start container engine with legacy interrupts off&#39; {
+    start_container_engine --experimental.virtual-machine.mount.virtiofs.legacy-interrupts=false
+    wait_for_container_engine
+}
+
+@test &#39;virtio-fs devices keep MSI-X interrupts when legacy interrupts are off&#39; {
+    assert_virtiofs_interrupts MSI-X
+}</code></pre>
+    <p>Both opt-out tests start from a fresh <code>lima.yaml</code>. Changing the setting on an existing VM depends on its <code>requiresRestartReasons</code> entry (<code>lima.ts:2292</code>) and, with I1&#39;s patch, on <code>updateConfig</code> dropping the script from an existing <code>lima.yaml</code>. The file&#39;s tests never change the setting on a running VM.</p>
+    <p>Fix: after the default-mode checks, set the setting to false with <code>rdctl set</code>, wait for the VM to restart, and check for MSI-X again.</p>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
+      <div class="finding-title" id="S5">
+        <span class="finding-num">S5.</span> The tag check prints a <code>grep</code> error when no virtio-fs device is left <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S5" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L158-L168">pkg/rancher-desktop/assets/lima-config.yaml</a></div>
+      <pre data-start="158" data-line="163"><code class="language-sh">        continue
+      fi
+      echo &quot;$pci&quot; &gt;/sys/bus/pci/drivers/virtio-pci/unbind &amp;&amp;
+        echo 0 &gt;&quot;/sys/bus/pci/devices/$pci/msi_bus&quot; || rc=1
+      echo &quot;$pci&quot; &gt;/sys/bus/pci/drivers/virtio-pci/bind
+      if ! grep -qxF &quot;$tag&quot; /sys/fs/virtiofs/*/tag; then
+        # A missing tag means the virtio-fs driver couldn&#39;t attach to the
+        # device, for example because it has no legacy interrupt line, so put
+        # the device back on MSI-X.
+        echo &quot;virtio-fs device $pci ($tag) disappeared without MSI-X; moving it back to MSI-X&quot; &gt;&amp;2
+        rc=1</code></pre>
+    <p>When the rebound device&#39;s tag doesn&#39;t come back and no other virtio-fs device exists, the glob stays unexpanded and <code>grep</code> prints <code>No such file or directory</code> to the boot log. The script still takes the right branch.</p>
+    <p>Fix: add <code>2&gt;/dev/null</code> to that <code>grep</code>.</p>
+    </div>
+    <hr>
+    <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-design">
+    <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>(future) <code>updateConfig</code> merges the <code>provision</code> array by index (<code>lima.ts:663</code>). Inserting an entry mid-list is safe on upgrade, because every entry has only <code>mode</code> and <code>script</code> and the new list overwrites them all. After a rollback, the older release&#39;s shorter list leaves the newer list&#39;s last entry behind as a duplicate. Today that entry is the user script that removes <code>~/.cache/trivy</code>, which is harmless to run twice. I1 is the same mechanism hitting a key that Lima validates. <span class="pill pill-claude">Claude Opus 5.5</span></li>
+      <li>(future) The script has to unmount and remount shares because Lima mounts them before any provision script runs. A Lima hook between loading the virtio-fs driver and mounting the shares would remove the remount, and with it S1 and S3. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>The script moves one device at a time and unmounts only that device&#39;s shares, so the disk and network devices keep MSI-X. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li>It skips Rosetta&#39;s <code>vz-rosetta</code> device and leaves on MSI-X any device whose share won&#39;t unmount, which settles the earlier stance review&#39;s main finding. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li>When a device&#39;s tag doesn&#39;t come back, the script moves the device back to MSI-X before remounting, so a missing INTx line turns into a logged fallback. <span class="pill pill-claude">Claude Opus 5.5</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="testing-assessment">Testing Assessment <a href="#testing-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <ul>
+      <li><strong>CI on the reviewed head:</strong> every check that ran passed (e2e on Linux and Windows, unit tests, lint, the four package jobs, CodeQL, DCO). These checks don&#39;t boot a VZ guest, so CI never runs the script&#39;s Apple silicon path (see Acknowledged Limitations).</li>
+      <li><strong>Run for this review, in the lead worktree:</strong> <code>settingsValidator.spec.ts</code> passed (258 tests) on the reviewed head; with I1&#39;s patch, the backend and commandServer suites passed (8 suites, 344 passed, 1 skipped), <code>eslint</code> passed on <code>lima.ts</code>, and <code>tsc -p tsconfig.jest.json</code> reported no errors. I1&#39;s probe ran with the <code>limactl</code> that Rancher Desktop bundles, before and after the patch.</li>
+      <li><strong>macOS BATS under the new default:</strong> this PR switches the macOS BATS jobs to virtiofs under VZ. Fork run 50256586147 ran only <code>containers/virtiofs-interrupts.bats</code>, so the rest of the macOS suite has not run with virtiofs yet; <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/bats/tests/containers/volumes.bats#L270"><code>volumes.bats:270</code></a> already marks one test <code>known_failure_on_mount_type virtiofs</code>. A fork dispatch of the full macOS suite before merging would show which other tests the switch breaks.</li>
+      <li><strong>S2 and S4</strong> are optional test gaps, rated in their findings.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="documentation-assessment">Documentation Assessment <a href="#documentation-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The setting&#39;s help text in <code>command-api.yaml</code> and the comment above the script state the platform limits correctly. The release notes (deferred, as the stance review agreed) should name the new default and the CLI-only opt-out. They should also warn users who added the <code>override.yaml</code> workaround from the issue. That workaround runs before the built-in script, so it keeps moving devices to INTx even with the setting off. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></p>
+    </div>
+    <hr>
+    <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <ul>
+      <li><strong>CI doesn&#39;t run the INTx path</strong>, because the macOS BATS jobs run on Intel Macs. The PR body says so and shows the same BATS file run by hand on Apple silicon, before and after. Do not re-suggest a CI lane for it.</li>
+      <li><strong>A failed remount doesn&#39;t stop the start.</strong> Lima&#39;s <code>boot.sh</code> logs a failing system provision script and still writes <code>lima-boot-done</code> (<code>boot.sh:178-185</code>), and the host agent checks only that file (<code>requirements.go:405-430</code>). So if a remount ever failed, Rancher Desktop would report the VM ready with that share missing. The stance review kept this because a remount of a tag that came back is unlikely to fail; Lima&#39;s behaviour doesn&#39;t change that. Do not re-suggest backend verification of the shares. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>Rosetta&#39;s device stays on MSI-X</strong>, because Lima&#39;s binfmt handler keeps its share busy from boot on (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f797524e2302e99218fa537d1abbaa0dbaaa6294/pkg/rancher-desktop/assets/lima-config.yaml#L141-L144"><code>lima-config.yaml:141-144</code></a>).</li>
+      <li><strong>Intel VZ and QEMU guests keep MSI-X</strong>; VZ doesn&#39;t give an Intel guest&#39;s virtio devices a legacy interrupt line.</li>
+      <li><strong>Changing the setting restarts the VM on Intel and under QEMU</strong>, where it has no effect; harmless for an experimental setting.</li>
+      <li><strong>The macOS BATS jobs test reverse-sshfs only when asked</strong>; the Linux jobs still default to it.</li>
+      <li><strong>Author&#39;s rulings:</strong> no direct kernel boot in 1.x; <code>pci=nomsi</code> is out of scope; the PR is &quot;Part of <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11506" class="gh-ref" data-title="virtiofs (vz) stops answering for seconds to minutes until the guest drops its inode cache" data-state="open" data-type="issue">#11506</a>&quot; because lookups stay slow with tens of thousands of files held open; the INTx read-throughput cost is accepted; reporting the bug to Apple is left to the reporter.</li>
+      <li><em></em>BusyBox <code>echo</code> leaves <code>\040</code> alone.<em></em> The PR&#39;s Apple silicon run moved the device of <code>/Applications/Rancher Desktop.app/…</code>, a share whose path holds a space, and that could only happen if <code>echo &quot;$mounts&quot; | while read</code> passed the escaped path through intact. Lima&#39;s own <code>04-persistent-data-volume.sh</code> relies on the same behaviour. Do not re-suggest replacing <code>echo</code> with <code>printf</code> for this reason.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="agent-performance-retro">Agent Performance Retro <a href="#agent-performance-retro" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="claude-opus-5-5"><span class="pill pill-claude">Claude Opus 5.5</span> <a href="#claude-opus-5-5" class="pilcrow">&#182;</a></h3>
+    <p>Found I1 and confirmed it with its own probe of Lima&#39;s <code>validateParamIsUsed</code>. It was the only reviewer to find S1, the <code>printf &#39;%b&#39;</code> digit case, and it backed S1 with a fix that reuses Lima&#39;s own decoder. It also read Lima&#39;s <code>boot.sh</code> and settled the open question about a failing script&#39;s exit status. Its severities matched the consolidated ones, and it didn&#39;t report any false positives. Its coverage summary marked <code>lima-config.yaml</code> with S1 only, missing S3 and S5.</p>
+    <h3 id="codex-gpt-6-3-astra"><span class="pill pill-codex">Codex GPT 6.3 Astra</span> <a href="#codex-gpt-6-3-astra" class="pilcrow">&#182;</a></h3>
+    <p>Found I1 independently and ran the real Lima parser on the merged files; the session log confirms the run. It contributed the bind-mount case (S3), the restart-path gap (S4) and the release-note point about the issue&#39;s override. It overrated three findings: the bind mount and the test gap as Important, and the remount-readiness point as a new Important, though the stance review had already kept it. It ran its commands through a JavaScript helper stored under an empty name, which hid 29 of its 30 commands from the review tooling until this round fixed the tooling&#39;s log reader.</p>
+    <h3 id="gemini-3-1-pro"><span class="pill pill-gemini">Gemini 3.1 Pro</span> <a href="#gemini-3-1-pro" class="pilcrow">&#182;</a></h3>
+    <p>Raised the <code>echo</code> decoding claim as Important even though its own probe, <code>sh -c &#39;echo &quot;a\040b&quot;&#39;</code>, printed <code>a\040b</code> undecoded; the PR&#39;s Apple silicon run refutes the claim. It tried <code>docker run alpine</code> twice to test BusyBox, and the policy refused both. Its remount-stops-early finding is real but matters only with several mounts of one tag, so this report merges it into S3. It missed I1, though it marked <code>lima.ts</code> reviewed with no issues.</p>
+    <h3 id="gemini-3-5-flash"><span class="pill pill-gemini">Gemini 3.5 Flash</span> <a href="#gemini-3-5-flash" class="pilcrow">&#182;</a></h3>
+    <p>Made the same <code>echo</code> claim as Gemini 3.1 Pro, and its quoted reproducer output never came from a run. The policy refused both attempts to execute that script. Its optional-chaining suggestion is a false positive, since <code>this.cfg</code> always holds the full defaults and the neighbouring lines use the same form. It agreed with Gemini 3.1 Pro on S5; the two share a model family, so that counts as one opinion. It missed I1.</p>
+    <h3 id="summary">Summary <a href="#summary" class="pilcrow">&#182;</a></h3>
+    <table class="retro-table">
+      <thead><tr><th></th><th><span class="pill pill-claude">Claude Opus 5.5</span></th><th><span class="pill pill-codex">Codex GPT 6.3 Astra</span></th><th><span class="pill pill-gemini">Gemini 3.1 Pro</span></th><th><span class="pill pill-gemini">Gemini 3.5 Flash</span></th></tr></thead>
+      <tbody>
+        <tr><td>Duration</td><td>8m 14s</td><td>6m 12s</td><td>4m 58s</td><td>14m 07s</td></tr>
+        <tr><td>Findings</td><td>1I 2S</td><td>1I 3S</td><td>2S</td><td>1S</td></tr>
+        <tr><td>Tool calls</td><td>52 (Bash 47, Read 5)</td><td>30 (shell 30)</td><td>30 (run<em>shell</em>command 29, read_file 1)</td><td>92 (grep<em>search 34, read</em>file 26, run<em>shell</em>command 19)</td></tr>
+        <tr><td>Design observations</td><td>4</td><td>3</td><td>0</td><td>3</td></tr>
+        <tr><td>False positives</td><td>0</td><td>0</td><td>1</td><td>2</td></tr>
+        <tr><td>Unique insights</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>Files reviewed</td><td>8</td><td>8</td><td>8</td><td>8</td></tr>
+        <tr><td>Coverage misses</td><td>0</td><td>0</td><td>2</td><td>1</td></tr>
+        <tr><td><strong>Totals</strong></td><td><strong>1I 2S</strong></td><td><strong>1I 3S</strong></td><td><strong>2S</strong></td><td><strong>1S</strong></td></tr>
+        <tr><td>Downgraded</td><td>0</td><td>2</td><td>1</td><td>0</td></tr>
+        <tr><td>Dropped</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>Reconciliation: Codex I2 (bind mount): important → suggestion S3. Codex I4 (test gap): important → suggestion S2. Codex I3 (failed remount reports ready): important → Acknowledged Limitations (the stance review kept it). Gemini 3.1 Pro I1 (remount stops early): important → merged into suggestion S3.</p>
+    <p>Claude and Codex gave the most value: both found I1 on their own and proved it. Claude alone found S1, and Codex added the most suggestions. The Gemini pair spent their main finding on the <code>echo</code> claim, and the PR&#39;s Apple silicon run refutes it.</p>
+    </div>
+    <hr>
+    <h2 id="review-process-notes">Review Process Notes <a href="#review-process-notes" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="repo-context-updates">Repo context updates <a href="#repo-context-updates" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>[repo] <code>LimaBackend.updateConfig</code> writes <code>lima.yaml</code> as <code>merge({}, &lt;current lima.yaml&gt;, DEFAULT_CONFIG, overrides)</code> with lodash, which merges arrays by index and keeps keys the current release doesn&#39;t set. So after a rollback, the older release keeps every top-level key that the newer release added to <code>lima.yaml</code>, and it overwrites <code>provision</code> entries by position, leaving the tail of the newer list in place. Flag any new top-level <code>lima.yaml</code> key, such as <code>param</code>, whose validity depends on a provision script. Lima rejects a <code>param</code> that no script reads, so such a key makes <code>lima.yaml</code> unloadable after a rollback.</li>
+      <li>[repo] Reviewers can&#39;t run BusyBox here, and neither macOS <code>/bin/sh</code> nor Docker can stand in for it (Docker is forbidden). In the guest, BusyBox <code>ash</code>&#39;s <code>echo</code> does not decode backslash escapes. Lima&#39;s <code>04-persistent-data-volume.sh</code> relies on that when it pipes <code>/proc/mounts</code>-style lines through <code>echo</code> into <code>awk</code> and <code>unescape_fstab.sh</code>. Judge escape handling in guest scripts against that, not against a host shell probe.</li>
+      <li>[repo] UPDATE the Human review section: once the macOS BATS jobs default to virtiofs under VZ, the sentence &quot;on macOS it mounts with reverse-sshfs, while the product default is virtiofs&quot; is wrong; macOS BATS then mounts with virtiofs unless <code>RD_MOUNT_TYPE</code> says otherwise.</li>
+    </ul>
+    </div>
+  </main>
+  <script>window.Prism = window.Prism || {}; Prism.manual = true;</script>
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/prismjs@1.29.0/prism.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(e){var t=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,n=0,a={},r={manual:e.Prism&&e.Prism.manual,disableWorkerMessageHandler:e.Prism&&e.Prism.disableWorkerMessageHandler,util:{encode:function e(t){return t instanceof s?new s(t.type,e(t.content),t.alias):Array.isArray(t)?t.map(e):t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++n}),e.__id},clone:function e(t,n){var a,s;switch(n=n||{},r.util.type(t)){case"Object":if(s=r.util.objId(t),n[s])return n[s];for(var i in a={},n[s]=a,t)t.hasOwnProperty(i)&&(a[i]=e(t[i],n));return a;case"Array":return s=r.util.objId(t),n[s]?n[s]:(a=[],n[s]=a,t.forEach((function(t,r){a[r]=e(t,n)})),a);default:return t}},getLanguage:function(e){for(;e;){var n=t.exec(e.className);if(n)return n[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,n){e.className=e.className.replace(RegExp(t,"gi"),""),e.classList.add("language-"+n)},currentScript:function(){if("undefined"==typeof document)return null;if("currentScript"in document)return document.currentScript;try{throw new Error}catch(a){var e=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(a.stack)||[])[1];if(e){var t=document.getElementsByTagName("script");for(var n in t)if(t[n].src==e)return t[n]}return null}},isActive:function(e,t,n){for(var a="no-"+t;e;){var r=e.classList;if(r.contains(t))return!0;if(r.contains(a))return!1;e=e.parentElement}return!!n}},languages:{plain:a,plaintext:a,text:a,txt:a,extend:function(e,t){var n=r.util.clone(r.languages[e]);for(var a in t)n[a]=t[a];return n},insertBefore:function(e,t,n,a){var s=(a=a||r.languages)[e],i={};for(var o in s)if(s.hasOwnProperty(o)){if(o==t)for(var l in n)n.hasOwnProperty(l)&&(i[l]=n[l]);n.hasOwnProperty(o)||(i[o]=s[o])}var u=a[e];return a[e]=i,r.languages.DFS(r.languages,(function(t,n){n===u&&t!=e&&(this[t]=i)})),i},DFS:function e(t,n,a,s){s=s||{};var i=r.util.objId;for(var o in t)if(t.hasOwnProperty(o)){n.call(t,o,t[o],a||o);var l=t[o],u=r.util.type(l);"Object"!==u||s[i(l)]?"Array"!==u||s[i(l)]||(s[i(l)]=!0,e(l,n,o,s)):(s[i(l)]=!0,e(l,n,null,s))}}},plugins:{},highlightAll:function(e,t){r.highlightAllUnder(document,e,t)},highlightAllUnder:function(e,t,n){var a={callback:n,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};r.hooks.run("before-highlightall",a),a.elements=Array.prototype.slice.apply(a.container.querySelectorAll(a.selector)),r.hooks.run("before-all-elements-highlight",a);for(var s,i=0;s=a.elements[i++];)r.highlightElement(s,!0===t,a.callback)},highlightElement:function(t,n,a){var s=r.util.getLanguage(t),i=r.languages[s];r.util.setLanguage(t,s);var o=t.parentElement;o&&"pre"===o.nodeName.toLowerCase()&&r.util.setLanguage(o,s);var l={element:t,language:s,grammar:i,code:t.textContent};function u(e){l.highlightedCode=e,r.hooks.run("before-insert",l),l.element.innerHTML=l.highlightedCode,r.hooks.run("after-highlight",l),r.hooks.run("complete",l),a&&a.call(l.element)}if(r.hooks.run("before-sanity-check",l),(o=l.element.parentElement)&&"pre"===o.nodeName.toLowerCase()&&!o.hasAttribute("tabindex")&&o.setAttribute("tabindex","0"),!l.code)return r.hooks.run("complete",l),void(a&&a.call(l.element));if(r.hooks.run("before-highlight",l),l.grammar)if(n&&e.Worker){var g=new Worker(r.filename);g.onmessage=function(e){u(e.data)},g.postMessage(JSON.stringify({language:l.language,code:l.code,immediateClose:!0}))}else u(r.highlight(l.code,l.grammar,l.language));else u(r.util.encode(l.code))},highlight:function(e,t,n){var a={code:e,grammar:t,language:n};if(r.hooks.run("before-tokenize",a),!a.grammar)throw new Error('The language "'+a.language+'" has no grammar.');return a.tokens=r.tokenize(a.code,a.grammar),r.hooks.run("after-tokenize",a),s.stringify(r.util.encode(a.tokens),a.language)},tokenize:function(e,t){var n=t.rest;if(n){for(var a in n)t[a]=n[a];delete t.rest}var r=new l;return u(r,r.head,e),o(e,r,t,r.head,0),function(e){var t=[],n=e.head.next;for(;n!==e.tail;)t.push(n.value),n=n.next;return t}(r)},hooks:{all:{},add:function(e,t){var n=r.hooks.all;n[e]=n[e]||[],n[e].push(t)},run:function(e,t){var n=r.hooks.all[e];if(n&&n.length)for(var a,s=0;a=n[s++];)a(t)}},Token:s};function s(e,t,n,a){this.type=e,this.content=t,this.alias=n,this.length=0|(a||"").length}function i(e,t,n,a){e.lastIndex=t;var r=e.exec(n);if(r&&a&&r[1]){var s=r[1].length;r.index+=s,r[0]=r[0].slice(s)}return r}function o(e,t,n,a,l,c){for(var d in n)if(n.hasOwnProperty(d)&&n[d]){var p=n[d];p=Array.isArray(p)?p:[p];for(var m=0;m<p.length;++m){if(c&&c.cause==d+","+m)return;var h=p[m],f=h.inside,v=!!h.lookbehind,b=!!h.greedy,y=h.alias;if(b&&!h.pattern.global){var F=h.pattern.toString().match(/[imsuy]*$/)[0];h.pattern=RegExp(h.pattern.source,F+"g")}for(var x=h.pattern||h,k=a.next,w=l;k!==t.tail&&!(c&&w>=c.reach);w+=k.value.length,k=k.next){var A=k.value;if(t.length>e.length)return;if(!(A instanceof s)){var P,$=1;if(b){if(!(P=i(x,w,e,v))||P.index>=e.length)break;var S=P.index,E=P.index+P[0].length,_=w;for(_+=k.value.length;S>=_;)_+=(k=k.next).value.length;if(w=_-=k.value.length,k.value instanceof s)continue;for(var j=k;j!==t.tail&&(_<E||"string"==typeof j.value);j=j.next)$++,_+=j.value.length;$--,A=e.slice(w,_),P.index-=w}else if(!(P=i(x,0,A,v)))continue;S=P.index;var C=P[0],L=A.slice(0,S),z=A.slice(S+C.length),O=w+A.length;c&&O>c.reach&&(c.reach=O);var T=k.prev;if(L&&(T=u(t,T,L),w+=L.length),g(t,T,$),k=u(t,T,new s(d,f?r.tokenize(C,f):C,y,C)),z&&u(t,k,z),$>1){var M={cause:d+","+m,reach:O};o(e,t,n,k.prev,w,M),c&&M.reach>c.reach&&(c.reach=M.reach)}}}}}}function l(){var e={value:null,prev:null,next:null},t={value:null,prev:e,next:null};e.next=t,this.head=e,this.tail=t,this.length=0}function u(e,t,n){var a=t.next,r={value:n,prev:t,next:a};return t.next=r,a.prev=r,e.length++,r}function g(e,t,n){for(var a=t.next,r=0;r<n&&a!==e.tail;r++)a=a.next;t.next=a,a.prev=t,e.length-=r}if(e.Prism=r,s.stringify=function e(t,n){if("string"==typeof t)return t;if(Array.isArray(t)){var a="";return t.forEach((function(t){a+=e(t,n)})),a}var s={type:t.type,content:e(t.content,n),tag:"span",classes:["token",t.type],attributes:{},language:n},i=t.alias;i&&(Array.isArray(i)?Array.prototype.push.apply(s.classes,i):s.classes.push(i)),r.hooks.run("wrap",s);var o="";for(var l in s.attributes)o+=" "+l+'="'+(s.attributes[l]||"").replace(/"/g,"&quot;")+'"';return"<"+s.tag+' class="'+s.classes.join(" ")+'"'+o+">"+s.content+"</"+s.tag+">"},!e.document)return e.addEventListener?(r.disableWorkerMessageHandler||e.addEventListener("message",(function(t){var n=JSON.parse(t.data),a=n.language,s=n.code,i=n.immediateClose;e.postMessage(r.highlight(s,r.languages[a],a)),i&&e.close()}),!1),r):r;var c=r.util.currentScript();function d(){r.manual||r.highlightAll()}if(c&&(r.filename=c.src,c.hasAttribute("data-manual")&&(r.manual=!0)),!r.manual){var p=document.readyState;"loading"===p||"interactive"===p&&c&&c.defer?document.addEventListener("DOMContentLoaded",d):window.requestAnimationFrame?window.requestAnimationFrame(d):window.setTimeout(d,16)}return r}(_self);
+/**
+ * Prism: Lightweight, robust, elegant syntax highlighting
+ *
+ * @license MIT <https://opensource.org/licenses/MIT>
+ * @author Lea Verou <https://lea.verou.me>
+ * @namespace
+ * @public
+ */"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism),Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",(function(e){"entity"===e.type&&(e.attributes.title=e.content.replace(/&amp;/,"&"))})),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(e,t){var n={};n["language-"+t]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[t]},n.cdata=/^<!\[CDATA\[|\]\]>$/i;var a={"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:n}};a["language-"+t]={pattern:/[\s\S]+/,inside:Prism.languages[t]};var r={};r[e]={pattern:RegExp(/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(/__/g,(function(){return e})),"i"),lookbehind:!0,greedy:!0,inside:a},Prism.languages.insertBefore("markup","cdata",r)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(e,t){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp(/(^|["'\s])/.source+"(?:"+e+")"+/\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))/.source,"i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[t,"language-"+t],inside:Prism.languages[t]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml,function(e){var t=/(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')/;e.languages.css={comment:/\/\*[\s\S]*?\*\//,atrule:{pattern:RegExp("@[\\w-](?:"+/[^;{\s"']|\s+(?!\s)/.source+"|"+t.source+")*?"+/(?:;|(?=\s*\{))/.source),inside:{rule:/^@[\w-]+/,"selector-function-argument":{pattern:/(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^()]*\))*\))+(?=\s*\))/,lookbehind:!0,alias:"selector"},keyword:{pattern:/(^|[^\w-])(?:and|not|only|or)(?![\w-])/,lookbehind:!0}}},url:{pattern:RegExp("\\burl\\((?:"+t.source+"|"+/(?:[^\\\r\n()"']|\\[\s\S])*/.source+")\\)","i"),greedy:!0,inside:{function:/^url/i,punctuation:/^\(|\)$/,string:{pattern:RegExp("^"+t.source+"$"),alias:"url"}}},selector:{pattern:RegExp("(^|[{}\\s])[^{}\\s](?:[^{};\"'\\s]|\\s+(?![\\s{])|"+t.source+")*(?=\\s*\\{)"),lookbehind:!0},string:{pattern:t,greedy:!0},property:{pattern:/(^|[^-\w\xA0-\uFFFF])(?!\s)[-_a-z\xA0-\uFFFF](?:(?!\s)[-\w\xA0-\uFFFF])*(?=\s*:)/i,lookbehind:!0},important:/!important\b/i,function:{pattern:/(^|[^-a-z0-9])[-a-z0-9]+(?=\()/i,lookbehind:!0},punctuation:/[(){};:,]/},e.languages.css.atrule.inside.rest=e.languages.css;var n=e.languages.markup;n&&(n.tag.addInlined("style","css"),n.tag.addAttribute("style","css"))}(Prism),Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/},Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp(/(^|[^\w$])/.source+"(?:"+/NaN|Infinity/.source+"|"+/0[bB][01]+(?:_[01]+)*n?/.source+"|"+/0[oO][0-7]+(?:_[0-7]+)*n?/.source+"|"+/0[xX][\dA-Fa-f]+(?:_[\dA-Fa-f]+)*n?/.source+"|"+/\d+(?:_\d+)*n/.source+"|"+/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?/.source+")"+/(?![\w$])/.source),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp(/((?:^|[^$\w\xA0-\uFFFF."'\])\s]|\b(?:return|yield))\s*)/.source+/\//.source+"(?:"+/(?:\[(?:[^\]\\\r\n]|\\.)*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}/.source+"|"+/(?:\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.)*\])*\])*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}v[dgimyus]{0,7}/.source+")"+/(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:$|[\r\n,.;:})\]]|\/\/))/.source),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute(/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/.source,"javascript")),Prism.languages.js=Prism.languages.javascript,function(){if(void 0!==Prism&&"undefined"!=typeof document){Element.prototype.matches||(Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector);var e={js:"javascript",py:"python",rb:"ruby",ps1:"powershell",psm1:"powershell",sh:"bash",bat:"batch",h:"c",tex:"latex"},t="data-src-status",n="loading",a="loaded",r="pre[data-src]:not(["+t+'="'+a+'"]):not(['+t+'="'+n+'"])';Prism.hooks.add("before-highlightall",(function(e){e.selector+=", "+r})),Prism.hooks.add("before-sanity-check",(function(s){var i=s.element;if(i.matches(r)){s.code="",i.setAttribute(t,n);var o=i.appendChild(document.createElement("CODE"));o.textContent="Loading…";var l=i.getAttribute("data-src"),u=s.language;if("none"===u){var g=(/\.(\w+)$/.exec(l)||[,"none"])[1];u=e[g]||g}Prism.util.setLanguage(o,u),Prism.util.setLanguage(i,u);var c=Prism.plugins.autoloader;c&&c.loadLanguages(u),function(e,t,n){var a=new XMLHttpRequest;a.open("GET",e,!0),a.onreadystatechange=function(){4==a.readyState&&(a.status<400&&a.responseText?t(a.responseText):a.status>=400?n("✖ Error "+a.status+" while fetching file: "+a.statusText):n("✖ Error: File does not exist or is empty"))},a.send(null)}(l,(function(e){i.setAttribute(t,a);var n=function(e){var t=/^\s*(\d+)\s*(?:(,)\s*(?:(\d+)\s*)?)?$/.exec(e||"");if(t){var n=Number(t[1]),a=t[2],r=t[3];return a?r?[n,Number(r)]:[n,void 0]:[n,n]}}(i.getAttribute("data-range"));if(n){var r=e.split(/\r\n?|\n/g),s=n[0],l=null==n[1]?r.length:n[1];s<0&&(s+=r.length),s=Math.max(0,Math.min(s-1,r.length)),l<0&&(l+=r.length),l=Math.max(0,Math.min(l,r.length)),e=r.slice(s,l).join("\n"),i.hasAttribute("data-start")||i.setAttribute("data-start",String(s+1))}o.textContent=e,Prism.highlightElement(o)}),(function(e){i.setAttribute(t,"failed"),o.textContent=e}))}})),Prism.plugins.fileHighlight={highlight:function(e){for(var t,n=(e||document).querySelectorAll(r),a=0;t=n[a++];)Prism.highlightElement(t)}};var s=!1;Prism.fileHighlight=function(){s||(console.warn("Prism.fileHighlight is deprecated. Use `Prism.plugins.fileHighlight.highlight` instead."),s=!0),Prism.plugins.fileHighlight.highlight.apply(this,arguments)}}}();
+//# sourceMappingURL=/sm/1f55244a569fc0911044b5e4725a97872b6d85b0662a3429a809bb62f713c381.map
+!function(e){var t="\\b(?:BASH|BASHOPTS|BASH_ALIASES|BASH_ARGC|BASH_ARGV|BASH_CMDS|BASH_COMPLETION_COMPAT_DIR|BASH_LINENO|BASH_REMATCH|BASH_SOURCE|BASH_VERSINFO|BASH_VERSION|COLORTERM|COLUMNS|COMP_WORDBREAKS|DBUS_SESSION_BUS_ADDRESS|DEFAULTS_PATH|DESKTOP_SESSION|DIRSTACK|DISPLAY|EUID|GDMSESSION|GDM_LANG|GNOME_KEYRING_CONTROL|GNOME_KEYRING_PID|GPG_AGENT_INFO|GROUPS|HISTCONTROL|HISTFILE|HISTFILESIZE|HISTSIZE|HOME|HOSTNAME|HOSTTYPE|IFS|INSTANCE|JOB|LANG|LANGUAGE|LC_ADDRESS|LC_ALL|LC_IDENTIFICATION|LC_MEASUREMENT|LC_MONETARY|LC_NAME|LC_NUMERIC|LC_PAPER|LC_TELEPHONE|LC_TIME|LESSCLOSE|LESSOPEN|LINES|LOGNAME|LS_COLORS|MACHTYPE|MAILCHECK|MANDATORY_PATH|NO_AT_BRIDGE|OLDPWD|OPTERR|OPTIND|ORBIT_SOCKETDIR|OSTYPE|PAPERSIZE|PATH|PIPESTATUS|PPID|PS1|PS2|PS3|PS4|PWD|RANDOM|REPLY|SECONDS|SELINUX_INIT|SESSION|SESSIONTYPE|SESSION_MANAGER|SHELL|SHELLOPTS|SHLVL|SSH_AUTH_SOCK|TERM|UID|UPSTART_EVENTS|UPSTART_INSTANCE|UPSTART_JOB|UPSTART_SESSION|USER|WINDOWID|XAUTHORITY|XDG_CONFIG_DIRS|XDG_CURRENT_DESKTOP|XDG_DATA_DIRS|XDG_GREETER_DATA_DIR|XDG_MENU_PREFIX|XDG_RUNTIME_DIR|XDG_SEAT|XDG_SEAT_PATH|XDG_SESSION_DESKTOP|XDG_SESSION_ID|XDG_SESSION_PATH|XDG_SESSION_TYPE|XDG_VTNR|XMODIFIERS)\\b",a={pattern:/(^(["']?)\w+\2)[ \t]+\S.*/,lookbehind:!0,alias:"punctuation",inside:null},n={bash:a,environment:{pattern:RegExp("\\$"+t),alias:"constant"},variable:[{pattern:/\$?\(\([\s\S]+?\)\)/,greedy:!0,inside:{variable:[{pattern:/(^\$\(\([\s\S]+)\)\)/,lookbehind:!0},/^\$\(\(/],number:/\b0x[\dA-Fa-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee]-?\d+)?/,operator:/--|\+\+|\*\*=?|<<=?|>>=?|&&|\|\||[=!+\-*/%<>^&|]=?|[?~:]/,punctuation:/\(\(?|\)\)?|,|;/}},{pattern:/\$\((?:\([^)]+\)|[^()])+\)|`[^`]+`/,greedy:!0,inside:{variable:/^\$\(|^`|\)$|`$/}},{pattern:/\$\{[^}]+\}/,greedy:!0,inside:{operator:/:[-=?+]?|[!\/]|##?|%%?|\^\^?|,,?/,punctuation:/[\[\]]/,environment:{pattern:RegExp("(\\{)"+t),lookbehind:!0,alias:"constant"}}},/\$(?:\w+|[#?*!@$])/],entity:/\\(?:[abceEfnrtv\\"]|O?[0-7]{1,3}|U[0-9a-fA-F]{8}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{1,2})/};e.languages.bash={shebang:{pattern:/^#!\s*\/.*/,alias:"important"},comment:{pattern:/(^|[^"{\\$])#.*/,lookbehind:!0},"function-name":[{pattern:/(\bfunction\s+)[\w-]+(?=(?:\s*\(?:\s*\))?\s*\{)/,lookbehind:!0,alias:"function"},{pattern:/\b[\w-]+(?=\s*\(\s*\)\s*\{)/,alias:"function"}],"for-or-select":{pattern:/(\b(?:for|select)\s+)\w+(?=\s+in\s)/,alias:"variable",lookbehind:!0},"assign-left":{pattern:/(^|[\s;|&]|[<>]\()\w+(?:\.\w+)*(?=\+?=)/,inside:{environment:{pattern:RegExp("(^|[\\s;|&]|[<>]\\()"+t),lookbehind:!0,alias:"constant"}},alias:"variable",lookbehind:!0},parameter:{pattern:/(^|\s)-{1,2}(?:\w+:[+-]?)?\w+(?:\.\w+)*(?=[=\s]|$)/,alias:"variable",lookbehind:!0},string:[{pattern:/((?:^|[^<])<<-?\s*)(\w+)\s[\s\S]*?(?:\r?\n|\r)\2/,lookbehind:!0,greedy:!0,inside:n},{pattern:/((?:^|[^<])<<-?\s*)(["'])(\w+)\2\s[\s\S]*?(?:\r?\n|\r)\3/,lookbehind:!0,greedy:!0,inside:{bash:a}},{pattern:/(^|[^\\](?:\\\\)*)"(?:\\[\s\S]|\$\([^)]+\)|\$(?!\()|`[^`]+`|[^"\\`$])*"/,lookbehind:!0,greedy:!0,inside:n},{pattern:/(^|[^$\\])'[^']*'/,lookbehind:!0,greedy:!0},{pattern:/\$'(?:[^'\\]|\\[\s\S])*'/,greedy:!0,inside:{entity:n.entity}}],environment:{pattern:RegExp("\\$?"+t),alias:"constant"},variable:n.variable,function:{pattern:/(^|[\s;|&]|[<>]\()(?:add|apropos|apt|apt-cache|apt-get|aptitude|aspell|automysqlbackup|awk|basename|bash|bc|bconsole|bg|bzip2|cal|cargo|cat|cfdisk|chgrp|chkconfig|chmod|chown|chroot|cksum|clear|cmp|column|comm|composer|cp|cron|crontab|csplit|curl|cut|date|dc|dd|ddrescue|debootstrap|df|diff|diff3|dig|dir|dircolors|dirname|dirs|dmesg|docker|docker-compose|du|egrep|eject|env|ethtool|expand|expect|expr|fdformat|fdisk|fg|fgrep|file|find|fmt|fold|format|free|fsck|ftp|fuser|gawk|git|gparted|grep|groupadd|groupdel|groupmod|groups|grub-mkconfig|gzip|halt|head|hg|history|host|hostname|htop|iconv|id|ifconfig|ifdown|ifup|import|install|ip|java|jobs|join|kill|killall|less|link|ln|locate|logname|logrotate|look|lpc|lpr|lprint|lprintd|lprintq|lprm|ls|lsof|lynx|make|man|mc|mdadm|mkconfig|mkdir|mke2fs|mkfifo|mkfs|mkisofs|mknod|mkswap|mmv|more|most|mount|mtools|mtr|mutt|mv|nano|nc|netstat|nice|nl|node|nohup|notify-send|npm|nslookup|op|open|parted|passwd|paste|pathchk|ping|pkill|pnpm|podman|podman-compose|popd|pr|printcap|printenv|ps|pushd|pv|quota|quotacheck|quotactl|ram|rar|rcp|reboot|remsync|rename|renice|rev|rm|rmdir|rpm|rsync|scp|screen|sdiff|sed|sendmail|seq|service|sftp|sh|shellcheck|shuf|shutdown|sleep|slocate|sort|split|ssh|stat|strace|su|sudo|sum|suspend|swapon|sync|sysctl|tac|tail|tar|tee|time|timeout|top|touch|tr|traceroute|tsort|tty|umount|uname|unexpand|uniq|units|unrar|unshar|unzip|update-grub|uptime|useradd|userdel|usermod|users|uudecode|uuencode|v|vcpkg|vdir|vi|vim|virsh|vmstat|wait|watch|wc|wget|whereis|which|who|whoami|write|xargs|xdg-open|yarn|yes|zenity|zip|zsh|zypper)(?=$|[)\s;|&])/,lookbehind:!0},keyword:{pattern:/(^|[\s;|&]|[<>]\()(?:case|do|done|elif|else|esac|fi|for|function|if|in|select|then|until|while)(?=$|[)\s;|&])/,lookbehind:!0},builtin:{pattern:/(^|[\s;|&]|[<>]\()(?:\.|:|alias|bind|break|builtin|caller|cd|command|continue|declare|echo|enable|eval|exec|exit|export|getopts|hash|help|let|local|logout|mapfile|printf|pwd|read|readarray|readonly|return|set|shift|shopt|source|test|times|trap|type|typeset|ulimit|umask|unalias|unset)(?=$|[)\s;|&])/,lookbehind:!0,alias:"class-name"},boolean:{pattern:/(^|[\s;|&]|[<>]\()(?:false|true)(?=$|[)\s;|&])/,lookbehind:!0},"file-descriptor":{pattern:/\B&\d\b/,alias:"important"},operator:{pattern:/\d?<>|>\||\+=|=[=~]?|!=?|<<[<-]?|[&\d]?>>|\d[<>]&?|[<>][&=]?|&[>&]?|\|[&|]?/,inside:{"file-descriptor":{pattern:/^\d/,alias:"important"}}},punctuation:/\$?\(\(?|\)\)?|\.\.|[{}[\];\\]/,number:{pattern:/(^|\s)(?:[1-9]\d*|0)(?:[.,]\d+)?\b/,lookbehind:!0}},a.inside=e.languages.bash;for(var s=["comment","function-name","for-or-select","assign-left","parameter","string","environment","function","keyword","builtin","boolean","file-descriptor","operator","punctuation","number"],o=n.variable[1].inside,i=0;i<s.length;i++)o[s[i]]=e.languages.bash[s[i]];e.languages.sh=e.languages.bash,e.languages.shell=e.languages.bash}(Prism);
+!function(e){e.languages.diff={coord:[/^(?:\*{3}|-{3}|\+{3}).*$/m,/^@@.*@@$/m,/^\d.*$/m]};var n={"deleted-sign":"-","deleted-arrow":"<","inserted-sign":"+","inserted-arrow":">",unchanged:" ",diff:"!"};Object.keys(n).forEach((function(a){var i=n[a],r=[];/^\w+$/.test(a)||r.push(/\w+/.exec(a)[0]),"diff"===a&&r.push("bold"),e.languages.diff[a]={pattern:RegExp("^(?:["+i+"].*(?:\r\n?|\n|(?![\\s\\S])))+","m"),alias:r,inside:{line:{pattern:/(.)(?=[\s\S]).*(?:\r\n?|\n)?/,lookbehind:!0},prefix:{pattern:/[\s\S]/,alias:/\w+/.exec(a)[0]}}}})),Object.defineProperty(e.languages.diff,"PREFIXES",{value:n})}(Prism);
+!function(e){var n=/[*&][^\s[\]{},]+/,r=/!(?:<[\w\-%#;/?:@&=+$,.!~*'()[\]]+>|(?:[a-zA-Z\d-]*!)?[\w\-%#;/?:@&=+$.~*'()]+)?/,t="(?:"+r.source+"(?:[ \t]+"+n.source+")?|"+n.source+"(?:[ \t]+"+r.source+")?)",a="(?:[^\\s\\x00-\\x08\\x0e-\\x1f!\"#%&'*,\\-:>?@[\\]`{|}\\x7f-\\x84\\x86-\\x9f\\ud800-\\udfff\\ufffe\\uffff]|[?:-]<PLAIN>)(?:[ \t]*(?:(?![#:])<PLAIN>|:<PLAIN>))*".replace(/<PLAIN>/g,(function(){return"[^\\s\\x00-\\x08\\x0e-\\x1f,[\\]{}\\x7f-\\x84\\x86-\\x9f\\ud800-\\udfff\\ufffe\\uffff]"})),d="\"(?:[^\"\\\\\r\n]|\\\\.)*\"|'(?:[^'\\\\\r\n]|\\\\.)*'";function o(e,n){n=(n||"").replace(/m/g,"")+"m";var r="([:\\-,[{]\\s*(?:\\s<<prop>>[ \t]+)?)(?:<<value>>)(?=[ \t]*(?:$|,|\\]|\\}|(?:[\r\n]\\s*)?#))".replace(/<<prop>>/g,(function(){return t})).replace(/<<value>>/g,(function(){return e}));return RegExp(r,n)}e.languages.yaml={scalar:{pattern:RegExp("([\\-:]\\s*(?:\\s<<prop>>[ \t]+)?[|>])[ \t]*(?:((?:\r?\n|\r)[ \t]+)\\S[^\r\n]*(?:\\2[^\r\n]+)*)".replace(/<<prop>>/g,(function(){return t}))),lookbehind:!0,alias:"string"},comment:/#.*/,key:{pattern:RegExp("((?:^|[:\\-,[{\r\n?])[ \t]*(?:<<prop>>[ \t]+)?)<<key>>(?=\\s*:\\s)".replace(/<<prop>>/g,(function(){return t})).replace(/<<key>>/g,(function(){return"(?:"+a+"|"+d+")"}))),lookbehind:!0,greedy:!0,alias:"atrule"},directive:{pattern:/(^[ \t]*)%.+/m,lookbehind:!0,alias:"important"},datetime:{pattern:o("\\d{4}-\\d\\d?-\\d\\d?(?:[tT]|[ \t]+)\\d\\d?:\\d{2}:\\d{2}(?:\\.\\d*)?(?:[ \t]*(?:Z|[-+]\\d\\d?(?::\\d{2})?))?|\\d{4}-\\d{2}-\\d{2}|\\d\\d?:\\d{2}(?::\\d{2}(?:\\.\\d*)?)?"),lookbehind:!0,alias:"number"},boolean:{pattern:o("false|true","i"),lookbehind:!0,alias:"important"},null:{pattern:o("null|~","i"),lookbehind:!0,alias:"important"},string:{pattern:o(d),lookbehind:!0,greedy:!0},number:{pattern:o("[+-]?(?:0x[\\da-f]+|0o[0-7]+|(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?|\\.inf|\\.nan)","i"),lookbehind:!0},tag:r,important:n,punctuation:/---|[:[\]{}\-,|>?]|\.\.\./},e.languages.yml=e.languages.yaml}(Prism);
+!function(e){e.languages.typescript=e.languages.extend("javascript",{"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|type)\s+)(?!keyof\b)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?:\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?/,lookbehind:!0,greedy:!0,inside:null},builtin:/\b(?:Array|Function|Promise|any|boolean|console|never|number|string|symbol|unknown)\b/}),e.languages.typescript.keyword.push(/\b(?:abstract|declare|is|keyof|readonly|require)\b/,/\b(?:asserts|infer|interface|module|namespace|type)\b(?=\s*(?:[{_$a-zA-Z\xA0-\uFFFF]|$))/,/\btype\b(?=\s*(?:[\{*]|$))/),delete e.languages.typescript.parameter,delete e.languages.typescript["literal-property"];var s=e.languages.extend("typescript",{});delete s["class-name"],e.languages.typescript["class-name"].inside=s,e.languages.insertBefore("typescript","function",{decorator:{pattern:/@[$\w\xA0-\uFFFF]+/,inside:{at:{pattern:/^@/,alias:"operator"},function:/^[\s\S]+/}},"generic-function":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>(?=\s*\()/,greedy:!0,inside:{function:/^#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*/,generic:{pattern:/<[\s\S]+/,alias:"class-name",inside:s}}}}),e.languages.ts=e.languages.typescript}(Prism);
+  </script>
+  <script>
+/* Deep Review — Prism initialization and line-number wrapping.
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Runs synchronously at the end of <body> — no event listeners.
+ *
+ * Prerequisite: a preceding <script> must set Prism.manual = true
+ * before the Prism core <script> loads.
+ */
+
+Prism.highlightAll();
+
+document.querySelectorAll('pre[data-start]').forEach(function(pre) {
+  var startLine = parseInt(pre.getAttribute('data-start'), 10) || 1;
+  var hlAttr = pre.getAttribute('data-line') || '';
+
+  /* Parse data-line into a Set of line numbers to highlight.
+   * Accepts comma-separated values: "75,76,77" or ranges: "75-84". */
+  var hlLines = new Set();
+  hlAttr.split(',').forEach(function(part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      for (var i = parseInt(m[1], 10); i <= parseInt(m[2], 10); i++) hlLines.add(i);
+    } else {
+      hlLines.add(parseInt(part, 10));
+    }
+  });
+
+  var code = pre.querySelector('code');
+  if (!code) return;
+
+  var html = code.innerHTML;
+  var lines = html.split('\n');
+  /* Strip a trailing empty line that Prism sometimes leaves. */
+  if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+
+  var wrapped = lines.map(function(line, idx) {
+    var lineNum = startLine + idx;
+    var cls = 'code-line' + (hlLines.has(lineNum) ? ' line-hl' : '');
+    return '<span class="' + cls + '">' + line + '</span>';
+  });
+
+  /* Join with '' (empty string) — NOT '\n'.
+   * Inside <pre>, newlines are literal whitespace. Since .code-line uses
+   * display: block, joining with '\n' produces double line spacing. */
+  code.innerHTML = wrapped.join('');
+  pre.style.counterReset = 'line ' + (startLine - 1);
+});
+
+/* GitHub reference tooltips — show title and state on hover for #N links.
+ * Links must have class="gh-ref" and data-title set by the generator. */
+document.querySelectorAll('a.gh-ref[data-title]').forEach(function(link) {
+  var tip = null;
+
+  link.addEventListener('mouseenter', function() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.className = 'gh-tooltip';
+
+    var state = link.getAttribute('data-state') || '';
+    var type = link.getAttribute('data-type') || 'issue';
+    var label = state.charAt(0).toUpperCase() + state.slice(1).toLowerCase();
+
+    var pill = document.createElement('span');
+    pill.className = 'gh-tooltip-state gh-state-' + state;
+    pill.textContent = label + (type === 'pr' ? ' PR' : '');
+
+    var title = document.createElement('span');
+    title.className = 'gh-tooltip-title';
+    title.textContent = link.getAttribute('data-title');
+
+    tip.appendChild(pill);
+    tip.appendChild(title);
+    document.body.appendChild(tip);
+
+    var rect = link.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var left = rect.left + window.scrollX;
+    var top = rect.top + window.scrollY - th - 8;
+
+    if (left + tw > window.innerWidth - 12) left = window.innerWidth - tw - 12;
+    if (left < 4) left = 4;
+    if (top < window.scrollY + 4) top = rect.bottom + window.scrollY + 8;
+
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.opacity = '1';
+  });
+
+  link.addEventListener('mouseleave', function() {
+    if (tip) { tip.remove(); tip = null; }
+  });
+});
+
+  </script>
+</body>
+</html>
