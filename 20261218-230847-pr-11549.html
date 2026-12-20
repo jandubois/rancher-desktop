@@ -385,7 +385,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
     <p>Fix: decode with Lima&#39;s <code>unescape_fstab.sh</code>, as Lima&#39;s own mount scripts do. <code>boot.sh:48</code> puts it on <code>PATH</code> for provision scripts. Make the same change at line 153.</p>
       <pre><code class="language-diff">-        path=$(printf &#39;%b&#39; &quot;$mnt&quot;)
 +        path=$(printf &#39;%s\n&#39; &quot;$mnt&quot; | unescape_fstab.sh)</code></pre>
-    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3169ebbf7"><code>3169ebbf7</code></a>; both sites decode with <code>unescape_fstab.sh</code>. That helper decodes <code>\134</code> before <code>\043</code>, so a path holding a literal backslash followed by <code>043</code> still decodes wrong, as it does in Lima&#39;s own mount script. The fix for that belongs in Lima.</p>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3169ebbf7"><code>3169ebbf7</code></a>; both sites decode with <code>unescape_fstab.sh</code>. That helper decodes <code>\134</code> before <code>\043</code>, so a path holding a literal backslash followed by <code>043</code> still decodes wrong, and the script then can&#39;t unmount that share. The fix for that belongs in Lima.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/tests/containers/virtiofs-interrupts.bats">
       <div class="finding-title" id="S3">
