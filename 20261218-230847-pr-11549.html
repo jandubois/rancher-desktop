@@ -516,8 +516,8 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
     <div class="card card-design">
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
-      <li>(future) <code>updateConfig</code> merges the <code>provision</code> array by index (<code>lima.ts:663</code>). Inserting an entry mid-list is safe on upgrade, because every entry has only <code>mode</code> and <code>script</code> and the new list overwrites them all. After a rollback, the older release&#39;s shorter list leaves the newer list&#39;s last entry behind as a duplicate. Today that entry is the user script that removes <code>~/.cache/trivy</code>, which is harmless to run twice. S1 is the same mechanism hitting a key that Lima validates. <span class="pill pill-claude">Claude Opus 5.5</span></li>
-      <li>(future) The script has to unmount and remount shares because Lima mounts them before any provision script runs. A Lima hook between loading the virtio-fs driver and mounting the shares would remove the remount, and with it S2 and S4. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li>(future) <code>updateConfig</code> merges the <code>provision</code> array by index (<code>lima.ts:663</code>). Inserting an entry mid-list is safe on upgrade, because every entry has only <code>mode</code> and <code>script</code> and the new list overwrites them all. After a rollback, the older release&#39;s shorter list leaves the newer list&#39;s last entry behind as a duplicate. Today that entry is the user script that removes <code>~/.cache/trivy</code>, which is harmless to run twice. S1 is the same mechanism hitting a key that Lima validates. <span class="pill pill-claude">Claude Opus 5.5</span> <strong>Outcome:</strong> Left as it is. The fix belongs in <code>updateConfig</code>&#39;s merge, outside this PR, and a downgrade needs a factory reset anyway.</li>
+      <li>(future) The script has to unmount and remount shares because Lima mounts them before any provision script runs. A Lima hook between loading the virtio-fs driver and mounting the shares would remove the remount, and with it S2 and S4. <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> Left as it is. It needs a new hook in Lima, outside this PR.</li>
     </ul>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
@@ -542,6 +542,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
 
     <div class="card card-neutral">
     <p>The setting&#39;s help text in <code>command-api.yaml</code> and the comment above the script state the platform limits correctly. The release notes (deferred, as the stance review agreed) should name the new default and the CLI-only opt-out. They should also warn users who added the <code>override.yaml</code> workaround from the issue. That workaround runs before the built-in script, so it keeps moving devices to INTx even with the setting off. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></p>
+    <p><strong>Outcome:</strong> Left to the release notes, which are written at release time.</p>
     </div>
     <hr>
     <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
