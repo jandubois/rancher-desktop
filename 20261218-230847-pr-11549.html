@@ -244,6 +244,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>The PR adds a boot script that moves virtio-fs devices to INTx interrupts on Apple silicon VZ guests, plus a darwin-only setting to keep them on MSI-X. The script holds up. This round converged, and its suggestions are optional. The most useful is S1. The setting reaches the guest as a Lima <code>param</code>, which outlasts its script in <code>lima.yaml</code>, so a later release that drops the script would break upgrades.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code changed since this review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The fixes were squashed into the branch&#39;s commits after this review ran, so the cited lines and commit IDs no longer match the branch. The Outcome line under each suggestion names the commit that holds its fix.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -345,6 +351,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
 == worktree-then-1.25.0</code></pre>
       </details>
     <p>Fix: drop the <code>param</code>, and have <code>updateConfig</code> leave the INTx script out of <code>lima.yaml</code> when the setting is off. The probe then validates all four files; the Testing Assessment lists the other checks run with that change.</p>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/96fbe1451"><code>96fbe1451</code></a> (Add a setting to keep virtio-fs devices on MSI-X). The <code>param</code> is gone, and <code>updateConfig</code> leaves the INTx script out of <code>lima.yaml</code> when the setting is off.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
       <div class="finding-title" id="S2">
@@ -378,6 +385,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
     <p>Fix: decode with Lima&#39;s <code>unescape_fstab.sh</code>, as Lima&#39;s own mount scripts do. <code>boot.sh:48</code> puts it on <code>PATH</code> for provision scripts. Make the same change at line 153.</p>
       <pre><code class="language-diff">-        path=$(printf &#39;%b&#39; &quot;$mnt&quot;)
 +        path=$(printf &#39;%s\n&#39; &quot;$mnt&quot; | unescape_fstab.sh)</code></pre>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3169ebbf7"><code>3169ebbf7</code></a>; both sites decode with <code>unescape_fstab.sh</code>. That helper decodes <code>\134</code> before <code>\043</code>, so a path holding a literal backslash followed by <code>043</code> still decodes wrong, as it does in Lima&#39;s own mount script. The fix for that belongs in Lima.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/tests/containers/virtiofs-interrupts.bats">
       <div class="finding-title" id="S3">
@@ -410,6 +418,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
     for device in &quot;${devices[@]}&quot;; do
         pci=${device#* }</code></pre>
     <p>Fix: take the expected tags from the guest&#39;s <code>/etc/fstab</code>, where Lima&#39;s <code>05-lima-mounts.sh</code> reads them, and require a sysfs device and exactly one mount for each.</p>
+    <p><strong>Outcome:</strong> Declined. Only a double failure (tag lost and the MSI-X fallback failing) escapes; a single failure already fails the INTx test on Apple silicon.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
       <div class="finding-title" id="S4">
@@ -453,6 +462,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
       [ -e &quot;$fs/tag&quot; ] || continue
       tag=$(cat &quot;$fs/tag&quot;)</code></pre>
     <p>Fix: read <code>/proc/self/mountinfo</code> and leave the device on MSI-X when any mount of the tag has a root other than <code>/</code>; let <code>remount</code> continue past a failure and return it at the end.</p>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3169ebbf7"><code>3169ebbf7</code></a>. A device with a virtio-fs mount whose root isn&#39;t <code>/</code>, such as a bind mount of part of its share, stays on MSI-X, and <code>remount</code> tries every share before it fails.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/tests/containers/virtiofs-interrupts.bats">
       <div class="finding-title" id="S5">
@@ -478,6 +488,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
 }</code></pre>
     <p>Both opt-out tests start from a fresh <code>lima.yaml</code>. Changing the setting on an existing VM depends on its <code>requiresRestartReasons</code> entry (<code>lima.ts:2292</code>) and, with S1&#39;s fix, on <code>updateConfig</code> dropping the script from an existing <code>lima.yaml</code>. The file&#39;s tests never change the setting on a running VM.</p>
     <p>Fix: after the default-mode checks, set the setting to false with <code>rdctl set</code>, wait for the VM to restart, and check for MSI-X again.</p>
+    <p><strong>Outcome:</strong> Test written in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f29bce2e0"><code>f29bce2e0</code></a>. In place of the second factory reset, the test turns the setting off with <code>rdctl set</code> on the running VM, asserts the restart reply, and waits for the guest&#39;s boot ID to change before it checks for MSI-X.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/assets/lima-config.yaml">
       <div class="finding-title" id="S6">
@@ -497,6 +508,7 @@ time=&quot;2026-12-18T23:32:46-07:00&quot; level=fatal msg=&quot;field `param` k
         rc=1</code></pre>
     <p>When the rebound device&#39;s tag doesn&#39;t come back and no other virtio-fs device exists, the glob stays unexpanded and <code>grep</code> prints <code>No such file or directory</code> to the boot log. The script still takes the right branch.</p>
     <p>Fix: add <code>2&gt;/dev/null</code> to that <code>grep</code>.</p>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3169ebbf7"><code>3169ebbf7</code></a>.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
