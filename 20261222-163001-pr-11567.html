@@ -242,6 +242,7 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
 
     <div class="card card-neutral">
     <p>The PR resolves a container&#39;s long ID before dockerd handles the DELETE, so <code>docker rm</code> through the WSL docker proxy now removes the container&#39;s entries from <code>docker-binds.json</code>. A failed inspect no longer yields an empty ID. The fix works, and each part of it has a test that fails without it. One comment needs correcting, because it still promises a long ID where the code now also stores the name from the request. The six suggestions are optional.</p>
+    <p><strong>The cited code has changed since this review.</strong> The fixes were folded into the original commits, so the PR branch no longer contains <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/72438b8f2"><code>72438b8f2</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/d5876faf8"><code>d5876faf8</code></a> or <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e9e3a5609"><code>e9e3a5609</code></a>. Their replacements are <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2dcc9b868"><code>2dcc9b868</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e98333526"><code>e98333526</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/9c8e77f00"><code>9c8e77f00</code></a>.</p>
     </div>
     <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
@@ -406,6 +407,7 @@ index c8106660d..a2be66e0d 100644
  			logEntry.WithField(&quot;id&quot;, id).WithError(err).Error(&quot;unable to resolve container id&quot;)
  		} else {</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2dcc9b868"><code>2dcc9b868</code></a>: the three comments now say what a failed lookup stores, and the variables are called <code>requestID</code> and <code>stored</code>.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -438,6 +440,7 @@ func (b *bindManager) mungeContainersDeleteResponse(resp *http.Response, context
     <p>The proxy resolves <code>worker</code> to container A and then forwards the DELETE with the name. If another client renames A in between, dockerd answers 404. The response munger accepts a 404 and removes A&#39;s entries, although A still exists. The next time A starts through the proxy, its binds aren&#39;t mounted, and the proxy doesn&#39;t log anything about it. A probe with a fake dockerd reproduced this on the reviewed commit. At the merge-base, the entries stayed.</p>
     <p>The same happens on a 204, when another container has taken the old name. The rename has to arrive in the short time between two local requests, so this is unlikely in practice.</p>
     <p>Fix: none needed in this PR. Forwarding the DELETE with the resolved ID should close the gap (not tested), but dockerd&#39;s error messages would then show the ID where the user typed a name.</p>
+    <p><strong>Outcome:</strong> declined: the rename has to arrive between two consecutive local requests, and forwarding the resolved ID would make dockerd&#39;s errors show an ID where the user typed a name.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/serve_test.go">
       <div class="finding-title" id="S2">
@@ -474,6 +477,7 @@ func (b *bindManager) mungeContainersDeleteResponse(resp *http.Response, context
 		logrus.StandardLogger().ReplaceHooks(hooks)
 	})
 }</code></pre>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2dcc9b868"><code>2dcc9b868</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e98333526"><code>e98333526</code></a>: a helper isolates the munger registry in all three tests, and the test that adds the log hook removes it again.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/serve.go">
       <div class="finding-title" id="S3">
@@ -495,6 +499,7 @@ func (b *bindManager) mungeContainersDeleteResponse(resp *http.Response, context
 		// that it doesn&#39;t inspect the container again.</code></pre>
     <p>On main, a 404 from the inspect didn&#39;t log anything. Now <code>docker rm</code>, <code>start</code>, <code>restart</code> or <code>cp</code> with an unknown name writes an error to the proxy&#39;s log, even at the default log level. A script that runs <code>docker rm --force name</code> before it creates a container adds such a line each time the container is absent. dockerd already reports the 404 to the client.</p>
     <p>Fix: return a sentinel error for a 404 and log it at Debug. I tried this. <code>TestMungeKeepsIDWhenInspectFails</code> expects one log entry, so its fake dockerd then has to answer with another status, such as 500.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2dcc9b868"><code>2dcc9b868</code></a>: a 404 from the inspect is logged at Debug, any other failure at Error, and the test covers a 404 and a 500.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/tests/containers/wsl-docker-proxy.bats">
       <div class="finding-title" id="S4">
@@ -517,6 +522,7 @@ func (b *bindManager) mungeContainersDeleteResponse(resp *http.Response, context
       <pre><code class="language-bash">    run -0 bind_mount_state
     run -0 jq_output &#39;map(.ContainerId) | join(&quot; &quot;)&#39;
     refute_output --partial &quot;${id}&quot;</code></pre>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e98333526"><code>e98333526</code></a>, with two additions to the suggested lines: <code>assert_output</code> between the two <code>run</code> calls, because <code>bats-lint.pl</code> rejects two in a row and <code>jq</code> accepts an empty file, and <code>--separate-stderr</code>, so that a <code>wsl.exe</code> warning doesn&#39;t end up in the JSON.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/wsl-helper/pkg/dockerproxy/serve.go">
       <div class="finding-title" id="S5">
@@ -568,6 +574,7 @@ func (b *bindManager) mungeContainersDeleteResponse(resp *http.Response, context
 	if err != nil {
 		logEntry.WithField(&quot;munger&quot;, munger).WithError(err).Error(&quot;munger failed&quot;)</code></pre>
     <p>Fix: delete the inner <code>if</code>. Both packages&#39; tests still pass.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e98333526"><code>e98333526</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file=".github/workflows/bats/get-tests.py">
       <div class="finding-title" id="S6">
@@ -593,6 +600,7 @@ errors: bool = False
 for test in (os.environ.get(&quot;TESTS&quot;, None) or &quot;*&quot;).split():</code></pre>
     <p>On macOS, the <code>containers</code> suite runs one job per file, so each nightly run now installs Rancher Desktop on two more Intel runners, one per engine, and then skips all seven tests. <code>host-network-ports.bats</code> is also for Windows only and already does the same.</p>
     <p>Fix: exclude both files for <code>macos-15-intel</code> in <code>skip_test</code>. This can be a separate PR.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3541b3e02"><code>3541b3e02</code></a>, which also excludes <code>published-udp-ports.bats</code>. That file skips every test outside Windows through <code>skip_on_unix</code>, and this finding missed it.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -602,6 +610,7 @@ for test in (os.environ.get(&quot;TESTS&quot;, None) or &quot;*&quot;).split():<
     <ul>
       <li><strong>Containers removed without a DELETE through this proxy still leave their entries behind</strong> (future). dockerd itself removes a <code>docker run --rm</code> container, and <code>docker container prune</code> uses <code>POST /containers/prune</code>, which the proxy doesn&#39;t handle. A container removed from Windows or from another distro doesn&#39;t pass through this proxy either. Entries left by earlier releases stay too. The harm is small, because the only effect is that the file keeps growing. A cleanup when the proxy starts could cover all of these, as long as it runs only after dockerd has returned a complete container list. The planned work on <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a> covers <code>--rm</code>, <code>docker container prune</code> and removals from Windows or another distro. <span class="pill pill-claude">Claude Opus 5.6</span></li>
     </ul>
+    <p>  <strong>Outcome:</strong> declined here: it predates this PR and belongs with the planned work on <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/4286" class="gh-ref" data-title="Failure to start container with file mounts after windows reboot or wsl restart" data-state="open" data-type="issue">#4286</a>.</p>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
       <li>The proxy resolves the ID whenever a response munger needs it, without a special case for DELETE. A later route with only a response munger gets the same behavior. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
