@@ -25,16 +25,27 @@ local_teardown_file() {
     if [[ -e $BATS_FILE_TMPDIR/new-build-removed ]]; then
         # On macOS the app can still be running here.
         rdctl shutdown || :
+        if is_windows; then
+            # The MSI of the build under test refuses to replace a newer release,
+            # so uninstall the release first. The uninstall fails if the release
+            # isn't installed.
+            run_msiexec /x "$(release_dir)"/*.msi || :
+        fi
         install_new_build
     fi
 }
 
-local_setup() {
-    DOWNLOAD_DIR="$BATS_FILE_TMPDIR/release"
+release_dir() {
     if is_windows; then
         # The Windows Installer service can't read files inside a WSL distro.
-        DOWNLOAD_DIR="$(wslpath_from_win32_env TEMP)/rancher-desktop-release"
+        echo "$(wslpath_from_win32_env TEMP)/rancher-desktop-release"
+    else
+        echo "$BATS_FILE_TMPDIR/release"
     fi
+}
+
+local_setup() {
+    DOWNLOAD_DIR=$(release_dir)
     NEW_VERSION_FILE="$BATS_FILE_TMPDIR/new-version"
     RELEASE_IMAGE_FILE="$BATS_FILE_TMPDIR/release-image"
     RELEASE_ALPINE_FILE="$BATS_FILE_TMPDIR/release-alpine-version"
@@ -67,9 +78,11 @@ new_build_msi() {
 run_msiexec() { # </i or /x> <MSI file without spaces in its path>
     local msi
     msi=$(host_path "$2")
-    # Without -Wait, PowerShell would continue before msiexec.exe is done.
+    # Without -Wait, PowerShell would continue before msiexec.exe is done. Exit
+    # code 3010 means that it succeeded, but that Windows needs a restart.
     powershell.exe -NoProfile -NonInteractive -Command \
-        "exit (Start-Process msiexec.exe -Wait -PassThru -ArgumentList '$1 $msi /quiet /norestart ALLUSERS=1 WSLINSTALLED=1').ExitCode"
+        "\$code = (Start-Process msiexec.exe -Wait -PassThru -ArgumentList '$1 $msi /quiet /norestart ALLUSERS=1 WSLINSTALLED=1').ExitCode; \
+         if (\$code -eq 3010) { \$code = 0 }; exit \$code"
 }
 
 remove_new_build() {
@@ -105,7 +118,7 @@ install_new_build() {
     # from an older run.
     assert_exists "$BATS_FILE_TMPDIR/new-build-removed"
     if is_windows; then
-        # The release is still installed, so this upgrades it.
+        # If the release is still installed, this upgrades it.
         run_msiexec /i "$(new_build_msi)"
     else
         sudo rm -rf "${INSTALL_DIR:?}"

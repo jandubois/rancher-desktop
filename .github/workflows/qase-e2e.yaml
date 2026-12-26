@@ -70,13 +70,13 @@ jobs:
           xvfb-run --auto-servernum
           --server-args='-screen 0 1280x960x24'
     - name: "macOS: Install prerequisites"
-      if: runner.os == 'macOS'
+      if: runner.os == 'macOS' && runner.arch == 'X64'
       timeout-minutes: 10
       uses: $/.github/actions/brew-install
       with:
         formulae: xorriso
     - name: "macOS: Give the guest the host's TSC frequency"
-      if: runner.os == 'macOS'
+      if: runner.os == 'macOS' && runner.arch == 'X64'
       # bats.yaml explains these parameters.
       run: scripts/patch-guest-iso.sh tsc_early_khz=auto tsc=reliable
       env:
