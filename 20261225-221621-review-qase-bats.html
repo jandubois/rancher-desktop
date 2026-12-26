@@ -243,6 +243,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>The branch replaces manual QASE cases with six BATS files and a Go test, and adds the setup for a separate Playwright suite. The tests hold up well, and most of their assertions can tell a broken product from a working one. The RD-13 test can&#39;t, because it passes when the reset does nothing. Four file headers also claim steps that no test in the file checks. <code>make lint</code> fails as soon as the system-profiles and reset branches are merged.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code changed since this review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The fixes were folded into the reviewed commits, and all the <code>qase/</code> branches were rebased onto the new <code>qase/base</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/commit/109eb6595"><code>109eb6595</code></a>). The excerpts and line numbers below show the reviewed commits.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -313,6 +319,7 @@ index 812594610..5fed548b6 100644
  
  # https://app.qase.io/case/RD-76</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/109eb6595"><code>109eb6595</code></a>: <code>make lint</code> now covers <code>bats/qase</code> on every branch.</p>
     </div>
     <div class="card card-important" data-file="bats/qase/reset-and-snapshots.bats">
       <div class="finding-title" id="I2">
@@ -448,6 +455,7 @@ index b5ce40a8e..4b8ba0434 100644
      wait_for_startup
  </code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/ee191f9e8"><code>ee191f9e8</code></a>: the test now fails when the reset does nothing.</p>
     </div>
     <div class="card card-important" data-file="bats/qase/system-profiles-and-host-files.bats">
       <div class="finding-title" id="I3">
@@ -609,6 +617,7 @@ index 812594610..488168a36 100644
  local_setup() {
      # Rancher Desktop ignores the defaults profile when settings.json exists, so</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6f3bd54ef"><code>6f3bd54ef</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/ee191f9e8"><code>ee191f9e8</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/184fc709b"><code>184fc709b</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/118b3f9ac"><code>118b3f9ac</code></a>. Three steps got a check (RD-42, RD-46 and RD-76). The headers name the other missing steps.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -635,6 +644,7 @@ assert_custom_settings() {
 true</code></pre>
     <p>Three copies of <code>wait_for_startup</code> are identical, and <code>offline.bats</code> has a fourth that takes a version. The registry with a login exists twice in <code>bats/qase</code>, and <code>creds.bats</code> has a third version with TLS. The table under Design Observations lists every copy.</p>
     <p>Fix: move <code>wait_for_startup</code> to <code>bats/tests/helpers/vm.bash</code> with an optional version, and the registry functions to a new <code>bats/tests/helpers/registry.bash</code>. Pass <code>&quot;$@&quot;</code> through to <code>ctrctl run</code>, so that <code>upgrade.bats</code> can add <code>--restart always</code>. Both belong in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/9b01ff467"><code>9b01ff467</code></a>, because the branches share only that base.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/109eb6595"><code>109eb6595</code></a>: <code>helpers/vm.bash</code> and <code>helpers/registry.bash</code> have the shared helpers, and the test branches use them.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/reset-and-snapshots.bats">
       <div class="finding-title" id="S2">
@@ -655,6 +665,7 @@ true</code></pre>
 # https://app.qase.io/case/RD-181</code></pre>
     <p>An app that the failed create had launched would need several seconds before its API answers, so this check would still pass. It also accepts any other API error. Nothing in <code>rdctl snapshot create</code> launches the app today, and a user would notice at once, so the cost of a miss is small.</p>
     <p>Fix: wait before the check, as lines 161-162 do in the test of the locked backend.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/ee191f9e8"><code>ee191f9e8</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/reset-and-snapshots.bats">
       <div class="finding-title" id="S3">
@@ -746,6 +757,7 @@ async function startBackend() {
     # Give the backend time to start, in case the app ignores the lock.
     sleep 10</code></pre>
     <p>Fix: after line 178, restore the snapshot again while the app runs with the profile, then repeat the check. Don&#39;t create the profile while the app runs, because a restore ignores it then (issue 6280). Say in a comment that the lock is simulated.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/ee191f9e8"><code>ee191f9e8</code></a> with a comment: the test only simulates the lock of a running operation.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/upgrade.bats">
       <div class="finding-title" id="S4">
@@ -766,6 +778,7 @@ async function startBackend() {
     try --max 20 --delay 3 assert_registry_requires_login</code></pre>
     <p>Both values come from the running VM. If the upgrade of <code>/etc</code> fails, they differ only because the release and the new build have different Alpine versions today (3.24.3 and 3.25.1 in the CI logs). Once a release has the current image, the test can&#39;t fail. It also passes if the VM keeps the old image, because both values are then old.</p>
     <p>Fix: save the release&#39;s version in &#39;start the release&#39;, and report a skip when it equals the new one. To check the image itself, compare the VM&#39;s ISO in <code>$LIMA_HOME/0</code> with the one in the new build (untested).</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/118b3f9ac"><code>118b3f9ac</code></a>: the check is now skipped, with a message, when both versions of Alpine are the same.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/kubernetes-restart.bats">
       <div class="finding-title" id="S5">
@@ -785,6 +798,7 @@ async function startBackend() {
     assert_current_context rancher-desktop</code></pre>
     <p><code>install-k3s</code> creates this link, and <code>service-k3s.initd</code> loads the images in a separate step. The first start has already loaded the same images, so the restart works even if the second start skips the <code>.tar</code> branch.</p>
     <p>Fix: remove an unused image before the shutdown and check that it is back, as <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/k8s/airgap-image-load.bats#L84"><code>bats/tests/k8s/airgap-image-load.bats:84</code></a> does. Otherwise rename the test, so that it claims only that the archive is kept and linked.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/8f195ad22"><code>8f195ad22</code></a> by renaming the test, so that it claims only what it checks.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/upgrade.bats">
       <div class="finding-title" id="S6">
@@ -841,6 +855,7 @@ wait_for_startup() {
 }
 </code></pre>
     <p>Fix: check the checksum in the same test that unpacks the release. Write a marker file after line 96, and restore only when it exists.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/118b3f9ac"><code>118b3f9ac</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/system-profiles-and-host-files.bats">
       <div class="finding-title" id="S7">
@@ -862,6 +877,7 @@ wait_for_startup() {
 }</code></pre>
     <p>If <code>cli-plugins.saved</code> still exists, <code>mv</code> moves the current directory into it. The teardown then restores the old plugins with a stray <code>cli-plugins/cli-plugins</code> inside. Running the same commands on scratch directories confirmed this.</p>
     <p>Fix: add <code>assert_not_exists &quot;$CLI_PLUGINS.saved&quot;</code> before the <code>mv</code>, as <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L95"><code>upgrade.bats:95</code></a> does.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/6f3bd54ef"><code>6f3bd54ef</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/upgrade.bats">
       <div class="finding-title" id="S8">
@@ -882,6 +898,7 @@ wait_for_startup() {
     ctrctl push &quot;$REGISTRY/before-upgrade&quot;</code></pre>
     <p>The login is in the host&#39;s credential store, and a factory reset doesn&#39;t remove it. If <code>engine-switch.bats</code> or <code>upgrade.bats</code> stops before it erases the login, the next upgrade run on that machine can push at once, and this check fails with a misleading message. Both files use <code>localhost:5050</code>.</p>
     <p>Fix: erase the login before line 151, as <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/registry/creds.bats#L229"><code>bats/tests/registry/creds.bats:229</code></a> does.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/118b3f9ac"><code>118b3f9ac</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/offline.bats">
       <div class="finding-title" id="S9">
@@ -905,6 +922,7 @@ wait_for_startup() {
     # pulls such an image even when it is cached.</code></pre>
     <p>Only the app and its VM are in the cgroup, so each <code>kubectl</code> that the tests run after &#39;go offline&#39; has network access. The bundled <code>kubectl</code> downloads a client when none fits the server. A user who is offline would then see an error, but this test would pass. RD-49 checks that cache in step 5.</p>
     <p>Fix: check here that <code>~/.kuberlr</code> has a client for both versions. <code>verify_kuberlr_for_version</code> in <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/k8s/up-downgrade-k8s.bats#L98"><code>up-downgrade-k8s.bats:98</code></a> has the path, but it also deletes the cache, so don&#39;t call it as it is.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/159ed8f23"><code>159ed8f23</code></a> in a different way: the test checks that kubectl downloaded nothing while Rancher Desktop was offline.</p>
     </div>
     <div class="card card-suggestion" data-file=".github/workflows/bats.yaml">
       <div class="finding-title" id="S10">
@@ -936,6 +954,7 @@ RD_TEST_FILENAME=${RD_TEST_FILENAME%.bats}
 
 # Use fatal() to abort loading helpers; don&#39;t run any tests</code></pre>
     <p>Fix: use <code>../qase/upgrade</code> and <code>qase/upgrade</code>.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/109eb6595"><code>109eb6595</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="bats/qase/kubernetes-restart.bats">
       <div class="finding-title" id="S11">
@@ -955,6 +974,7 @@ RD_TEST_FILENAME=${RD_TEST_FILENAME%.bats}
 </code></pre>
     <p><code>bats.yaml</code> doesn&#39;t install <code>zstd</code> on macOS (line 271) or in the WSL distro (line 327).</p>
     <p>Fix: add it to both steps as part of the port.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/109eb6595"><code>109eb6595</code></a>.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -962,8 +982,8 @@ RD_TEST_FILENAME=${RD_TEST_FILENAME%.bats}
     <div class="card card-design">
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
-      <li><strong>Coverage claims need one list per case</strong> (in-scope). I3 shows that a sentence of exceptions is easy to get wrong. The decision list for all QASE cases could give each step as tested, covered by another file, or dropped, and the headers could then stay short. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
-      <li><strong>Two files run twice by default</strong> (future). <code>offline.bats</code> and <code>engine-switch.bats</code> always start with moby, but <code>bats.yaml</code> runs both engines unless told otherwise. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>Coverage claims need one list per case</strong> (in-scope). I3 shows that a sentence of exceptions is easy to get wrong. The decision list for all QASE cases could give each step as tested, covered by another file, or dropped, and the headers could then stay short. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> fixed: the notes in the decision list for all QASE cases now name each step without a test.</li>
+      <li><strong>Two files run twice by default</strong> (future). <code>offline.bats</code> and <code>engine-switch.bats</code> always start with moby, but <code>bats.yaml</code> runs both engines unless told otherwise. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> declined: it costs time only once the tests run daily.</li>
     </ul>
     <p>The copies behind S1:</p>
     <table>
