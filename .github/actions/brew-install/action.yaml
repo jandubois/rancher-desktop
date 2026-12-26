@@ -14,13 +14,14 @@ runs:
     run: |
       # Homebrew no longer publishes bottles for Intel Macs. By default,
       # brew reads formulae from its JSON API, which serves the latest
-      # formulae, so on macos-15-intel it compiles these tools from
-      # source. HOMEBREW_NO_INSTALL_FROM_API makes brew read the local
+      # formulae, so on macos-15-intel it compiles them from source.
+      # HOMEBREW_NO_INSTALL_FROM_API makes brew read the local
       # homebrew-core tap instead. Runner images ship that tap, but at a
       # commit that changes from one image to the next. So replace it
       # with 4851c1f (2026-08-27), which still has Intel bottles for all
-      # of these tools and their dependencies. Pin brew to release 7.0.19
-      # too, because a later release may stop loading formulae this old.
+      # formulae that our workflows install with this action, and for
+      # their dependencies. Pin brew to release 7.0.19 too, because a
+      # later release may stop loading formulae this old.
       # HOMEBREW_NO_AUTO_UPDATE keeps brew from updating either pin.
       export HOMEBREW_NO_INSTALL_FROM_API=1 HOMEBREW_NO_AUTO_UPDATE=1
       brew_repo=$(brew --repository)

@@ -20,7 +20,8 @@ import type { ElectronApplication, Locator, Page, TestInfo } from '@playwright/t
  * checks what Kubernetes resets and snapshots do to the data.
  */
 
-// On Windows a reset that keeps the cache keeps only this directory and the list of versions.
+// On Windows a reset that keeps the cache keeps only its k3s directory and the list of
+// Kubernetes versions.
 const cacheMarker = path.join(paths.cache, 'k3s', 'qase-marker');
 
 let electronApp: ElectronApplication;

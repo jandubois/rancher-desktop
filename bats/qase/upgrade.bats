@@ -67,7 +67,7 @@ new_build_msi() {
 run_msiexec() { # </i or /x> <MSI file without spaces in its path>
     local msi
     msi=$(host_path "$2")
-    # msiexec.exe returns before it is done, unless something waits for it.
+    # Without -Wait, PowerShell would continue before msiexec.exe is done.
     powershell.exe -NoProfile -NonInteractive -Command \
         "exit (Start-Process msiexec.exe -Wait -PassThru -ArgumentList '$1 $msi /quiet /norestart ALLUSERS=1 WSLINSTALLED=1').ExitCode"
 }
@@ -101,11 +101,11 @@ install_release() {
 
 install_new_build() {
     # BATS runs the later tests even if the new build was never removed. In that
-    # case $INSTALL_DIR still has the new build, so don't delete it. Any
-    # $NEW_BUILD_DIR would be from an older run.
+    # case it is still installed, so don't delete it. Any $NEW_BUILD_DIR would be
+    # from an older run.
     assert_exists "$BATS_FILE_TMPDIR/new-build-removed"
     if is_windows; then
-        # The release is still installed, so its MSI gets upgraded.
+        # The release is still installed, so this upgrades it.
         run_msiexec /i "$(new_build_msi)"
     else
         sudo rm -rf "${INSTALL_DIR:?}"
@@ -184,8 +184,9 @@ workload_ids() {
 }
 
 # On Windows a new installation can pick its Kubernetes version before it has
-# downloaded the current list of versions. If the requested version is missing
-# from the list in the release, it then starts its oldest version instead.
+# downloaded the current list of versions. It then uses the list in the release.
+# If the requested version is missing from that list, Rancher Desktop starts the
+# oldest minor version in the list instead.
 @test 'choose a Kubernetes version from the list in the release' {
     run -0 jq --raw-output '.versions[] | ltrimstr("v") | sub("[+].*"; "")' "$PATH_RESOURCES/k3s-versions.json"
     assert_output
@@ -286,9 +287,9 @@ workload_ids() {
     skip_on_windows "Only Lima has a VM image"
     run -0 lima_image
     assert_output
-    # If the version is the same, Rancher Desktop keeps the file from the release.
-    # On macOS that file differs from the new one, because CI patches each of them
-    # separately.
+    # If both builds have the same image version, Rancher Desktop doesn't replace
+    # the image in the VM. On macOS the comparison below would then fail, because CI
+    # patches the image of each build separately, and the two files differ.
     if [[ $output == "$(<"$RELEASE_IMAGE_FILE")" ]]; then
         skip "The release has the same image, so this can't find an old one"
     fi

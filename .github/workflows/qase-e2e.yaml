@@ -13,7 +13,7 @@ on:
         type: string
   # GitHub can dispatch a workflow that is not on the default branch only after
   # it has run once. A push to a qase/ branch provides that first run, which
-  # skips the job.
+  # skips both jobs.
   push:
     branches: [ 'qase/**' ]
 

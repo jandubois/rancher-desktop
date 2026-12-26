@@ -243,7 +243,8 @@ test.describe('Preferences', () => {
       // 9p works only with QEMU.
       await selectRadio(virtualMachine.qemu);
       await virtualMachine.tabVolumes.click();
-      // QEMU doesn't work with virtiofs, but the window leaves that choice to the user.
+      // QEMU doesn't work with virtiofs.  The window doesn't select another mount type, but
+      // the user can't apply the changes before selecting one.
       await expect(virtualMachine.virtiofs).toBeChecked();
       await expect(preferences.page.getByRole('button', { name: 'Apply', exact: true })).toBeDisabled();
     }
