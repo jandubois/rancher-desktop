@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Review: 20261225-221621-review-qase-bats</title>
+  <style>
+code[class*=language-],pre[class*=language-]{color:#ccc;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:1em;margin:.5em 0;overflow:auto}:not(pre)>code[class*=language-],pre[class*=language-]{background:#2d2d2d}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.token.block-comment,.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#999}.token.punctuation{color:#ccc}.token.attr-name,.token.deleted,.token.namespace,.token.tag{color:#e2777a}.token.function-name{color:#6196cc}.token.boolean,.token.function,.token.number{color:#f08d49}.token.class-name,.token.constant,.token.property,.token.symbol{color:#f8c555}.token.atrule,.token.builtin,.token.important,.token.keyword,.token.selector{color:#cc99cd}.token.attr-value,.token.char,.token.regex,.token.string,.token.variable{color:#7ec699}.token.entity,.token.operator,.token.url{color:#67cdcc}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.token.inserted{color:green}
+  </style>
+  <style>
+/* Deep Review — canonical stylesheet
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Edit this file to change the look of all future reviews.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #1f2937;
+  background: #f8f9fb;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+main { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111827; }
+h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: 1rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.4rem; }
+h3 { font-size: 1.1rem; margin-top: 1.5rem; margin-bottom: 0.8rem; }
+hr { border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0; }
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: #f3f4f6; padding: 0.15em 0.35em; border-radius: 4px; }
+
+/* Code blocks — override Prism defaults */
+pre { margin: 0 !important; border-radius: 0 0 8px 8px !important; }
+pre[class*="language-"] { font-size: 0.78rem; line-height: 1.3; }
+pre code { background: none; padding: 0; }
+
+/* Report metadata table */
+.meta-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.meta-table td { padding: 0.35rem 0.6rem; border: 1px solid #e5e7eb; vertical-align: top; }
+.meta-table td:first-child { font-weight: 600; width: 140px; background: #f9fafb; white-space: nowrap; }
+
+/* Cards — every section and finding lives in a card */
+.card { border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; }
+.card-neutral { background: #f1f3f5; border: 1px solid #d5d9e0; }
+.card-critical { background: #ffeef0; border: 1px solid #f5c6cb; }
+.card-important { background: #fff0e0; border: 1px solid #f5d9a8; }
+.card-suggestion { background: #f0f6ff; border: 1px solid #c7d9f5; }
+.card-design { background: #f0faf4; border: 1px solid #b7e4c7; }
+
+/* Severity section headings — colored to match their cards */
+.section-critical { color: #9b1c1c; }
+.section-important { color: #92400e; }
+.section-suggestion { color: #1e40af; }
+.section-design { color: #065f46; }
+
+/* Agent attribution pills */
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.15em 0.55em; border-radius: 999px; margin-right: 0.3em; vertical-align: middle; letter-spacing: 0.01em; }
+.pill-claude { background: #e9d5ff; color: #6b21a8; }
+.pill-codex { background: #d1fae5; color: #065f46; }
+.pill-gemini { background: #ffe4e6; color: #9f1239; }
+.pill-qwen { background: #fed7aa; color: #9a3412; }
+.pill-gemma { background: #fef9c3; color: #854d0e; }
+.pill-glm { background: #cffafe; color: #155e75; }
+
+/* Finding titles */
+.finding-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; line-height: 1.4; }
+.finding-num { font-weight: 800; }
+.pass-tag, .title-note { font-weight: 400; color: #6b7280; }
+
+/* Code file header — dark bar above each source code block.
+ * The filename is a GitHub permalink to the displayed line range.
+ * Text color is light gray (#adbac7) for the bar, green (#7ee787)
+ * for the hyperlink — matching GitHub's dark-mode file header. */
+.code-file-header { background: #2d333b; color: #adbac7; font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace; font-size: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 8px 8px 0 0; margin-top: 0.8rem; }
+.code-file-header a { color: #7ee787; }
+.code-file-header a:hover { text-decoration: underline; }
+
+/* Line numbers (CSS counters) and line highlighting */
+.code-line { display: block; }
+.code-line::before {
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  width: 3em;
+  margin-right: 0.8em;
+  padding-right: 0.5em;
+  text-align: right;
+  color: #636e7b;
+  border-right: 1px solid #3d4556;
+  user-select: none;
+}
+.line-hl { background: rgba(255, 199, 0, 0.18); }
+
+/* Pilcrow anchor links — hidden until parent is hovered */
+.pilcrow { color: #d1d5db; text-decoration: none; font-weight: 400; margin-left: 0.4em; opacity: 0; transition: opacity 0.15s; }
+h2:hover .pilcrow, h3:hover .pilcrow, .finding-title:hover .pilcrow { opacity: 1; }
+.pilcrow:hover { color: #6b7280; text-decoration: none; }
+
+/* Tables written directly in a section body. parseTable classes only the
+ * Retro and Summary tables, so every other one arrives unclassed. */
+table:not([class]) { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+table:not([class]) th, table:not([class]) td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+table:not([class]) th { background: #f3f4f6; font-weight: 600; }
+table:not([class]) tr:nth-child(even) { background: #f9fafb; }
+/* A long path or job name offers no break of its own, so one cell can push
+ * the whole page into a horizontal scroll. Let those tokens wrap. */
+table:not([class]) code { overflow-wrap: anywhere; }
+
+/* Collapsible folds, for the bulk detail a report keeps out of the way */
+details { margin: 0.8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* Agent retro summary table */
+.retro-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; table-layout: fixed; }
+.retro-table th, .retro-table td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; }
+.retro-table th { background: #f3f4f6; font-weight: 600; }
+.retro-table tr:nth-child(even) { background: #f9fafb; }
+
+/* Supply-chain Summary table — first column gets breathing room,
+ * numeric middle columns center, header keeps its label on one line. */
+.summary-table { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-size: 0.92rem; }
+.summary-table th, .summary-table td {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  vertical-align: top;
+  text-align: left;
+}
+.summary-table th { background: rgba(255, 255, 255, 0.65); font-weight: 600; white-space: nowrap; }
+.summary-table td:first-child { min-width: 11rem; white-space: nowrap; }
+.summary-table th:not(:first-child):not(:last-child),
+.summary-table td:not(:first-child):not(:last-child) { text-align: center; }
+
+/* Lists and paragraphs inside cards */
+.card ul, .card ol { margin: 0.4rem 0; padding-left: 1.5rem; }
+.card li { margin-bottom: 0.3rem; }
+.card p { margin: 0.5rem 0; }
+.card p:first-child { margin-top: 0; }
+
+/* Supply-chain issue rows — used by issueList for bullets that
+ * uniformly start with a `file:line` reference. The location renders
+ * in a dark bar above the description so the eye picks up the path
+ * separately from the prose. */
+.issue-list { margin: 0.6rem 0; }
+.issue-row {
+  margin-bottom: 0.7rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+}
+.issue-loc {
+  background: #2d333b;
+  color: #adbac7;
+  padding: 0.3rem 0.7rem;
+  font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+.issue-loc a { color: #7ee787; text-decoration: none; }
+.issue-loc a:hover { text-decoration: underline; }
+.issue-loc code { background: none; padding: 0; color: inherit; font-size: 1em; }
+.issue-desc { padding: 0.55rem 0.8rem; }
+.issue-desc code { font-size: 0.85em; }
+
+/* Verdict highlight in metadata table */
+.verdict { font-weight: 700; }
+
+/* GitHub reference tooltips — shown on hover for #N links */
+.gh-tooltip {
+  position: absolute;
+  background: #1f2328;
+  color: #e6edf3;
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  max-width: 380px;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.gh-tooltip-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  margin-right: 0.4em;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.gh-state-open { background: #238636; color: #fff; }
+.gh-state-closed { background: #848d97; color: #fff; }
+.gh-state-merged { background: #8957e5; color: #fff; }
+.gh-tooltip-title { vertical-align: baseline; }
+
+/* Mobile */
+@media (max-width: 640px) {
+  body { padding: 1rem 0.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  pre code { font-size: 0.72rem; }
+}
+
+/* Reproducers and patches, collapsed so a long block keeps the next finding on screen */
+details.fold { margin: 0.8rem 0; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+details.fold > summary { cursor: pointer; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #57606a; background: #f6f8fa; user-select: none; }
+details.fold > summary:hover { background: #eef1f4; }
+details.fold[open] > summary { border-bottom: 1px solid #d0d7de; }
+details.fold pre { border-radius: 0 !important; }
+details.fold .code-file-header { margin-top: 0; border-radius: 0; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Deep Review: 20261225-221621-review-qase-bats</h1>
+
+    <table class="meta-table">
+      <tr><td>Date</td><td>2026-12-25 22:16</td></tr>
+      <tr><td>Repo</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop">rancher-sandbox/rancher-desktop</a></td></tr>
+      <tr><td>Round</td><td>1 (of target)</td></tr>
+      <tr><td>Author</td><td><a href="https://github.com/jandubois">@jandubois</a></td></tr>
+      <tr><td>Branch</td><td><code>review-qase-bats</code></td></tr>
+      <tr><td>Commits</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/dbd8b46df"><code>dbd8b46df</code></a> Set up a separate Playwright suite for the QASE test cases<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/9b01ff467"><code>9b01ff467</code></a> BATS: Let a run from a checkout use the tests in bats/qase<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2a0c09eaf"><code>2a0c09eaf</code></a> BATS: Replace the QASE cases for resets and snapshots<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3d21487b0"><code>3d21487b0</code></a> BATS: Replace the QASE cases for restarting Kubernetes<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/68b57ce89"><code>68b57ce89</code></a> BATS: Replace the QASE cases for switching the container engine<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5d9411358"><code>5d9411358</code></a> BATS: Replace the QASE cases for system profiles and host files<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/044a82b31"><code>044a82b31</code></a> BATS: Replace the QASE cases for upgrading Rancher Desktop<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/864ed0e20"><code>864ed0e20</code></a> wsl-helper: Replace the QASE case for installing without WSL<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/fa95aceb3"><code>fa95aceb3</code></a> BATS: Replace the QASE case for working offline</td></tr>
+      <tr><td>Review SHA</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/650c1b44df0c2e659756587496ef76cfa7e4f83a"><code>650c1b44df0c2e659756587496ef76cfa7e4f83a</code></a></td></tr>
+      <tr><td>Reviewers</td><td><span class="pill pill-claude">Claude Opus 5.6</span> (effort: high), <span class="pill pill-codex">Codex GPT 6.3 Astra</span> (effort: high), <span class="pill pill-gemini">Gemini 3.1 Pro</span> (effort: default), <span class="pill pill-gemini">Gemini 3.5 Flash</span> (effort: default)</td></tr>
+      <tr><td>Verdict</td><td><span class="verdict">Merge with fixes</span> &mdash; a lint failure once two branches meet, one test that passes without a reset, and headers that claim untested steps</td></tr>
+      <tr><td>Human review</td><td><strong>Report triage</strong> — tests and CI only; no change to what ships (<code>bats/</code>, <code>qase/</code>, <code>.github/workflows/</code>, one Go test)</td></tr>
+      <tr><td>Wall-clock time</td><td><code>16 min 21 s</code></td></tr>
+    </table>
+
+    <hr>
+
+    <hr>
+    <h2 id="executive-summary">Executive Summary <a href="#executive-summary" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The branch replaces manual QASE cases with six BATS files and a Go test, and adds the setup for a separate Playwright suite. The tests hold up well, and most of their assertions can tell a broken product from a working one. The RD-13 test can&#39;t, because it passes when the reset does nothing. Four file headers also claim steps that no test in the file checks. <code>make lint</code> fails as soon as the system-profiles and reset branches are merged.</p>
+    </div>
+    <hr>
+    <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-critical">
+    <p>None.</p>
+    </div>
+    <hr>
+    <h2 id="important-issues" class="section-important">Important Issues <a href="#important-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-important" data-file="bats/qase/system-profiles-and-host-files.bats">
+      <div class="finding-title" id="I1">
+        <span class="finding-num">I1.</span> <code>make lint</code> fails once two of the branches are merged<a href="#I1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/system-profiles-and-host-files.bats#L176-L186">bats/qase/system-profiles-and-host-files.bats</a></div>
+      <pre data-start="176" data-line="181"><code class="language-bash">    if using_containerd; then
+        skip &quot;Rancher Desktop checks the docker CLI plugin links only for moby&quot;
+    fi
+    # The diagnostics can still be running when the backend is ready.
+    try --max 10 --delay 3 assert_diagnostic DOCKER-BUILDX false &quot;but points to \`$UNRELATED_FILE\`&quot;
+    try --max 10 --delay 3 assert_diagnostic DOCKER-COMPOSE true &quot;through \`~/.rd/bin/docker-compose\`&quot;
+}
+
+# https://app.qase.io/case/RD-76
+@test &#39;factory reset keeps all the profiles&#39; {
+    factory_reset</code></pre>
+    <p>CI installs <code>shfmt@latest</code>, which is 3.15.0 now, and that version wants single quotes here. The merge-base passes. <code>make lint</code> covers <code>bats/qase</code> only since <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2a0c09eaf"><code>2a0c09eaf</code></a> (reset-and-snapshots), so <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5d9411358"><code>5d9411358</code></a> passes on its own branch, and the failure appears once both are on main. Applying shfmt&#39;s rewrite alone isn&#39;t enough, because shellcheck 0.11.0 then reports SC2016 for the backticks. The lead&#39;s lint run found this.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as probe-lint.sh in the repo root; run: bash probe-lint.sh
+# Needs shfmt 3.15.0, the version that `go install ...@latest` installs in CI.
+shfmt --version
+cd bats || exit
+find tests -name &#39;*.bats&#39; -print0 | xargs -0 shfmt --diff
+echo &quot;tests: exit $?&quot;
+find qase -name &#39;*.bats&#39; -print0 | xargs -0 shfmt --diff
+echo &quot;qase: exit $?&quot;</code></pre>
+      <pre><code class="language-text">$ bash probe-lint.sh
+3.15.0
+tests: exit 0
+diff qase/system-profiles-and-host-files.bats.orig qase/system-profiles-and-host-files.bats
+--- qase/system-profiles-and-host-files.bats.orig
++++ qase/system-profiles-and-host-files.bats
+@@ -178,7 +178,7 @@
+     fi
+     # The diagnostics can still be running when the backend is ready.
+     try --max 10 --delay 3 assert_diagnostic DOCKER-BUILDX false &quot;but points to \`$UNRELATED_FILE\`&quot;
+-    try --max 10 --delay 3 assert_diagnostic DOCKER-COMPOSE true &quot;through \`~/.rd/bin/docker-compose\`&quot;
++    try --max 10 --delay 3 assert_diagnostic DOCKER-COMPOSE true &#39;through `~/.rd/bin/docker-compose`&#39;
+ }
+ 
+ # https://app.qase.io/case/RD-76
+qase: exit 1</code></pre>
+      </details>
+    <p>Fix: use single quotes and disable SC2016 for the line, as other tests do. Also move the Makefile change into <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/9b01ff467"><code>9b01ff467</code></a>, so that each branch lints its own test.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/bats/qase/system-profiles-and-host-files.bats b/bats/qase/system-profiles-and-host-files.bats
+index 812594610..5fed548b6 100644
+--- a/bats/qase/system-profiles-and-host-files.bats
++++ b/bats/qase/system-profiles-and-host-files.bats
+@@ -178,7 +178,8 @@ assert_diagnostic() { # &lt;plugin name in uppercase&gt; &lt;passed&gt; &lt;part of description
+     fi
+     # The diagnostics can still be running when the backend is ready.
+     try --max 10 --delay 3 assert_diagnostic DOCKER-BUILDX false &quot;but points to \`$UNRELATED_FILE\`&quot;
+-    try --max 10 --delay 3 assert_diagnostic DOCKER-COMPOSE true &quot;through \`~/.rd/bin/docker-compose\`&quot;
++    # shellcheck disable=SC2016 # The backticks are literals.
++    try --max 10 --delay 3 assert_diagnostic DOCKER-COMPOSE true &#39;through `~/.rd/bin/docker-compose`&#39;
+ }
+ 
+ # https://app.qase.io/case/RD-76</code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="bats/qase/reset-and-snapshots.bats">
+      <div class="finding-title" id="I2">
+        <span class="finding-num">I2.</span> The RD-13 test passes when the Kubernetes reset does nothing <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L93-L109">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="93" data-line="98-104"><code class="language-bash">    assert_only_good_snapshot_exists
+}
+
+# https://app.qase.io/case/RD-13
+@test &#39;resetting Kubernetes keeps images and containers&#39; {
+    wait_for_startup
+    rdctl reset --k8s
+    wait_for_startup
+
+    ctrctl image inspect &quot;$IMAGE_BUSYBOX&quot;
+    try assert_only_restart_always_is_running
+    assert_container_data
+}
+
+# https://app.qase.io/case/RD-14
+@test &#39;resetting the VM deletes images and containers&#39; {
+    rdctl reset --vm</code></pre>
+    <p>The test before this one creates a snapshot (line 86), which restarts the VM and stops <code>restart-no</code>. So everything checked here is already true before the reset at line 99.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L81-L91">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="81" data-line="86"><code class="language-bash">
+# https://app.qase.io/case/RD-177
+@test &#39;creating a second snapshot is refused while one is being created&#39; {
+    # Close fd 3. If an assertion fails before the `wait` below, bats would
+    # otherwise hang until this process exits.
+    rdctl snapshot create &quot;$SNAPSHOT&quot; 3&gt;&amp;- &amp;
+    create_pid=$!
+    try --max 30 --delay 1 assert_exists &quot;$BACKEND_LOCK&quot;
+
+    assert_snapshot_operation_refused create second
+</code></pre>
+    <p>A reset can do nothing without an error. <code>doK8sReset</code> returns early when the backend is busy (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/background.ts#L894"><code>background.ts:894</code></a>), and the API still answers &quot;reset successful&quot; (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/pkg/rancher-desktop/main/commandServer/httpCommandServer.ts#L562"><code>httpCommandServer.ts:562</code></a>). In the CI logs, the reset did run. The command took about 54 seconds with each engine.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/background.ts#L889-L899">background.ts</a></div>
+      <pre data-start="889" data-line="894"><code class="language-typescript">  return [K8s.State.STARTING, K8s.State.STOPPING].includes(k8smanager.state);
+}
+
+async function doK8sReset(arg: &#39;fast&#39; | &#39;wipe&#39; | &#39;fullRestart&#39;, context: CommandWorkerInterface.CommandContext): Promise&lt;void&gt; {
+  // If not in a place to restart than skip it
+  if (backendIsBusy()) {
+    console.log(`Skipping reset, invalid state ${ k8smanager.state }`);
+
+    return;
+  }
+</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/pkg/rancher-desktop/main/commandServer/httpCommandServer.ts#L557-L567">pkg/rancher-desktop/main/commandServer/httpCommandServer.ts</a></div>
+      <pre data-start="557" data-line="562"><code class="language-typescript">      error = payloadError;
+    }
+    if (!error) {
+      await this.commandWorker.k8sReset(context, mode);
+      console.debug(`k8sReset: ${ mode } succeeded`);
+      response.status(200).type(&#39;txt&#39;).send(`Rancher Desktop ${ mode } reset successful`);
+    } else {
+      console.debug(`k8sReset: write back status 400, error: ${ error }`);
+      response.status(400).type(&#39;txt&#39;).send(error);
+    }
+  }</code></pre>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as probe-reset.sh in the repo root, with the bats submodules checked out.
+# Run: bash probe-reset.sh
+# Runs the RD-13 test from reset-and-snapshots.bats against a stub engine that
+# keeps track of which containers run. RESET=noop is a reset that does nothing.
+src=bats/qase/reset-and-snapshots.bats
+dir=$(mktemp -d)
+{
+    cat &lt;&lt;&#39;STUB&#39;
+bats_require_minimum_version 1.10.0
+export BATS_RUN_ERREXIT=1
+load &quot;$BATS_LIBS/bats-support/load&quot;
+load &quot;$BATS_LIBS/bats-assert/load&quot;
+IMAGE_BUSYBOX=busybox
+RUNNING=$BATS_FILE_TMPDIR/running
+# `rdctl snapshot create` in the test before has restarted the VM, so only the
+# container with a restart policy is running.
+setup() { echo restart-always &gt;&quot;$RUNNING&quot;; }
+wait_for_startup() { :; }
+try() { &quot;$@&quot;; }
+rdctl() { # a real reset restarts the VM
+    [[ $RESET == noop ]] || echo restart-always &gt;&quot;$RUNNING&quot;
+}
+ctrctl() {
+    case &quot;$1 $2&quot; in
+    &quot;ps --format&quot;) cat &quot;$RUNNING&quot; ;;
+    &quot;ps --all&quot;) printf &#39;%s\n&#39; restart-always restart-no ;;
+    &quot;exec restart-always&quot;) echo kept ;;
+    &quot;start restart-no&quot;) echo restart-no &gt;&gt;&quot;$RUNNING&quot; ;;
+    &quot;image inspect&quot;) ;;
+    *) return 1 ;;
+    esac
+}
+STUB
+    sed -n -e &#39;/^assert_container_data()/,/^}/p&#39; \
+        -e &#39;/^assert_only_restart_always_is_running()/,/^}/p&#39; \
+        -e &quot;/^@test &#39;resetting Kubernetes keeps/,/^}/p&quot; &quot;$src&quot;
+} &gt;&quot;$dir/reset.bats&quot;
+export BATS_LIBS=${BATS_LIBS:-$PWD/bats}
+for RESET in real noop; do
+    export RESET
+    echo &quot;== reset: $RESET&quot;
+    &quot;$BATS_LIBS/bats-core/bin/bats&quot; --formatter tap &quot;$dir/reset.bats&quot;
+done</code></pre>
+      <pre><code class="language-text">$ bash probe-reset.sh
+== reset: real
+1..1
+ok 1 resetting Kubernetes keeps images and containers
+== reset: noop
+1..1
+ok 1 resetting Kubernetes keeps images and containers</code></pre>
+      </details>
+    <p>Fix: start <code>restart-no</code> again before the reset. With the patch, the probe&#39;s <code>noop</code> case fails and its <code>real</code> case passes. The patch has not run against a real VM.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/bats/qase/reset-and-snapshots.bats b/bats/qase/reset-and-snapshots.bats
+index b5ce40a8e..4b8ba0434 100644
+--- a/bats/qase/reset-and-snapshots.bats
++++ b/bats/qase/reset-and-snapshots.bats
+@@ -96,6 +96,12 @@ assert_create_without_settings_fails() {
+ # https://app.qase.io/case/RD-13
+ @test &#39;resetting Kubernetes keeps images and containers&#39; {
+     wait_for_startup
++    # Creating the snapshot restarted the VM and stopped this container. Start it
++    # again, so that the test fails if the reset doesn&#39;t restart the VM. The first
++    # attempts can fail with nerdctl.
++    try ctrctl start restart-no
++    run -0 ctrctl ps --format &#39;{{.Names}}&#39;
++    assert_line restart-no
+     rdctl reset --k8s
+     wait_for_startup
+ </code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="bats/qase/system-profiles-and-host-files.bats">
+      <div class="finding-title" id="I3">
+        <span class="finding-num">I3.</span> Four file headers claim steps that the tests don&#39;t check <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#I3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/system-profiles-and-host-files.bats#L1-L10">bats/qase/system-profiles-and-host-files.bats</a></div>
+      <pre data-start="1" data-line="3-5"><code class="language-bash">load &#39;../tests/helpers/load&#39;
+
+# Replaces the manual QASE case RD-76, and the parts of RD-36, RD-51 and RD-75
+# that don&#39;t need the UI. All of them are checked after a single app start, so
+# the profiles and the docker CLI plugin links are set up before it.
+
+local_setup() {
+    # Rancher Desktop ignores the defaults profile when settings.json exists, so
+    # start_container_engine must not create that file.
+    RD_USE_PROFILE=true</code></pre>
+    <p>The headers are the record of what can be dropped from manual testing. This one claims all of RD-76, but no test starts the app with a conflicting flag. It also claims RD-36 without the UI, but Kubernetes is disabled.</p>
+    <p>The same applies to <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L3-L5"><code>bats/qase/engine-switch.bats:3-5</code></a> (RD-41 starts without a docker config file, but the test always writes one).</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L1-L10">bats/qase/engine-switch.bats</a></div>
+      <pre data-start="1" data-line="3-5"><code class="language-bash">load &#39;../tests/helpers/load&#39;
+
+# Replaces the manual QASE cases RD-41 and RD-42, and the parts of RD-171 that
+# check settings and installed extensions. It doesn&#39;t check that the main window
+# removes the navigation entry of the uninstalled extension.
+
+# This file always switches from moby to containerd, even when CI asks for a
+# different engine. BATS loads the file again for each test, so a test that
+# calls ctrctl after the switch has to set this to containerd first.
+RD_CONTAINER_ENGINE=moby</code></pre>
+    <p><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L3-L5"><code>bats/qase/offline.bats:3-5</code></a> names one exception to RD-49, but the kubectl cache is missing too.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L1-L10">bats/qase/offline.bats</a></div>
+      <pre data-start="1" data-line="3-5"><code class="language-bash">load &#39;../tests/helpers/load&#39;
+
+# Replaces the manual QASE case RD-49, except for the list of cached versions in
+# the Preferences window. Rancher Desktop runs in its own cgroup, and firewall
+# rules cut off only that cgroup, because a CI runner has to stay online.
+
+# RD-49 uses moby, where Kubernetes can run the images pulled by docker.
+RD_CONTAINER_ENGINE=moby
+
+# Outside local_setup, because local_teardown_file needs it too.</code></pre>
+    <p><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L3-L5"><code>bats/qase/reset-and-snapshots.bats:3-5</code></a> claims the settings checks, but the tests don&#39;t change a setting between the snapshot and its restore.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L1-L10">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="1" data-line="3-5"><code class="language-bash">load &#39;../tests/helpers/load&#39;
+
+# Replaces the parts of the manual QASE cases RD-13, RD-14, RD-173, RD-174
+# and RD-177 to RD-181 that check containers, images, settings and the
+# backend lock. The Playwright tests in qase/ check the dialogs and pages.
+
+local_setup_file() {
+    RD_USE_RAMDISK=false # interferes with deleting $PATH_APP_HOME
+}
+</code></pre>
+    <p>Existing tests cover several of these steps. The table under Documentation Assessment lists them.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as probe-claims.sh in the repo root; run: bash probe-claims.sh
+# For each step that a header claims, count the matching lines in the new file
+# and in the existing test that does check the step.
+count() { # &lt;step&gt; &lt;pattern&gt; &lt;new file&gt; &lt;existing test&gt;
+    printf &#39;%s: %s in %s, %s in %s\n&#39; &quot;$1&quot; \
+        &quot;$(grep -cE -- &quot;$2&quot; &quot;bats/qase/$3.bats&quot;)&quot; &quot;$3&quot; \
+        &quot;$(grep -cE -- &quot;$2&quot; &quot;bats/tests/$4.bats&quot;)&quot; &quot;$4&quot;
+}
+count &#39;RD-41 removes the docker config&#39; &#39;rm -f &quot;\$DOCKER_CONFIG_FILE&quot;&#39; \
+    engine-switch registry/creds
+count &#39;RD-49 checks the kubectl cache&#39; &#39;kuberlr|KUBERLR&#39; \
+    offline k8s/up-downgrade-k8s
+count &#39;RD-76 starts with a conflicting flag&#39; &#39;launch_the_application --&#39; \
+    system-profiles-and-host-files profile/deployment
+count &#39;RD-36 uses Kubernetes&#39; &#39;start_kubernetes|start_application|kubectl&#39; \
+    system-profiles-and-host-files profile/deployment
+count &#39;RD-174 restores a changed setting&#39; &#39;get_setting .containerEngine|\.containerEngine\.name&#39; \
+    reset-and-snapshots snapshots/create-use-snapshot</code></pre>
+      <pre><code class="language-text">$ bash probe-claims.sh
+RD-41 removes the docker config: 0 in engine-switch, 1 in registry/creds
+RD-49 checks the kubectl cache: 0 in offline, 11 in k8s/up-downgrade-k8s
+RD-76 starts with a conflicting flag: 0 in system-profiles-and-host-files, 2 in profile/deployment
+RD-36 uses Kubernetes: 0 in system-profiles-and-host-files, 1 in profile/deployment
+RD-174 restores a changed setting: 0 in reset-and-snapshots, 2 in snapshots/create-use-snapshot</code></pre>
+      </details>
+    <p>Fix: name the exceptions, as the patch does. The messages of <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5d9411358"><code>5d9411358</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/68b57ce89"><code>68b57ce89</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/fa95aceb3"><code>fa95aceb3</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2a0c09eaf"><code>2a0c09eaf</code></a> need the same corrections.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/bats/qase/engine-switch.bats b/bats/qase/engine-switch.bats
+index da430493b..ca5b9539c 100644
+--- a/bats/qase/engine-switch.bats
++++ b/bats/qase/engine-switch.bats
+@@ -1,8 +1,11 @@
+ load &#39;../tests/helpers/load&#39;
+ 
+-# Replaces the manual QASE cases RD-41 and RD-42, and the parts of RD-171 that
+-# check settings and installed extensions. It doesn&#39;t check that the main window
+-# removes the navigation entry of the uninstalled extension.
++# Replaces the manual QASE case RD-42, except for the check that credsStore is
++# still correct after the switch. Also replaces the login and engine switch of
++# RD-41, and the parts of RD-171 that check settings and installed extensions.
++# RD-41 starts with no docker config file, and registry/creds.bats checks that.
++# The tests don&#39;t check that the main window removes the navigation entry of the
++# uninstalled extension.
+ 
+ # This file always switches from moby to containerd, even when CI asks for a
+ # different engine. BATS loads the file again for each test, so a test that
+diff --git a/bats/qase/offline.bats b/bats/qase/offline.bats
+index c5cb54c42..fd18b74ab 100644
+--- a/bats/qase/offline.bats
++++ b/bats/qase/offline.bats
+@@ -1,8 +1,10 @@
+ load &#39;../tests/helpers/load&#39;
+ 
+ # Replaces the manual QASE case RD-49, except for the list of cached versions in
+-# the Preferences window. Rancher Desktop runs in its own cgroup, and firewall
+-# rules cut off only that cgroup, because a CI runner has to stay online.
++# the Preferences window and the kubectl versions cached in ~/.kuberlr. Rancher
++# Desktop runs in its own cgroup, and firewall rules cut off only that cgroup,
++# because a CI runner has to stay online. The kubectl commands in the tests stay
++# online too.
+ 
+ # RD-49 uses moby, where Kubernetes can run the images pulled by docker.
+ RD_CONTAINER_ENGINE=moby
+diff --git a/bats/qase/reset-and-snapshots.bats b/bats/qase/reset-and-snapshots.bats
+index b5ce40a8e..eb79330ad 100644
+--- a/bats/qase/reset-and-snapshots.bats
++++ b/bats/qase/reset-and-snapshots.bats
+@@ -1,8 +1,12 @@
+ load &#39;../tests/helpers/load&#39;
+ 
+ # Replaces the parts of the manual QASE cases RD-13, RD-14, RD-173, RD-174
+-# and RD-177 to RD-181 that check containers, images, settings and the
++# and RD-177 to RD-181 that check containers, images, locked settings and the
+ # backend lock. The Playwright tests in qase/ check the dialogs and pages.
++# snapshots/create-use-snapshot.bats checks that a restore brings back a setting
++# and a pod. This file doesn&#39;t check that a snapshot overrides a defaults
++# profile (RD-179), or that settings can be changed and Kubernetes workloads
++# deployed after a failed create or restore (RD-180 and RD-181).
+ 
+ local_setup_file() {
+     RD_USE_RAMDISK=false # interferes with deleting $PATH_APP_HOME
+diff --git a/bats/qase/system-profiles-and-host-files.bats b/bats/qase/system-profiles-and-host-files.bats
+index 812594610..488168a36 100644
+--- a/bats/qase/system-profiles-and-host-files.bats
++++ b/bats/qase/system-profiles-and-host-files.bats
+@@ -1,8 +1,14 @@
+ load &#39;../tests/helpers/load&#39;
+ 
+-# Replaces the manual QASE case RD-76, and the parts of RD-36, RD-51 and RD-75
+-# that don&#39;t need the UI. All of them are checked after a single app start, so
+-# the profiles and the docker CLI plugin links are set up before it.
++# Replaces the parts of the manual QASE cases RD-36, RD-51, RD-75 and RD-76 that
++# don&#39;t need the UI, except for these steps:
++# - RD-36 also uses Kubernetes, which is disabled here, and checks that no
++#   /var/run/rancher-desktop-* files exist on macOS.
++# - RD-76 also checks that the locked settings are unchanged after the refused
++#   changes, and that `rdctl start` refuses to change one.
++#   profile/deployment.bats checks both with a user profile.
++# All the cases are checked after a single app start, so the profiles and the
++# docker CLI plugin links are set up before it.
+ 
+ local_setup() {
+     # Rancher Desktop ignores the defaults profile when settings.json exists, so</code></pre>
+      </details>
+    </div>
+    <hr>
+    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-suggestion" data-file="bats/qase/upgrade.bats">
+      <div class="finding-title" id="S1">
+        <span class="finding-num">S1.</span> The same helpers are written out in several files <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L39-L53">bats/qase/upgrade.bats</a></div>
+      <pre data-start="39" data-line="44-48"><code class="language-bash">restore_new_build() {
+    sudo rm -rf &quot;${INSTALL_DIR:?}&quot;
+    sudo mv &quot;$NEW_BUILD_DIR&quot; &quot;$INSTALL_DIR&quot;
+}
+
+wait_for_startup() {
+    wait_for_container_engine
+    wait_for_kubelet
+    wait_for_backend
+}
+
+assert_custom_settings() {
+    run -0 get_setting &#39;.application.startInBackground, .containerEngine.name, .kubernetes.version, .virtualMachine.memoryInGB&#39;
+    assert_output - &lt;&lt;EOF
+true</code></pre>
+    <p>Three copies of <code>wait_for_startup</code> are identical, and <code>offline.bats</code> has a fourth that takes a version. The registry with a login exists twice in <code>bats/qase</code>, and <code>creds.bats</code> has a third version with TLS. The table under Design Observations lists every copy.</p>
+    <p>Fix: move <code>wait_for_startup</code> to <code>bats/tests/helpers/vm.bash</code> with an optional version, and the registry functions to a new <code>bats/tests/helpers/registry.bash</code>. Pass <code>&quot;$@&quot;</code> through to <code>ctrctl run</code>, so that <code>upgrade.bats</code> can add <code>--restart always</code>. Both belong in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/9b01ff467"><code>9b01ff467</code></a>, because the branches share only that base.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/reset-and-snapshots.bats">
+      <div class="finding-title" id="S2">
+        <span class="finding-num">S2.</span> &quot;Does not start the app&quot; is checked too early to fail <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L192-L203">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="192" data-line="197-198"><code class="language-bash">
+# https://app.qase.io/case/RD-180
+@test &#39;failing to create a snapshot does not start the app&#39; {
+    rdctl shutdown
+    assert_create_without_settings_fails
+    run rdctl api /v1/backend_state
+    assert_failure
+    # The next test checks that a failed restore deletes this file.
+    mv &quot;$BATS_FILE_TMPDIR/settings.json&quot; &quot;$PATH_CONFIG_FILE&quot;
+}
+
+# https://app.qase.io/case/RD-181</code></pre>
+    <p>An app that the failed create had launched would need several seconds before its API answers, so this check would still pass. It also accepts any other API error. Nothing in <code>rdctl snapshot create</code> launches the app today, and a user would notice at once, so the cost of a miss is small.</p>
+    <p>Fix: wait before the check, as lines 161-162 do in the test of the locked backend.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/reset-and-snapshots.bats">
+      <div class="finding-title" id="S3">
+        <span class="finding-num">S3.</span> RD-178 and RD-179 are tested without a running snapshot operation <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L171-L184">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="171" data-line="176-179"><code class="language-bash">    rdctl snapshot unlock
+    wait_for_startup
+}
+
+# https://app.qase.io/case/RD-179
+@test &#39;the locked profile overrides the restored settings&#39; {
+    run -0 get_setting .kubernetes.options.traefik
+    assert_output false
+}
+
+# https://app.qase.io/case/RD-180
+@test &#39;failing to create a snapshot deletes the partial snapshot&#39; {
+    assert_create_without_settings_fails
+}</code></pre>
+    <p>RD-179 restores a snapshot after the profile exists. Here the restore comes first (line 123), and the profile is created later (line 146), so this checks a normal start.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L118-L128">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="118" data-line="123"><code class="language-bash">
+# https://app.qase.io/case/RD-177
+@test &#39;other snapshot operations are refused during a restore&#39; {
+    # Close fd 3. If an assertion fails before the `wait` below, bats would
+    # otherwise hang until this process exits.
+    rdctl snapshot restore &quot;$SNAPSHOT&quot; 3&gt;&amp;- &amp;
+    restore_pid=$!
+    try --max 30 --delay 1 assert_exists &quot;$BACKEND_LOCK&quot;
+
+    assert_snapshot_operation_refused create second
+    assert_snapshot_operation_refused restore &quot;$SNAPSHOT&quot;</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L141-L151">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="141" data-line="146"><code class="language-bash">}
+
+# https://app.qase.io/case/RD-179
+@test &#39;create a locked profile that differs from the snapshot&#39; {
+    PROFILE_TYPE=$PROFILE_LOCKED
+    create_profile
+    add_profile_int version 10
+    add_profile_bool kubernetes.options.traefik false
+    # A later test deletes settings.json while the app is running. The app then
+    # goes back to its defaults, except for locked settings.
+    add_profile_string containerEngine.name &quot;$RD_CONTAINER_ENGINE&quot;</code></pre>
+    <p>The RD-178 test writes the lock file itself (line 157) and removes it with <code>rdctl snapshot unlock</code>, which doesn&#39;t ask the app to start the backend (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/src/go/rdctl/cmd/snapshotUnlock.go#L37"><code>src/go/rdctl/cmd/snapshotUnlock.go:37</code></a>). After a real create or restore, <code>rdctl</code> does ask (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/src/go/rdctl/pkg/snapshot/manager.go#L141"><code>src/go/rdctl/pkg/snapshot/manager.go:141</code></a>), just when the waiting app starts the backend too. <code>startBackend</code> ignores the second request (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/background.ts#L555"><code>background.ts:555</code></a>), so the risk is low.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/src/go/rdctl/cmd/snapshotUnlock.go#L32-L38">src/go/rdctl/cmd/snapshotUnlock.go</a></div>
+      <pre data-start="32" data-line="37"><code class="language-go">func unlockSnapshot(ctx context.Context) error {
+	manager, err := snapshot.NewManager()
+	if err != nil {
+		return fmt.Errorf(&quot;failed to create snapshot manager: %w&quot;, err)
+	}
+	return manager.Unlock(ctx, manager.Paths, false)
+}</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/src/go/rdctl/pkg/snapshot/manager.go#L136-L146">src/go/rdctl/pkg/snapshot/manager.go</a></div>
+      <pre data-start="136" data-line="141"><code class="language-go">	}
+	defer func() {
+		if err != nil {
+			os.RemoveAll(manager.SnapshotDirectory(snapshot))
+		}
+		unlockErr := manager.Unlock(ctx, manager.Paths, true)
+		if err == nil {
+			err = unlockErr
+		}
+	}()
+	// (Re)validate the name after acquiring the lock in case another process created a snapshot with the same name</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/background.ts#L550-L560">background.ts</a></div>
+      <pre data-start="550" data-line="555"><code class="language-typescript">/**
+ * Start the Kubernetes backend.
+ *
+ * @precondition cfg.kubernetes.version is set.
+ */
+async function startBackend() {
+  await checkBackendValid();
+
+  // A string describing why we&#39;re ignoring the request.
+  const ignoreReason = {
+    [K8s.State.STOPPED]:  undefined, // Normal start is accepted.</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L152-L162">bats/qase/reset-and-snapshots.bats</a></div>
+      <pre data-start="152" data-line="157"><code class="language-bash">    add_profile_string kubernetes.version &quot;$RD_KUBERNETES_VERSION&quot;
+}
+
+# https://app.qase.io/case/RD-178
+@test &#39;the backend does not start while it is locked&#39; {
+    echo &#39;{&quot;action&quot;: &quot;Creating snapshot&quot;}&#39; &gt;&quot;$BACKEND_LOCK&quot;
+    launch_the_application
+    RD_TIMEOUT=10s try --max 30 --delay 5 rdctl api /v1/backend_state
+
+    # Give the backend time to start, in case the app ignores the lock.
+    sleep 10</code></pre>
+    <p>Fix: after line 178, restore the snapshot again while the app runs with the profile, then repeat the check. Don&#39;t create the profile while the app runs, because a restore ignores it then (issue 6280). Say in a comment that the lock is simulated.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/upgrade.bats">
+      <div class="finding-title" id="S4">
+        <span class="finding-num">S4.</span> The <code>/etc</code> check needs a release with a different Alpine version <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S4" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L190-L201">bats/qase/upgrade.bats</a></div>
+      <pre data-start="190" data-line="195-196"><code class="language-bash">    # shellcheck disable=SC2016 # The VM expands the variable.
+    run -0 rdshell sh -c &#39;. /usr/lib/os-release; echo &quot;$VERSION_ID&quot;&#39;
+    assert_output
+    image_version=$output
+    trace &quot;Alpine version of the new image: $image_version&quot;
+    run -0 rdshell cat /etc/alpine-release
+    assert_output &quot;$image_version&quot;
+}
+
+# https://app.qase.io/case/RD-17
+@test &#39;the workloads are still running after the upgrade&#39; {
+    try --max 20 --delay 3 assert_registry_requires_login</code></pre>
+    <p>Both values come from the running VM. If the upgrade of <code>/etc</code> fails, they differ only because the release and the new build have different Alpine versions today (3.24.3 and 3.25.1 in the CI logs). Once a release has the current image, the test can&#39;t fail. It also passes if the VM keeps the old image, because both values are then old.</p>
+    <p>Fix: save the release&#39;s version in &#39;start the release&#39;, and report a skip when it equals the new one. To check the image itself, compare the VM&#39;s ISO in <code>$LIMA_HOME/0</code> with the one in the new build (untested).</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/kubernetes-restart.bats">
+      <div class="finding-title" id="S5">
+        <span class="finding-num">S5.</span> The test doesn&#39;t show that the uncompressed archive is loaded <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S5" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/kubernetes-restart.bats#L208-L218">bats/qase/kubernetes-restart.bats</a></div>
+      <pre data-start="208" data-line="213"><code class="language-bash">    assert_exists &quot;$K3S_CACHE/$AIRGAP_TAR&quot;
+    assert_not_exists &quot;$K3S_CACHE/$AIRGAP_TAR.zst&quot;
+    run -0 find &quot;$K3S_CACHE&quot; -type f -newer &quot;$CACHE_MARKER&quot;
+    refute_output
+    # The VM loads the images through this link to the cache.
+    rdsudo test -f &quot;/var/lib/rancher/k3s/agent/images/$AIRGAP_TAR&quot;
+}
+
+# https://app.qase.io/case/RD-91
+@test &#39;an empty current context becomes rancher-desktop&#39; {
+    assert_current_context rancher-desktop</code></pre>
+    <p><code>install-k3s</code> creates this link, and <code>service-k3s.initd</code> loads the images in a separate step. The first start has already loaded the same images, so the restart works even if the second start skips the <code>.tar</code> branch.</p>
+    <p>Fix: remove an unused image before the shutdown and check that it is back, as <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/k8s/airgap-image-load.bats#L84"><code>bats/tests/k8s/airgap-image-load.bats:84</code></a> does. Otherwise rename the test, so that it claims only that the archive is kept and linked.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/upgrade.bats">
+      <div class="finding-title" id="S6">
+        <span class="finding-num">S6.</span> The upgrade tests carry on after a failed download or swap <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S6" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L34-L47">bats/qase/upgrade.bats</a></div>
+      <pre data-start="34" data-line="39-42"><code class="language-bash">    REGISTRY_PORT=5050
+    REGISTRY=&quot;localhost:$REGISTRY_PORT&quot;
+    NODE_PORT=30080
+}
+
+restore_new_build() {
+    sudo rm -rf &quot;${INSTALL_DIR:?}&quot;
+    sudo mv &quot;$NEW_BUILD_DIR&quot; &quot;$INSTALL_DIR&quot;
+}
+
+wait_for_startup() {
+    wait_for_container_engine
+    wait_for_kubelet
+    wait_for_backend</code></pre>
+    <p>BATS runs the next test after a failure. If the checksum check at line 87 fails, line 97 still installs the download. If line 95 finds an old <code>rancher-desktop.new-build</code>, the swap stops, but line 171 still deletes the current installation and puts the old one in its place. A probe with stubs showed the second case. CI runners start clean, so this matters only on a developer&#39;s machine.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L82-L102">bats/qase/upgrade.bats</a></div>
+      <pre data-start="82" data-line="87-97"><code class="language-bash">    try --max 3 --delay 10 gh release download --clobber \
+        --repo rancher-sandbox/rancher-desktop \
+        --pattern &#39;rancher-desktop-linux-*.zip*&#39; \
+        --dir &quot;$DOWNLOAD_DIR&quot;
+    cd &quot;$DOWNLOAD_DIR&quot;
+    sha512sum --check --strict ./*.sha512sum
+}
+
+@test &#39;replace the build under test with the release&#39; {
+    run -0 rdctl version
+    assert_output
+    echo &quot;$output&quot; &gt;&quot;$NEW_VERSION_FILE&quot;
+
+    assert_not_exists &quot;$NEW_BUILD_DIR&quot;
+    sudo mv &quot;$INSTALL_DIR&quot; &quot;$NEW_BUILD_DIR&quot;
+    sudo unzip -q &quot;$DOWNLOAD_DIR&quot;/*.zip -d &quot;$INSTALL_DIR&quot;
+    sudo chmod 04755 &quot;$INSTALL_DIR/chrome-sandbox&quot;
+
+    run -0 rdctl version
+    refute_output &quot;$(&lt;&quot;$NEW_VERSION_FILE&quot;)&quot;
+    trace &quot;release: $output, build under test: $(&lt;&quot;$NEW_VERSION_FILE&quot;)&quot;</code></pre>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L166-L176">bats/qase/upgrade.bats</a></div>
+      <pre data-start="166" data-line="171"><code class="language-bash">    run -0 workload_ids
+    assert_equal &quot;${#lines[@]}&quot; 2
+    echo &quot;$output&quot; &gt;&quot;$WORKLOAD_IDS_FILE&quot;
+
+    rdctl shutdown
+    restore_new_build
+
+    run -0 rdctl version
+    assert_output &quot;$(&lt;&quot;$NEW_VERSION_FILE&quot;)&quot;
+}
+</code></pre>
+    <p>Fix: check the checksum in the same test that unpacks the release. Write a marker file after line 96, and restore only when it exists.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/system-profiles-and-host-files.bats">
+      <div class="finding-title" id="S7">
+        <span class="finding-num">S7.</span> A killed run leaves the plugin backup in the way of the next one <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S7" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/system-profiles-and-host-files.bats#L88-L100">bats/qase/system-profiles-and-host-files.bats</a></div>
+      <pre data-start="88" data-line="93-95"><code class="language-bash">    add_profile_bool application.window.quitOnClose true
+}
+
+@test &#39;create a foreign and a dangling docker CLI plugin link&#39; {
+    skip_on_windows
+    mkdir -p &quot;$CLI_PLUGINS&quot;
+    mv &quot;$CLI_PLUGINS&quot; &quot;$CLI_PLUGINS.saved&quot;
+    mkdir &quot;$CLI_PLUGINS&quot;
+
+    touch &quot;$UNRELATED_FILE&quot;
+    ln -s &quot;$UNRELATED_FILE&quot; &quot;$CLI_PLUGINS/docker-buildx&quot;
+    ln -s &quot;$BATS_FILE_TMPDIR/missing-file&quot; &quot;$CLI_PLUGINS/docker-compose&quot;
+}</code></pre>
+    <p>If <code>cli-plugins.saved</code> still exists, <code>mv</code> moves the current directory into it. The teardown then restores the old plugins with a stray <code>cli-plugins/cli-plugins</code> inside. Running the same commands on scratch directories confirmed this.</p>
+    <p>Fix: add <code>assert_not_exists &quot;$CLI_PLUGINS.saved&quot;</code> before the <code>mv</code>, as <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L95"><code>upgrade.bats:95</code></a> does.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/upgrade.bats">
+      <div class="finding-title" id="S8">
+        <span class="finding-num">S8.</span> A saved registry login makes the next upgrade run fail <span class="pill pill-claude">Claude Opus 5.6</span><a href="#S8" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L146-L157">bats/qase/upgrade.bats</a></div>
+      <pre data-start="146" data-line="151-152"><code class="language-bash">}
+
+# https://app.qase.io/case/RD-46
+@test &#39;log in to the registry on the release&#39; {
+    ctrctl tag &quot;$IMAGE_REGISTRY&quot; &quot;$REGISTRY/before-upgrade&quot;
+    run ctrctl push &quot;$REGISTRY/before-upgrade&quot;
+    assert_failure
+    assert_output --regexp &quot;(401 Unauthorized|no basic auth credentials)&quot;
+
+    run -0 ctrctl login --username user --password password &quot;$REGISTRY&quot;
+    assert_output --partial &quot;Login Succeeded&quot;
+    ctrctl push &quot;$REGISTRY/before-upgrade&quot;</code></pre>
+    <p>The login is in the host&#39;s credential store, and a factory reset doesn&#39;t remove it. If <code>engine-switch.bats</code> or <code>upgrade.bats</code> stops before it erases the login, the next upgrade run on that machine can push at once, and this check fails with a misleading message. Both files use <code>localhost:5050</code>.</p>
+    <p>Fix: erase the login before line 151, as <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/registry/creds.bats#L229"><code>bats/tests/registry/creds.bats:229</code></a> does.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/offline.bats">
+      <div class="finding-title" id="S9">
+        <span class="finding-num">S9.</span> The offline test&#39;s own kubectl can still download <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S9" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L97-L111">bats/qase/offline.bats</a></div>
+      <pre data-start="97" data-line="102-106"><code class="language-bash">    rdctl set --kubernetes.version &quot;$OLD_VERSION&quot;
+    wait_for_startup &quot;$OLD_VERSION&quot;
+}
+
+# https://app.qase.io/case/RD-49
+@test &#39;both Kubernetes versions are cached&#39; {
+    run -0 ls &quot;$PATH_CACHE/k3s&quot;
+    assert_line --partial &quot;v$OLD_VERSION+k3s&quot;
+    assert_line --partial &quot;v$NEW_VERSION+k3s&quot;
+}
+
+@test &#39;pull an image while online&#39; {
+    ctrctl pull --quiet &quot;$IMAGE_NGINX&quot;
+    # An image without a tag gets the tag &quot;latest&quot;, and by default Kubernetes
+    # pulls such an image even when it is cached.</code></pre>
+    <p>Only the app and its VM are in the cgroup, so each <code>kubectl</code> that the tests run after &#39;go offline&#39; has network access. The bundled <code>kubectl</code> downloads a client when none fits the server. A user who is offline would then see an error, but this test would pass. RD-49 checks that cache in step 5.</p>
+    <p>Fix: check here that <code>~/.kuberlr</code> has a client for both versions. <code>verify_kuberlr_for_version</code> in <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/k8s/up-downgrade-k8s.bats#L98"><code>up-downgrade-k8s.bats:98</code></a> has the path, but it also deletes the cache, so don&#39;t call it as it is.</p>
+    </div>
+    <div class="card card-suggestion" data-file=".github/workflows/bats.yaml">
+      <div class="finding-title" id="S10">
+        <span class="finding-num">S10.</span> The workflow&#39;s example names a test that doesn&#39;t exist <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S10" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/.github/workflows/bats.yaml#L10-L20">.github/workflows/bats.yaml</a></div>
+      <pre data-start="10" data-line="15"><code class="language-yaml">        type: string
+      branch:
+        description: Override branch (e.g. main, or PR#)
+        type: string
+      tests:
+        description: &#39;Tests (relative to the tests/ directory, e.g. &quot;containers&quot; or &quot;../qase/reset&quot;)&#39;
+        default: &#39;*&#39;
+        type: string
+      platforms:
+        description: Platforms to run
+        default: &#39;linux mac win&#39;</code></pre>
+    <p><code>get-tests.py</code> stops with &quot;Failed to find test ../qase/reset&quot;. The comment at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/helpers/load.bash#L22"><code>bats/tests/helpers/load.bash:22</code></a> has the same name.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/helpers/load.bash#L17-L27">bats/tests/helpers/load.bash</a></div>
+      <pre data-start="17" data-line="22"><code class="language-bash">PATH_BATS_ROOT=$(absolute_path &quot;$PATH_BATS_HELPERS/../..&quot;)
+PATH_BATS_LOGS=$PATH_BATS_ROOT/logs
+
+# RD_TEST_FILENAME is relative to tests/ and strips the .bats extension,
+# e.g. &quot;registry/creds&quot; for &quot;.../bats/tests/registry/creds.bats&quot;.
+# For files outside tests/ it is relative to the BATS root, e.g. &quot;qase/reset&quot;.
+RD_TEST_FILENAME=${BATS_TEST_FILENAME#&quot;$PATH_BATS_ROOT/&quot;}
+RD_TEST_FILENAME=${RD_TEST_FILENAME#tests/}
+RD_TEST_FILENAME=${RD_TEST_FILENAME%.bats}
+
+# Use fatal() to abort loading helpers; don&#39;t run any tests</code></pre>
+    <p>Fix: use <code>../qase/upgrade</code> and <code>qase/upgrade</code>.</p>
+    </div>
+    <div class="card card-suggestion" data-file="bats/qase/kubernetes-restart.bats">
+      <div class="finding-title" id="S11">
+        <span class="finding-num">S11.</span> The macOS and Windows runs will need <code>zstd</code> <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span><a href="#S11" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/kubernetes-restart.bats#L181-L191">bats/qase/kubernetes-restart.bats</a></div>
+      <pre data-start="181" data-line="186"><code class="language-bash"># Older Rancher Desktop releases cached the uncompressed archive.
+#
+# https://app.qase.io/case/RD-58
+# https://app.qase.io/case/RD-59
+@test &#39;replace the cached archive with an uncompressed one&#39; {
+    zstd --decompress --quiet --rm &quot;$K3S_CACHE/$AIRGAP_TAR.zst&quot;
+    assert_exists &quot;$K3S_CACHE/$AIRGAP_TAR&quot;
+    assert_not_exists &quot;$K3S_CACHE/$AIRGAP_TAR.zst&quot;
+    touch &quot;$CACHE_MARKER&quot;
+}
+</code></pre>
+    <p><code>bats.yaml</code> doesn&#39;t install <code>zstd</code> on macOS (line 271) or in the WSL distro (line 327).</p>
+    <p>Fix: add it to both steps as part of the port.</p>
+    </div>
+    <hr>
+    <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-design">
+    <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><strong>Coverage claims need one list per case</strong> (in-scope). I3 shows that a sentence of exceptions is easy to get wrong. The decision list for all QASE cases could give each step as tested, covered by another file, or dropped, and the headers could then stay short. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>Two files run twice by default</strong> (future). <code>offline.bats</code> and <code>engine-switch.bats</code> always start with moby, but <code>bats.yaml</code> runs both engines unless told otherwise. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    <p>The copies behind S1:</p>
+    <table>
+      <thead><tr><th>Code</th><th>Copies</th><th>Shared place</th></tr></thead>
+      <tbody>
+        <tr><td><code>wait_for_startup</code></td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/reset-and-snapshots.bats#L20"><code>reset-and-snapshots.bats:20</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/kubernetes-restart.bats#L28"><code>kubernetes-restart.bats:28</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L44"><code>upgrade.bats:44</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L56"><code>offline.bats:56</code></a>; written inline in <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/snapshots/create-use-snapshot.bats#L15-L17"><code>create-use-snapshot.bats:15-17</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/snapshots/restore-snapshot-after-factory-reset.bats#L22-L24"><code>restore-snapshot-after-factory-reset.bats:22-24</code></a> and <code>53-55</code></td><td><code>helpers/vm.bash</code></td></tr>
+        <tr><td>Registry with a login, its password hash and its readiness check</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L49-L71"><code>engine-switch.bats:49-71</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L60-L63"><code>upgrade.bats:60-63</code></a> and <code>130-145</code>; TLS version in <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/registry/creds.bats#L198-L225"><code>creds.bats:198-225</code></a></td><td><code>helpers/registry.bash</code></td></tr>
+        <tr><td>Check that a push without a login is refused</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L140"><code>engine-switch.bats:140</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L153"><code>upgrade.bats:153</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/registry/creds.bats#L233"><code>creds.bats:233</code></a></td><td><code>helpers/registry.bash</code></td></tr>
+        <tr><td>Check of <code>credsStore</code> against <code>$CRED_HELPER</code></td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L98-L99"><code>engine-switch.bats:98-99</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/registry/creds.bats#L112-L118"><code>creds.bats:112-118</code></a></td><td><code>helpers/registry.bash</code></td></tr>
+        <tr><td>Sorting the two Kubernetes versions</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L18-L27"><code>offline.bats:18-27</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/k8s/up-downgrade-k8s.bats#L6-L20"><code>up-downgrade-k8s.bats:6-20</code></a></td><td><code>helpers/kubernetes.bash</code></td></tr>
+        <tr><td>Waiting for a deployment</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L135"><code>offline.bats:135</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/kubernetes-restart.bats#L127"><code>kubernetes-restart.bats:127</code></a></td><td><code>wait_for_kube_deployment_available</code>, which exists already but needs a longer wait</td></tr>
+        <tr><td>nginx answers on a port</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L75-L78"><code>offline.bats:75-78</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L65-L68"><code>upgrade.bats:65-68</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/k8s/up-downgrade-k8s.bats#L57-L63"><code>up-downgrade-k8s.bats:57-63</code></a></td><td><code>helpers/utils.bash</code></td></tr>
+        <tr><td>Waiting for the <code>rdx-proxy</code> image</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L33-L36"><code>engine-switch.bats:33-36</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/snapshots/create-snapshot-during-startup.bats#L28-L31"><code>create-snapshot-during-startup.bats:28-31</code></a></td><td><code>helpers/vm.bash</code></td></tr>
+        <tr><td>Switching the engine</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L106-L111"><code>engine-switch.bats:106-111</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/containers/switch-engines.bats#L6-L14"><code>switch-engines.bats:6-14</code></a></td><td><code>helpers/vm.bash</code></td></tr>
+        <tr><td><code>DOCKER_CONFIG_FILE</code></td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/engine-switch.bats#L27"><code>engine-switch.bats:27</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L32"><code>upgrade.bats:32</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/tests/registry/creds.bats#L15"><code>creds.bats:15</code></a></td><td><code>helpers/paths.bash</code></td></tr>
+      </tbody>
+    </table>
+    <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><code>offline.bats</code> cuts off only Rancher Desktop, and checks the network state before and after the offline steps. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li><code>upgrade.bats</code> compares container and deployment IDs, so a workload that was created again can&#39;t pass for one that was kept. The test already found a real bug. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><code>kubernetes-restart.bats</code> measures the disk before the next boot, whose own trim would hide a missing one. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><code>engine-switch.bats</code> repeats the push without the stored login, so the first push can&#39;t pass for another reason. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="testing-assessment">Testing Assessment <a href="#testing-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>I2 is required, because the test passes when its subject does nothing. The gaps in S2 to S5 and S9 are optional. Existing tests or product code limit the harm, or a user would see the failure at once.</p>
+    <p>Runs by the lead:</p>
+    <ul>
+      <li><code>bats-lint.pl</code>, shfmt 3.15.0 and shellcheck 0.11.0 on all BATS files. Only I1 fails. With the three patches applied together, all of them pass.</li>
+      <li>The three probes above, and stubs for S6 and S7.</li>
+      <li><code>go vet</code> and a test compile of <code>pkg/wsl-utils</code> for Windows, on the branch and on its merge with <code>upstream/main</code> at <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/34c064fd5"><code>34c064fd5</code></a>. Both pass, and the merge has no conflicts.</li>
+      <li><code>get-tests.py</code> with the example from S10 and with a real test name.</li>
+    </ul>
+    <p>This review didn&#39;t run any BATS file against Rancher Desktop. The CI runs on the author&#39;s fork passed on Linux. Each file had three runs, except <code>reset-and-snapshots.bats</code>, which had one. The Go test ran on Windows three times in one job. After those runs, only comments changed in <code>reset-and-snapshots.bats</code> and <code>upgrade.bats</code>.</p>
+    </div>
+    <hr>
+    <h2 id="documentation-assessment">Documentation Assessment <a href="#documentation-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The steps behind I3, and smaller ones that the headers could also name:</p>
+    <table>
+      <thead><tr><th>Case</th><th>Step without a test in the new file</th><th>Covered elsewhere</th></tr></thead>
+      <tbody>
+        <tr><td>RD-36</td><td>Kubernetes works without administrative access</td><td>Every test in <code>bats/tests</code> that starts Kubernetes on Linux or macOS</td></tr>
+        <tr><td>RD-36</td><td><code>/var/run/rancher-desktop-*</code> is not created (macOS)</td><td>No</td></tr>
+        <tr><td>RD-41</td><td>Start without a docker config file</td><td><code>registry/creds.bats</code></td></tr>
+        <tr><td>RD-42</td><td><code>credsStore</code> is still correct after the switch</td><td>No</td></tr>
+        <tr><td>RD-49</td><td>kubectl versions are cached</td><td><code>k8s/up-downgrade-k8s.bats</code>, online only</td></tr>
+        <tr><td>RD-76</td><td><code>rdctl start</code> with a changed locked setting is refused</td><td><code>profile/deployment.bats</code>, for a user profile</td></tr>
+        <tr><td>RD-76</td><td>Locked settings are unchanged after the refused changes</td><td><code>profile/deployment.bats</code>, for a user profile</td></tr>
+        <tr><td>RD-173, RD-174</td><td>A restore brings back changed settings and a Kubernetes workload</td><td><code>snapshots/create-use-snapshot.bats</code>, for the engine setting and a pod</td></tr>
+        <tr><td>RD-173, RD-174</td><td>A restore brings back <code>override.yaml</code></td><td><code>manager_unix_test.go</code></td></tr>
+        <tr><td>RD-179</td><td>Snapshot values win over a defaults profile</td><td>No</td></tr>
+        <tr><td>RD-180, RD-181</td><td>Settings can be changed and Kubernetes workloads deployed after the failure</td><td>No</td></tr>
+        <tr><td>RD-13</td><td>Kubernetes workloads are deleted</td><td><code>containers/reset.bats</code></td></tr>
+        <tr><td>RD-14</td><td>Images in the <code>k8s.io</code> namespace are deleted (containerd)</td><td>No</td></tr>
+        <tr><td>RD-46, RD-124, RD-125</td><td>A new container starts after the upgrade</td><td>No</td></tr>
+        <tr><td>RD-46, RD-124, RD-125</td><td><code>secretservice</code> as the credential helper; CI uses <code>pass</code></td><td>No</td></tr>
+        <tr><td>RD-58, RD-59</td><td>Download of a plain <code>.tar</code> for old Kubernetes versions</td><td>Obsolete: 1.32.0 is the oldest supported version</td></tr>
+        <tr><td>RD-171</td><td>Two extensions that need moby are removed; the test has one</td><td>No</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <hr>
+    <h2 id="commit-structure">Commit Structure <a href="#commit-structure" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/2a0c09eaf"><code>2a0c09eaf</code></a> extends <code>make lint</code> to <code>bats/qase</code>, but the other branches don&#39;t contain it. Their CI therefore doesn&#39;t lint their own new files. The change belongs in the shared base, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/9b01ff467"><code>9b01ff467</code></a> (see I1).</p>
+    </div>
+    <hr>
+    <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <ul>
+      <li><strong>Second start of the release</strong> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L112-L114"><code>bats/qase/upgrade.bats:112-114</code></a>): it hides a known bug in <code>lima-config.yaml</code> until that fix is merged. Do not re-suggest removing it before then.</li>
+      <li><strong>nginx in place of WordPress and Rancher</strong> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/kubernetes-restart.bats#L75-L76"><code>bats/qase/kubernetes-restart.bats:75-76</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/upgrade.bats#L3-L5"><code>bats/qase/upgrade.bats:3-5</code></a>): the comment gives the reason for WordPress, and the message of <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/044a82b31"><code>044a82b31</code></a> gives it for Rancher. Do not re-suggest the original charts.</li>
+      <li><strong>Empty list on Windows</strong> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/system-profiles-and-host-files.bats#L66-L68"><code>bats/qase/system-profiles-and-host-files.bats:66-68</code></a>): issue 6219. It will matter for the Windows port.</li>
+      <li><strong>Scope of the RD-27 test</strong>: the message of <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/864ed0e20"><code>864ed0e20</code></a> says that the test &quot;checks only the installer&#39;s detection code&quot;. Do not re-suggest listing the other installer steps there.</li>
+      <li><strong>Tests that change the user&#39;s docker config and kubeconfig</strong>: <code>creds.bats</code> already deletes the docker config without a backup, and every suite starts with a factory reset. Do not re-suggest backups for the new files alone.</li>
+      <li><strong>Fixed cgroup name</strong> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/650c1b44df0c2e659756587496ef76cfa7e4f83a/bats/qase/offline.bats#L11"><code>bats/qase/offline.bats:11</code></a>): only one Rancher Desktop can run on a host, so two runs can&#39;t share it. Because the name is fixed, the teardown of the next run finds the directory of a killed run and removes its rules.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="agent-performance-retro">Agent Performance Retro <a href="#agent-performance-retro" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="claude-opus-5-6"><span class="pill pill-claude">Claude Opus 5.6</span> <a href="#claude-opus-5-6" class="pilcrow">&#182;</a></h3>
+    <p>Claude found both the reset that does nothing and the missing case steps, with the existing tests that cover most of them. It raised five separate Important findings about header claims, where one was enough. It read the RD-27 commit message as claiming more than it does. Its first probe for S2 passed for the wrong reason, and it said so and corrected it.</p>
+    <h3 id="codex-gpt-6-3-astra"><span class="pill pill-codex">Codex GPT 6.3 Astra</span> <a href="#codex-gpt-6-3-astra" class="pilcrow">&#182;</a></h3>
+    <p>Codex was the only one to ask what happens when an early test fails in a file that goes on to delete an installation. It also saw that the archive test never proves a load. Its severities were too high. Seven of its 14 Important findings became Suggestions, and it rated host cleanup as if the tests ran on shared machines. It proposed backups for files that existing tests already overwrite.</p>
+    <h3 id="gemini-3-1-pro"><span class="pill pill-gemini">Gemini 3.1 Pro</span> <a href="#gemini-3-1-pro" class="pilcrow">&#182;</a></h3>
+    <p>Gemini Pro didn&#39;t rate anything Important and called the tests adequate for the case texts, although it had those texts. Its <code>unzip</code> finding describes a macOS download in a test that skips macOS. It tried to run <code>rdctl snapshot list</code> through <code>go run</code>. The prompt forbids that. The build failed, so the command never reached the live installation.</p>
+    <h3 id="gemini-3-5-flash"><span class="pill pill-gemini">Gemini 3.5 Flash</span> <a href="#gemini-3-5-flash" class="pilcrow">&#182;</a></h3>
+    <p>Flash compared the tests with the case texts and found four of the missing steps. It missed that the reset test can&#39;t fail, although it cited the same lines. Its finding there says that the test doesn&#39;t check the deleted workloads, but <code>containers/reset.bats</code> does. It ran 11 commands and no probe.</p>
+    <h3 id="summary">Summary <a href="#summary" class="pilcrow">&#182;</a></h3>
+    <table class="retro-table">
+      <thead><tr><th></th><th><span class="pill pill-claude">Claude Opus 5.6</span></th><th><span class="pill pill-codex">Codex GPT 6.3 Astra</span></th><th><span class="pill pill-gemini">Gemini 3.1 Pro</span></th><th><span class="pill pill-gemini">Gemini 3.5 Flash</span></th></tr></thead>
+      <tbody>
+        <tr><td>Duration</td><td>6m 38s</td><td>11m 35s</td><td>7m 20s</td><td>13m 16s</td></tr>
+        <tr><td>Findings</td><td>2I 9S</td><td>2I 9S</td><td>1S</td><td>1I 2S</td></tr>
+        <tr><td>Tool calls</td><td>37 (Bash 35, Read 2)</td><td>42 (shell 41, stdin 1)</td><td>34 (run<em>shell</em>command 23, read<em>file 9, update</em>topic 2)</td><td>97 (grep<em>search 48, read</em>file 34, run<em>shell</em>command 11)</td></tr>
+        <tr><td>Design observations</td><td>6</td><td>10</td><td>3</td><td>3</td></tr>
+        <tr><td>False positives</td><td>1</td><td>1</td><td>1</td><td>2</td></tr>
+        <tr><td>Unique insights</td><td>1</td><td>2</td><td>0</td><td>0</td></tr>
+        <tr><td>Files reviewed</td><td>14</td><td>14</td><td>14</td><td>14</td></tr>
+        <tr><td>Coverage misses</td><td>0</td><td>0</td><td>3</td><td>0</td></tr>
+        <tr><td><strong>Totals</strong></td><td><strong>2I 9S</strong></td><td><strong>2I 9S</strong></td><td><strong>1S</strong></td><td><strong>1I 2S</strong></td></tr>
+        <tr><td>Downgraded</td><td>3</td><td>7</td><td>0</td><td>1</td></tr>
+        <tr><td>Dropped</td><td>0</td><td>6</td><td>1</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>Claude and Codex provided nearly all of the value. Claude was better calibrated, and Codex looked further into failure paths. The prompt already described the lint failure in I1, so the agents didn&#39;t report it as a finding.</p>
+    <p><strong>Reconciliation:</strong></p>
+    <ul>
+      <li>Claude: I2 (app start) → S2, and I3 and I4 (RD-178, RD-179) → S3. I5 to I8 were merged into I3, and I8 also became S9. I9 (RD-27) was dropped as a misreading.</li>
+      <li>Codex: I1 and I2 → S6, I4 → S7, I6 → S3, I8 → S4, I9 → S9, I11 → S5. I12 to I14 were merged into I3, and S6 and S7 into its table. S8 is in the table of copies. The <code>k8s.io</code> part of S4 is in the table of missing steps. I3, I5, I10, the rest of S4, S5, S9 and S10 were dropped. I5 deletes the settings of every snapshot, but the file deletes all snapshots first and checks that only its own exists. S3&#39;s point about the <code>ERROR</code> state concerns an existing helper.</li>
+      <li>Gemini Pro: S1 (<code>unzip</code>) was dropped, because the test skips macOS. S3 (DNS over TCP) was dropped, because connections outside loopback are still refused.</li>
+      <li>Gemini Flash: I4 → S1. I2, I3, S5 and S6 were merged into I3 or S9. I1 was dropped (covered by <code>containers/reset.bats</code>), and so was S4, because the file empties the cache first. S2 was dropped, because the next run deletes all snapshots first. S3 was dropped, because a leftover cgroup fails only one run, whose teardown then removes it. S7 is in the table of copies.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="review-process-notes">Review Process Notes <a href="#review-process-notes" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="skill-improvements">Skill improvements <a href="#skill-improvements" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>When the review target merges several branches that will be proposed separately, check each finding against the branch where it will be fixed, and run the lint and test commands on the merge of all of them. A check that one branch extends does not cover a sibling&#39;s files until both are merged, so each branch&#39;s CI stays green and the default branch turns red.</li>
+    </ul>
+    <h3 id="repo-context-updates">Repo context updates <a href="#repo-context-updates" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>A BATS file header that says which manual test cases it replaces is the record for retiring them. Compare every step of the case with the file&#39;s assertions, and with the existing tests, before accepting the claim. Flag a step that is neither tested nor named as an exception.</li>
+      <li><code>rdctl reset --k8s</code> and <code>--vm</code> report success even when the app skipped the reset, because <code>doK8sReset</code> returns early while the backend is busy and logs errors without passing them on. A test must therefore check an effect that only the reset can cause.</li>
+    </ul>
+    </div>
+  </main>
+  <script>window.Prism = window.Prism || {}; Prism.manual = true;</script>
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/prismjs@1.29.0/prism.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(e){var t=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,n=0,a={},r={manual:e.Prism&&e.Prism.manual,disableWorkerMessageHandler:e.Prism&&e.Prism.disableWorkerMessageHandler,util:{encode:function e(t){return t instanceof s?new s(t.type,e(t.content),t.alias):Array.isArray(t)?t.map(e):t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++n}),e.__id},clone:function e(t,n){var a,s;switch(n=n||{},r.util.type(t)){case"Object":if(s=r.util.objId(t),n[s])return n[s];for(var i in a={},n[s]=a,t)t.hasOwnProperty(i)&&(a[i]=e(t[i],n));return a;case"Array":return s=r.util.objId(t),n[s]?n[s]:(a=[],n[s]=a,t.forEach((function(t,r){a[r]=e(t,n)})),a);default:return t}},getLanguage:function(e){for(;e;){var n=t.exec(e.className);if(n)return n[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,n){e.className=e.className.replace(RegExp(t,"gi"),""),e.classList.add("language-"+n)},currentScript:function(){if("undefined"==typeof document)return null;if("currentScript"in document)return document.currentScript;try{throw new Error}catch(a){var e=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(a.stack)||[])[1];if(e){var t=document.getElementsByTagName("script");for(var n in t)if(t[n].src==e)return t[n]}return null}},isActive:function(e,t,n){for(var a="no-"+t;e;){var r=e.classList;if(r.contains(t))return!0;if(r.contains(a))return!1;e=e.parentElement}return!!n}},languages:{plain:a,plaintext:a,text:a,txt:a,extend:function(e,t){var n=r.util.clone(r.languages[e]);for(var a in t)n[a]=t[a];return n},insertBefore:function(e,t,n,a){var s=(a=a||r.languages)[e],i={};for(var o in s)if(s.hasOwnProperty(o)){if(o==t)for(var l in n)n.hasOwnProperty(l)&&(i[l]=n[l]);n.hasOwnProperty(o)||(i[o]=s[o])}var u=a[e];return a[e]=i,r.languages.DFS(r.languages,(function(t,n){n===u&&t!=e&&(this[t]=i)})),i},DFS:function e(t,n,a,s){s=s||{};var i=r.util.objId;for(var o in t)if(t.hasOwnProperty(o)){n.call(t,o,t[o],a||o);var l=t[o],u=r.util.type(l);"Object"!==u||s[i(l)]?"Array"!==u||s[i(l)]||(s[i(l)]=!0,e(l,n,o,s)):(s[i(l)]=!0,e(l,n,null,s))}}},plugins:{},highlightAll:function(e,t){r.highlightAllUnder(document,e,t)},highlightAllUnder:function(e,t,n){var a={callback:n,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};r.hooks.run("before-highlightall",a),a.elements=Array.prototype.slice.apply(a.container.querySelectorAll(a.selector)),r.hooks.run("before-all-elements-highlight",a);for(var s,i=0;s=a.elements[i++];)r.highlightElement(s,!0===t,a.callback)},highlightElement:function(t,n,a){var s=r.util.getLanguage(t),i=r.languages[s];r.util.setLanguage(t,s);var o=t.parentElement;o&&"pre"===o.nodeName.toLowerCase()&&r.util.setLanguage(o,s);var l={element:t,language:s,grammar:i,code:t.textContent};function u(e){l.highlightedCode=e,r.hooks.run("before-insert",l),l.element.innerHTML=l.highlightedCode,r.hooks.run("after-highlight",l),r.hooks.run("complete",l),a&&a.call(l.element)}if(r.hooks.run("before-sanity-check",l),(o=l.element.parentElement)&&"pre"===o.nodeName.toLowerCase()&&!o.hasAttribute("tabindex")&&o.setAttribute("tabindex","0"),!l.code)return r.hooks.run("complete",l),void(a&&a.call(l.element));if(r.hooks.run("before-highlight",l),l.grammar)if(n&&e.Worker){var g=new Worker(r.filename);g.onmessage=function(e){u(e.data)},g.postMessage(JSON.stringify({language:l.language,code:l.code,immediateClose:!0}))}else u(r.highlight(l.code,l.grammar,l.language));else u(r.util.encode(l.code))},highlight:function(e,t,n){var a={code:e,grammar:t,language:n};if(r.hooks.run("before-tokenize",a),!a.grammar)throw new Error('The language "'+a.language+'" has no grammar.');return a.tokens=r.tokenize(a.code,a.grammar),r.hooks.run("after-tokenize",a),s.stringify(r.util.encode(a.tokens),a.language)},tokenize:function(e,t){var n=t.rest;if(n){for(var a in n)t[a]=n[a];delete t.rest}var r=new l;return u(r,r.head,e),o(e,r,t,r.head,0),function(e){var t=[],n=e.head.next;for(;n!==e.tail;)t.push(n.value),n=n.next;return t}(r)},hooks:{all:{},add:function(e,t){var n=r.hooks.all;n[e]=n[e]||[],n[e].push(t)},run:function(e,t){var n=r.hooks.all[e];if(n&&n.length)for(var a,s=0;a=n[s++];)a(t)}},Token:s};function s(e,t,n,a){this.type=e,this.content=t,this.alias=n,this.length=0|(a||"").length}function i(e,t,n,a){e.lastIndex=t;var r=e.exec(n);if(r&&a&&r[1]){var s=r[1].length;r.index+=s,r[0]=r[0].slice(s)}return r}function o(e,t,n,a,l,c){for(var d in n)if(n.hasOwnProperty(d)&&n[d]){var p=n[d];p=Array.isArray(p)?p:[p];for(var m=0;m<p.length;++m){if(c&&c.cause==d+","+m)return;var h=p[m],f=h.inside,v=!!h.lookbehind,b=!!h.greedy,y=h.alias;if(b&&!h.pattern.global){var F=h.pattern.toString().match(/[imsuy]*$/)[0];h.pattern=RegExp(h.pattern.source,F+"g")}for(var x=h.pattern||h,k=a.next,w=l;k!==t.tail&&!(c&&w>=c.reach);w+=k.value.length,k=k.next){var A=k.value;if(t.length>e.length)return;if(!(A instanceof s)){var P,$=1;if(b){if(!(P=i(x,w,e,v))||P.index>=e.length)break;var S=P.index,E=P.index+P[0].length,_=w;for(_+=k.value.length;S>=_;)_+=(k=k.next).value.length;if(w=_-=k.value.length,k.value instanceof s)continue;for(var j=k;j!==t.tail&&(_<E||"string"==typeof j.value);j=j.next)$++,_+=j.value.length;$--,A=e.slice(w,_),P.index-=w}else if(!(P=i(x,0,A,v)))continue;S=P.index;var C=P[0],L=A.slice(0,S),z=A.slice(S+C.length),O=w+A.length;c&&O>c.reach&&(c.reach=O);var T=k.prev;if(L&&(T=u(t,T,L),w+=L.length),g(t,T,$),k=u(t,T,new s(d,f?r.tokenize(C,f):C,y,C)),z&&u(t,k,z),$>1){var M={cause:d+","+m,reach:O};o(e,t,n,k.prev,w,M),c&&M.reach>c.reach&&(c.reach=M.reach)}}}}}}function l(){var e={value:null,prev:null,next:null},t={value:null,prev:e,next:null};e.next=t,this.head=e,this.tail=t,this.length=0}function u(e,t,n){var a=t.next,r={value:n,prev:t,next:a};return t.next=r,a.prev=r,e.length++,r}function g(e,t,n){for(var a=t.next,r=0;r<n&&a!==e.tail;r++)a=a.next;t.next=a,a.prev=t,e.length-=r}if(e.Prism=r,s.stringify=function e(t,n){if("string"==typeof t)return t;if(Array.isArray(t)){var a="";return t.forEach((function(t){a+=e(t,n)})),a}var s={type:t.type,content:e(t.content,n),tag:"span",classes:["token",t.type],attributes:{},language:n},i=t.alias;i&&(Array.isArray(i)?Array.prototype.push.apply(s.classes,i):s.classes.push(i)),r.hooks.run("wrap",s);var o="";for(var l in s.attributes)o+=" "+l+'="'+(s.attributes[l]||"").replace(/"/g,"&quot;")+'"';return"<"+s.tag+' class="'+s.classes.join(" ")+'"'+o+">"+s.content+"</"+s.tag+">"},!e.document)return e.addEventListener?(r.disableWorkerMessageHandler||e.addEventListener("message",(function(t){var n=JSON.parse(t.data),a=n.language,s=n.code,i=n.immediateClose;e.postMessage(r.highlight(s,r.languages[a],a)),i&&e.close()}),!1),r):r;var c=r.util.currentScript();function d(){r.manual||r.highlightAll()}if(c&&(r.filename=c.src,c.hasAttribute("data-manual")&&(r.manual=!0)),!r.manual){var p=document.readyState;"loading"===p||"interactive"===p&&c&&c.defer?document.addEventListener("DOMContentLoaded",d):window.requestAnimationFrame?window.requestAnimationFrame(d):window.setTimeout(d,16)}return r}(_self);
+/**
+ * Prism: Lightweight, robust, elegant syntax highlighting
+ *
+ * @license MIT <https://opensource.org/licenses/MIT>
+ * @author Lea Verou <https://lea.verou.me>
+ * @namespace
+ * @public
+ */"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism),Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",(function(e){"entity"===e.type&&(e.attributes.title=e.content.replace(/&amp;/,"&"))})),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(e,t){var n={};n["language-"+t]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[t]},n.cdata=/^<!\[CDATA\[|\]\]>$/i;var a={"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:n}};a["language-"+t]={pattern:/[\s\S]+/,inside:Prism.languages[t]};var r={};r[e]={pattern:RegExp(/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(/__/g,(function(){return e})),"i"),lookbehind:!0,greedy:!0,inside:a},Prism.languages.insertBefore("markup","cdata",r)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(e,t){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp(/(^|["'\s])/.source+"(?:"+e+")"+/\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))/.source,"i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[t,"language-"+t],inside:Prism.languages[t]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml,function(e){var t=/(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')/;e.languages.css={comment:/\/\*[\s\S]*?\*\//,atrule:{pattern:RegExp("@[\\w-](?:"+/[^;{\s"']|\s+(?!\s)/.source+"|"+t.source+")*?"+/(?:;|(?=\s*\{))/.source),inside:{rule:/^@[\w-]+/,"selector-function-argument":{pattern:/(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^()]*\))*\))+(?=\s*\))/,lookbehind:!0,alias:"selector"},keyword:{pattern:/(^|[^\w-])(?:and|not|only|or)(?![\w-])/,lookbehind:!0}}},url:{pattern:RegExp("\\burl\\((?:"+t.source+"|"+/(?:[^\\\r\n()"']|\\[\s\S])*/.source+")\\)","i"),greedy:!0,inside:{function:/^url/i,punctuation:/^\(|\)$/,string:{pattern:RegExp("^"+t.source+"$"),alias:"url"}}},selector:{pattern:RegExp("(^|[{}\\s])[^{}\\s](?:[^{};\"'\\s]|\\s+(?![\\s{])|"+t.source+")*(?=\\s*\\{)"),lookbehind:!0},string:{pattern:t,greedy:!0},property:{pattern:/(^|[^-\w\xA0-\uFFFF])(?!\s)[-_a-z\xA0-\uFFFF](?:(?!\s)[-\w\xA0-\uFFFF])*(?=\s*:)/i,lookbehind:!0},important:/!important\b/i,function:{pattern:/(^|[^-a-z0-9])[-a-z0-9]+(?=\()/i,lookbehind:!0},punctuation:/[(){};:,]/},e.languages.css.atrule.inside.rest=e.languages.css;var n=e.languages.markup;n&&(n.tag.addInlined("style","css"),n.tag.addAttribute("style","css"))}(Prism),Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/},Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp(/(^|[^\w$])/.source+"(?:"+/NaN|Infinity/.source+"|"+/0[bB][01]+(?:_[01]+)*n?/.source+"|"+/0[oO][0-7]+(?:_[0-7]+)*n?/.source+"|"+/0[xX][\dA-Fa-f]+(?:_[\dA-Fa-f]+)*n?/.source+"|"+/\d+(?:_\d+)*n/.source+"|"+/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?/.source+")"+/(?![\w$])/.source),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp(/((?:^|[^$\w\xA0-\uFFFF."'\])\s]|\b(?:return|yield))\s*)/.source+/\//.source+"(?:"+/(?:\[(?:[^\]\\\r\n]|\\.)*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}/.source+"|"+/(?:\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.)*\])*\])*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}v[dgimyus]{0,7}/.source+")"+/(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:$|[\r\n,.;:})\]]|\/\/))/.source),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute(/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/.source,"javascript")),Prism.languages.js=Prism.languages.javascript,function(){if(void 0!==Prism&&"undefined"!=typeof document){Element.prototype.matches||(Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector);var e={js:"javascript",py:"python",rb:"ruby",ps1:"powershell",psm1:"powershell",sh:"bash",bat:"batch",h:"c",tex:"latex"},t="data-src-status",n="loading",a="loaded",r="pre[data-src]:not(["+t+'="'+a+'"]):not(['+t+'="'+n+'"])';Prism.hooks.add("before-highlightall",(function(e){e.selector+=", "+r})),Prism.hooks.add("before-sanity-check",(function(s){var i=s.element;if(i.matches(r)){s.code="",i.setAttribute(t,n);var o=i.appendChild(document.createElement("CODE"));o.textContent="Loading…";var l=i.getAttribute("data-src"),u=s.language;if("none"===u){var g=(/\.(\w+)$/.exec(l)||[,"none"])[1];u=e[g]||g}Prism.util.setLanguage(o,u),Prism.util.setLanguage(i,u);var c=Prism.plugins.autoloader;c&&c.loadLanguages(u),function(e,t,n){var a=new XMLHttpRequest;a.open("GET",e,!0),a.onreadystatechange=function(){4==a.readyState&&(a.status<400&&a.responseText?t(a.responseText):a.status>=400?n("✖ Error "+a.status+" while fetching file: "+a.statusText):n("✖ Error: File does not exist or is empty"))},a.send(null)}(l,(function(e){i.setAttribute(t,a);var n=function(e){var t=/^\s*(\d+)\s*(?:(,)\s*(?:(\d+)\s*)?)?$/.exec(e||"");if(t){var n=Number(t[1]),a=t[2],r=t[3];return a?r?[n,Number(r)]:[n,void 0]:[n,n]}}(i.getAttribute("data-range"));if(n){var r=e.split(/\r\n?|\n/g),s=n[0],l=null==n[1]?r.length:n[1];s<0&&(s+=r.length),s=Math.max(0,Math.min(s-1,r.length)),l<0&&(l+=r.length),l=Math.max(0,Math.min(l,r.length)),e=r.slice(s,l).join("\n"),i.hasAttribute("data-start")||i.setAttribute("data-start",String(s+1))}o.textContent=e,Prism.highlightElement(o)}),(function(e){i.setAttribute(t,"failed"),o.textContent=e}))}})),Prism.plugins.fileHighlight={highlight:function(e){for(var t,n=(e||document).querySelectorAll(r),a=0;t=n[a++];)Prism.highlightElement(t)}};var s=!1;Prism.fileHighlight=function(){s||(console.warn("Prism.fileHighlight is deprecated. Use `Prism.plugins.fileHighlight.highlight` instead."),s=!0),Prism.plugins.fileHighlight.highlight.apply(this,arguments)}}}();
+//# sourceMappingURL=/sm/1f55244a569fc0911044b5e4725a97872b6d85b0662a3429a809bb62f713c381.map
+Prism.languages.go=Prism.languages.extend("clike",{string:{pattern:/(^|[^\\])"(?:\\.|[^"\\\r\n])*"|`[^`]*`/,lookbehind:!0,greedy:!0},keyword:/\b(?:break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go(?:to)?|if|import|interface|map|package|range|return|select|struct|switch|type|var)\b/,boolean:/\b(?:_|false|iota|nil|true)\b/,number:[/\b0(?:b[01_]+|o[0-7_]+)i?\b/i,/\b0x(?:[a-f\d_]+(?:\.[a-f\d_]*)?|\.[a-f\d_]+)(?:p[+-]?\d+(?:_\d+)*)?i?(?!\w)/i,/(?:\b\d[\d_]*(?:\.[\d_]*)?|\B\.\d[\d_]*)(?:e[+-]?[\d_]+)?i?(?!\w)/i],operator:/[*\/%^!=]=?|\+[=+]?|-[=-]?|\|[=|]?|&(?:=|&|\^=?)?|>(?:>=?|=)?|<(?:<=?|=|-)?|:=|\.\.\./,builtin:/\b(?:append|bool|byte|cap|close|complex|complex(?:64|128)|copy|delete|error|float(?:32|64)|u?int(?:8|16|32|64)?|imag|len|make|new|panic|print(?:ln)?|real|recover|rune|string|uintptr)\b/}),Prism.languages.insertBefore("go","string",{char:{pattern:/'(?:\\.|[^'\\\r\n]){0,10}'/,greedy:!0}}),delete Prism.languages.go["class-name"];
+!function(e){var t="\\b(?:BASH|BASHOPTS|BASH_ALIASES|BASH_ARGC|BASH_ARGV|BASH_CMDS|BASH_COMPLETION_COMPAT_DIR|BASH_LINENO|BASH_REMATCH|BASH_SOURCE|BASH_VERSINFO|BASH_VERSION|COLORTERM|COLUMNS|COMP_WORDBREAKS|DBUS_SESSION_BUS_ADDRESS|DEFAULTS_PATH|DESKTOP_SESSION|DIRSTACK|DISPLAY|EUID|GDMSESSION|GDM_LANG|GNOME_KEYRING_CONTROL|GNOME_KEYRING_PID|GPG_AGENT_INFO|GROUPS|HISTCONTROL|HISTFILE|HISTFILESIZE|HISTSIZE|HOME|HOSTNAME|HOSTTYPE|IFS|INSTANCE|JOB|LANG|LANGUAGE|LC_ADDRESS|LC_ALL|LC_IDENTIFICATION|LC_MEASUREMENT|LC_MONETARY|LC_NAME|LC_NUMERIC|LC_PAPER|LC_TELEPHONE|LC_TIME|LESSCLOSE|LESSOPEN|LINES|LOGNAME|LS_COLORS|MACHTYPE|MAILCHECK|MANDATORY_PATH|NO_AT_BRIDGE|OLDPWD|OPTERR|OPTIND|ORBIT_SOCKETDIR|OSTYPE|PAPERSIZE|PATH|PIPESTATUS|PPID|PS1|PS2|PS3|PS4|PWD|RANDOM|REPLY|SECONDS|SELINUX_INIT|SESSION|SESSIONTYPE|SESSION_MANAGER|SHELL|SHELLOPTS|SHLVL|SSH_AUTH_SOCK|TERM|UID|UPSTART_EVENTS|UPSTART_INSTANCE|UPSTART_JOB|UPSTART_SESSION|USER|WINDOWID|XAUTHORITY|XDG_CONFIG_DIRS|XDG_CURRENT_DESKTOP|XDG_DATA_DIRS|XDG_GREETER_DATA_DIR|XDG_MENU_PREFIX|XDG_RUNTIME_DIR|XDG_SEAT|XDG_SEAT_PATH|XDG_SESSION_DESKTOP|XDG_SESSION_ID|XDG_SESSION_PATH|XDG_SESSION_TYPE|XDG_VTNR|XMODIFIERS)\\b",a={pattern:/(^(["']?)\w+\2)[ \t]+\S.*/,lookbehind:!0,alias:"punctuation",inside:null},n={bash:a,environment:{pattern:RegExp("\\$"+t),alias:"constant"},variable:[{pattern:/\$?\(\([\s\S]+?\)\)/,greedy:!0,inside:{variable:[{pattern:/(^\$\(\([\s\S]+)\)\)/,lookbehind:!0},/^\$\(\(/],number:/\b0x[\dA-Fa-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee]-?\d+)?/,operator:/--|\+\+|\*\*=?|<<=?|>>=?|&&|\|\||[=!+\-*/%<>^&|]=?|[?~:]/,punctuation:/\(\(?|\)\)?|,|;/}},{pattern:/\$\((?:\([^)]+\)|[^()])+\)|`[^`]+`/,greedy:!0,inside:{variable:/^\$\(|^`|\)$|`$/}},{pattern:/\$\{[^}]+\}/,greedy:!0,inside:{operator:/:[-=?+]?|[!\/]|##?|%%?|\^\^?|,,?/,punctuation:/[\[\]]/,environment:{pattern:RegExp("(\\{)"+t),lookbehind:!0,alias:"constant"}}},/\$(?:\w+|[#?*!@$])/],entity:/\\(?:[abceEfnrtv\\"]|O?[0-7]{1,3}|U[0-9a-fA-F]{8}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{1,2})/};e.languages.bash={shebang:{pattern:/^#!\s*\/.*/,alias:"important"},comment:{pattern:/(^|[^"{\\$])#.*/,lookbehind:!0},"function-name":[{pattern:/(\bfunction\s+)[\w-]+(?=(?:\s*\(?:\s*\))?\s*\{)/,lookbehind:!0,alias:"function"},{pattern:/\b[\w-]+(?=\s*\(\s*\)\s*\{)/,alias:"function"}],"for-or-select":{pattern:/(\b(?:for|select)\s+)\w+(?=\s+in\s)/,alias:"variable",lookbehind:!0},"assign-left":{pattern:/(^|[\s;|&]|[<>]\()\w+(?:\.\w+)*(?=\+?=)/,inside:{environment:{pattern:RegExp("(^|[\\s;|&]|[<>]\\()"+t),lookbehind:!0,alias:"constant"}},alias:"variable",lookbehind:!0},parameter:{pattern:/(^|\s)-{1,2}(?:\w+:[+-]?)?\w+(?:\.\w+)*(?=[=\s]|$)/,alias:"variable",lookbehind:!0},string:[{pattern:/((?:^|[^<])<<-?\s*)(\w+)\s[\s\S]*?(?:\r?\n|\r)\2/,lookbehind:!0,greedy:!0,inside:n},{pattern:/((?:^|[^<])<<-?\s*)(["'])(\w+)\2\s[\s\S]*?(?:\r?\n|\r)\3/,lookbehind:!0,greedy:!0,inside:{bash:a}},{pattern:/(^|[^\\](?:\\\\)*)"(?:\\[\s\S]|\$\([^)]+\)|\$(?!\()|`[^`]+`|[^"\\`$])*"/,lookbehind:!0,greedy:!0,inside:n},{pattern:/(^|[^$\\])'[^']*'/,lookbehind:!0,greedy:!0},{pattern:/\$'(?:[^'\\]|\\[\s\S])*'/,greedy:!0,inside:{entity:n.entity}}],environment:{pattern:RegExp("\\$?"+t),alias:"constant"},variable:n.variable,function:{pattern:/(^|[\s;|&]|[<>]\()(?:add|apropos|apt|apt-cache|apt-get|aptitude|aspell|automysqlbackup|awk|basename|bash|bc|bconsole|bg|bzip2|cal|cargo|cat|cfdisk|chgrp|chkconfig|chmod|chown|chroot|cksum|clear|cmp|column|comm|composer|cp|cron|crontab|csplit|curl|cut|date|dc|dd|ddrescue|debootstrap|df|diff|diff3|dig|dir|dircolors|dirname|dirs|dmesg|docker|docker-compose|du|egrep|eject|env|ethtool|expand|expect|expr|fdformat|fdisk|fg|fgrep|file|find|fmt|fold|format|free|fsck|ftp|fuser|gawk|git|gparted|grep|groupadd|groupdel|groupmod|groups|grub-mkconfig|gzip|halt|head|hg|history|host|hostname|htop|iconv|id|ifconfig|ifdown|ifup|import|install|ip|java|jobs|join|kill|killall|less|link|ln|locate|logname|logrotate|look|lpc|lpr|lprint|lprintd|lprintq|lprm|ls|lsof|lynx|make|man|mc|mdadm|mkconfig|mkdir|mke2fs|mkfifo|mkfs|mkisofs|mknod|mkswap|mmv|more|most|mount|mtools|mtr|mutt|mv|nano|nc|netstat|nice|nl|node|nohup|notify-send|npm|nslookup|op|open|parted|passwd|paste|pathchk|ping|pkill|pnpm|podman|podman-compose|popd|pr|printcap|printenv|ps|pushd|pv|quota|quotacheck|quotactl|ram|rar|rcp|reboot|remsync|rename|renice|rev|rm|rmdir|rpm|rsync|scp|screen|sdiff|sed|sendmail|seq|service|sftp|sh|shellcheck|shuf|shutdown|sleep|slocate|sort|split|ssh|stat|strace|su|sudo|sum|suspend|swapon|sync|sysctl|tac|tail|tar|tee|time|timeout|top|touch|tr|traceroute|tsort|tty|umount|uname|unexpand|uniq|units|unrar|unshar|unzip|update-grub|uptime|useradd|userdel|usermod|users|uudecode|uuencode|v|vcpkg|vdir|vi|vim|virsh|vmstat|wait|watch|wc|wget|whereis|which|who|whoami|write|xargs|xdg-open|yarn|yes|zenity|zip|zsh|zypper)(?=$|[)\s;|&])/,lookbehind:!0},keyword:{pattern:/(^|[\s;|&]|[<>]\()(?:case|do|done|elif|else|esac|fi|for|function|if|in|select|then|until|while)(?=$|[)\s;|&])/,lookbehind:!0},builtin:{pattern:/(^|[\s;|&]|[<>]\()(?:\.|:|alias|bind|break|builtin|caller|cd|command|continue|declare|echo|enable|eval|exec|exit|export|getopts|hash|help|let|local|logout|mapfile|printf|pwd|read|readarray|readonly|return|set|shift|shopt|source|test|times|trap|type|typeset|ulimit|umask|unalias|unset)(?=$|[)\s;|&])/,lookbehind:!0,alias:"class-name"},boolean:{pattern:/(^|[\s;|&]|[<>]\()(?:false|true)(?=$|[)\s;|&])/,lookbehind:!0},"file-descriptor":{pattern:/\B&\d\b/,alias:"important"},operator:{pattern:/\d?<>|>\||\+=|=[=~]?|!=?|<<[<-]?|[&\d]?>>|\d[<>]&?|[<>][&=]?|&[>&]?|\|[&|]?/,inside:{"file-descriptor":{pattern:/^\d/,alias:"important"}}},punctuation:/\$?\(\(?|\)\)?|\.\.|[{}[\];\\]/,number:{pattern:/(^|\s)(?:[1-9]\d*|0)(?:[.,]\d+)?\b/,lookbehind:!0}},a.inside=e.languages.bash;for(var s=["comment","function-name","for-or-select","assign-left","parameter","string","environment","function","keyword","builtin","boolean","file-descriptor","operator","punctuation","number"],o=n.variable[1].inside,i=0;i<s.length;i++)o[s[i]]=e.languages.bash[s[i]];e.languages.sh=e.languages.bash,e.languages.shell=e.languages.bash}(Prism);
+!function(e){e.languages.diff={coord:[/^(?:\*{3}|-{3}|\+{3}).*$/m,/^@@.*@@$/m,/^\d.*$/m]};var n={"deleted-sign":"-","deleted-arrow":"<","inserted-sign":"+","inserted-arrow":">",unchanged:" ",diff:"!"};Object.keys(n).forEach((function(a){var i=n[a],r=[];/^\w+$/.test(a)||r.push(/\w+/.exec(a)[0]),"diff"===a&&r.push("bold"),e.languages.diff[a]={pattern:RegExp("^(?:["+i+"].*(?:\r\n?|\n|(?![\\s\\S])))+","m"),alias:r,inside:{line:{pattern:/(.)(?=[\s\S]).*(?:\r\n?|\n)?/,lookbehind:!0},prefix:{pattern:/[\s\S]/,alias:/\w+/.exec(a)[0]}}}})),Object.defineProperty(e.languages.diff,"PREFIXES",{value:n})}(Prism);
+!function(e){var n=/[*&][^\s[\]{},]+/,r=/!(?:<[\w\-%#;/?:@&=+$,.!~*'()[\]]+>|(?:[a-zA-Z\d-]*!)?[\w\-%#;/?:@&=+$.~*'()]+)?/,t="(?:"+r.source+"(?:[ \t]+"+n.source+")?|"+n.source+"(?:[ \t]+"+r.source+")?)",a="(?:[^\\s\\x00-\\x08\\x0e-\\x1f!\"#%&'*,\\-:>?@[\\]`{|}\\x7f-\\x84\\x86-\\x9f\\ud800-\\udfff\\ufffe\\uffff]|[?:-]<PLAIN>)(?:[ \t]*(?:(?![#:])<PLAIN>|:<PLAIN>))*".replace(/<PLAIN>/g,(function(){return"[^\\s\\x00-\\x08\\x0e-\\x1f,[\\]{}\\x7f-\\x84\\x86-\\x9f\\ud800-\\udfff\\ufffe\\uffff]"})),d="\"(?:[^\"\\\\\r\n]|\\\\.)*\"|'(?:[^'\\\\\r\n]|\\\\.)*'";function o(e,n){n=(n||"").replace(/m/g,"")+"m";var r="([:\\-,[{]\\s*(?:\\s<<prop>>[ \t]+)?)(?:<<value>>)(?=[ \t]*(?:$|,|\\]|\\}|(?:[\r\n]\\s*)?#))".replace(/<<prop>>/g,(function(){return t})).replace(/<<value>>/g,(function(){return e}));return RegExp(r,n)}e.languages.yaml={scalar:{pattern:RegExp("([\\-:]\\s*(?:\\s<<prop>>[ \t]+)?[|>])[ \t]*(?:((?:\r?\n|\r)[ \t]+)\\S[^\r\n]*(?:\\2[^\r\n]+)*)".replace(/<<prop>>/g,(function(){return t}))),lookbehind:!0,alias:"string"},comment:/#.*/,key:{pattern:RegExp("((?:^|[:\\-,[{\r\n?])[ \t]*(?:<<prop>>[ \t]+)?)<<key>>(?=\\s*:\\s)".replace(/<<prop>>/g,(function(){return t})).replace(/<<key>>/g,(function(){return"(?:"+a+"|"+d+")"}))),lookbehind:!0,greedy:!0,alias:"atrule"},directive:{pattern:/(^[ \t]*)%.+/m,lookbehind:!0,alias:"important"},datetime:{pattern:o("\\d{4}-\\d\\d?-\\d\\d?(?:[tT]|[ \t]+)\\d\\d?:\\d{2}:\\d{2}(?:\\.\\d*)?(?:[ \t]*(?:Z|[-+]\\d\\d?(?::\\d{2})?))?|\\d{4}-\\d{2}-\\d{2}|\\d\\d?:\\d{2}(?::\\d{2}(?:\\.\\d*)?)?"),lookbehind:!0,alias:"number"},boolean:{pattern:o("false|true","i"),lookbehind:!0,alias:"important"},null:{pattern:o("null|~","i"),lookbehind:!0,alias:"important"},string:{pattern:o(d),lookbehind:!0,greedy:!0},number:{pattern:o("[+-]?(?:0x[\\da-f]+|0o[0-7]+|(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?|\\.inf|\\.nan)","i"),lookbehind:!0},tag:r,important:n,punctuation:/---|[:[\]{}\-,|>?]|\.\.\./},e.languages.yml=e.languages.yaml}(Prism);
+!function(e){e.languages.typescript=e.languages.extend("javascript",{"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|type)\s+)(?!keyof\b)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?:\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?/,lookbehind:!0,greedy:!0,inside:null},builtin:/\b(?:Array|Function|Promise|any|boolean|console|never|number|string|symbol|unknown)\b/}),e.languages.typescript.keyword.push(/\b(?:abstract|declare|is|keyof|readonly|require)\b/,/\b(?:asserts|infer|interface|module|namespace|type)\b(?=\s*(?:[{_$a-zA-Z\xA0-\uFFFF]|$))/,/\btype\b(?=\s*(?:[\{*]|$))/),delete e.languages.typescript.parameter,delete e.languages.typescript["literal-property"];var s=e.languages.extend("typescript",{});delete s["class-name"],e.languages.typescript["class-name"].inside=s,e.languages.insertBefore("typescript","function",{decorator:{pattern:/@[$\w\xA0-\uFFFF]+/,inside:{at:{pattern:/^@/,alias:"operator"},function:/^[\s\S]+/}},"generic-function":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>(?=\s*\()/,greedy:!0,inside:{function:/^#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*/,generic:{pattern:/<[\s\S]+/,alias:"class-name",inside:s}}}}),e.languages.ts=e.languages.typescript}(Prism);
+  </script>
+  <script>
+/* Deep Review — Prism initialization and line-number wrapping.
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Runs synchronously at the end of <body> — no event listeners.
+ *
+ * Prerequisite: a preceding <script> must set Prism.manual = true
+ * before the Prism core <script> loads.
+ */
+
+Prism.highlightAll();
+
+document.querySelectorAll('pre[data-start]').forEach(function(pre) {
+  var startLine = parseInt(pre.getAttribute('data-start'), 10) || 1;
+  var hlAttr = pre.getAttribute('data-line') || '';
+
+  /* Parse data-line into a Set of line numbers to highlight.
+   * Accepts comma-separated values: "75,76,77" or ranges: "75-84". */
+  var hlLines = new Set();
+  hlAttr.split(',').forEach(function(part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      for (var i = parseInt(m[1], 10); i <= parseInt(m[2], 10); i++) hlLines.add(i);
+    } else {
+      hlLines.add(parseInt(part, 10));
+    }
+  });
+
+  var code = pre.querySelector('code');
+  if (!code) return;
+
+  var html = code.innerHTML;
+  var lines = html.split('\n');
+  /* Strip a trailing empty line that Prism sometimes leaves. */
+  if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+
+  var wrapped = lines.map(function(line, idx) {
+    var lineNum = startLine + idx;
+    var cls = 'code-line' + (hlLines.has(lineNum) ? ' line-hl' : '');
+    return '<span class="' + cls + '">' + line + '</span>';
+  });
+
+  /* Join with '' (empty string) — NOT '\n'.
+   * Inside <pre>, newlines are literal whitespace. Since .code-line uses
+   * display: block, joining with '\n' produces double line spacing. */
+  code.innerHTML = wrapped.join('');
+  pre.style.counterReset = 'line ' + (startLine - 1);
+});
+
+/* GitHub reference tooltips — show title and state on hover for #N links.
+ * Links must have class="gh-ref" and data-title set by the generator. */
+document.querySelectorAll('a.gh-ref[data-title]').forEach(function(link) {
+  var tip = null;
+
+  link.addEventListener('mouseenter', function() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.className = 'gh-tooltip';
+
+    var state = link.getAttribute('data-state') || '';
+    var type = link.getAttribute('data-type') || 'issue';
+    var label = state.charAt(0).toUpperCase() + state.slice(1).toLowerCase();
+
+    var pill = document.createElement('span');
+    pill.className = 'gh-tooltip-state gh-state-' + state;
+    pill.textContent = label + (type === 'pr' ? ' PR' : '');
+
+    var title = document.createElement('span');
+    title.className = 'gh-tooltip-title';
+    title.textContent = link.getAttribute('data-title');
+
+    tip.appendChild(pill);
+    tip.appendChild(title);
+    document.body.appendChild(tip);
+
+    var rect = link.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var left = rect.left + window.scrollX;
+    var top = rect.top + window.scrollY - th - 8;
+
+    if (left + tw > window.innerWidth - 12) left = window.innerWidth - tw - 12;
+    if (left < 4) left = 4;
+    if (top < window.scrollY + 4) top = rect.bottom + window.scrollY + 8;
+
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.opacity = '1';
+  });
+
+  link.addEventListener('mouseleave', function() {
+    if (tip) { tip.remove(); tip = null; }
+  });
+});
+
+  </script>
+</body>
+</html>
