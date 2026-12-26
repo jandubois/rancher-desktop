@@ -20,6 +20,10 @@
 
 Nine Playwright specs replace manual QASE cases. They caught all three bugs planted in a first trial, but missed three that I aimed at suspected gaps. `images-and-snapshots` fails on every retry when the extension spec runs before it, as it does in a run of the whole directory. Five other gaps let a feature named by a manual case break without failing a test. The patches below fix the order problem and four gaps, and make the last one explicit.
 
+## Code changed since this review
+
+The fixes were folded into the reviewed commits, and all the `qase/` branches were rebased onto the new `qase/base` (`109eb6595`). The excerpts and line numbers below show the reviewed commits.
+
 ---
 
 ## Critical Issues
@@ -94,6 +98,8 @@ index 3f45400ac..728a7d76c 100644
        containerEngine: { name: ContainerEngine.MOBY, allowedImages: { enabled: false } },
 ```
 
+**Outcome:** fixed in `d02674d3e`: every spec now starts with the same reset.
+
 I2. **The scan test passes when the page never gets the result** — `qase/image-scan-and-extensions.e2e.spec.ts:158-160` [Claude Opus 5.6]
 
 ```ts
@@ -151,6 +157,8 @@ index 40c62c190..3f37f5aef 100644
  
    // https://app.qase.io/case/RD-151
 ```
+
+**Outcome:** fixed in `045456d01`.
 
 I3. **No test clicks a published port, although RD-184 and RD-185 do** — `qase/port-forwarding-and-containers.e2e.spec.ts:199-201` [Claude Opus 5.6] [Codex GPT 6.3 Astra]
 
@@ -248,6 +256,8 @@ index 5517617ef..498f7367d 100644
      if (isContainerd) {
 ```
 
+**Outcome:** fixed in `45b299772`.
+
 I4. **Tests named "blocks the app" pass when the dialog doesn't block it** — `qase/reset-and-snapshot-dialogs.e2e.spec.ts:235-237` [Codex GPT 6.3 Astra]
 
 ```ts
@@ -334,6 +344,8 @@ index 058727d76..e57ebd3fc 100644
      expect(JSON.parse(await tool('rdctl', 'api', '/v1/backend_state'))).toEqual({ vmState: 'STOPPED', locked: true });
  
 ```
+
+**Outcome:** fixed in `5094fae6e` and `0d0213500`.
 
 I5. **The snapshot named `""` is never created through the UI** — `qase/status-help-and-snapshot-names.e2e.spec.ts:47` [Claude Opus 5.6] [Codex GPT 6.3 Astra]
 
@@ -451,6 +463,8 @@ index 169995195..44b145563 100644
  });
 ```
 
+**Outcome:** fixed in `63f175e46`. The dialog is tested with the name `""`. The mock backend can't create a snapshot, so a successful one is still untested, and the commit message and the decision list say so.
+
 I6. **The Preferences header claims RD-65, but no test pulls an image with containerd** — `qase/preferences.e2e.spec.ts:20-23` [Claude Opus 5.6] [Codex GPT 6.3 Astra]
 
 ```ts
@@ -512,6 +526,8 @@ index 37f7c39bb..83e493371 100644
        await expect(patternRow('alpine')).toBeVisible();
 ```
 
+**Outcome:** fixed in `df30f79e4`: it now also pulls with containerd.
+
 ---
 
 ## Suggestions
@@ -532,6 +548,8 @@ The other two are in `qase/port-forwarding-and-containers.e2e.spec.ts`. Line 308
 
 Fix: Check the symptom in a normal test first, such as the state `STOPPED` or the banner's text, and leave only the last check in `test.fail`.
 
+**Outcome:** fixed in `0d0213500` and `45b299772`.
+
 S2. **Checks after Cancel run before the app could have acted** — `qase/images-and-snapshots.e2e.spec.ts:148-151` [Claude Opus 5.6] [Codex GPT 6.3 Astra] [Gemini 3.1 Pro] [Gemini 3.5 Flash]
 
 ```ts
@@ -547,6 +565,8 @@ Three other checks after Cancel have the same problem. They are at line 219, `qa
 
 Fix: Check `docker images` here, as line 203 does. Elsewhere, wait for something that happens after the app has handled the answer.
 
+**Outcome:** fixed in `0d0213500`, `df30f79e4` and `5094fae6e`.
+
 S3. **A missing digest with moby skips the test** — `qase/port-forwarding-and-containers.e2e.spec.ts:283` [Claude Opus 5.6] [Codex GPT 6.3 Astra]
 
 ```ts
@@ -556,6 +576,8 @@ S3. **A missing digest with moby skips the test** — `qase/port-forwarding-and-
 RD-184 requires the shortened digest with moby. Only RD-185 allows a name without one. If moby stopped showing it, this test would be skipped.
 
 Fix: Skip only with containerd, and expect `/sha256:[0-9a-f]{3}\.\.[0-9a-f]{3}$/` otherwise.
+
+**Outcome:** fixed in `45b299772`.
 
 S4. **Swapped Behavior checkboxes go unnoticed** — `qase/preferences.e2e.spec.ts:210-217` [Codex GPT 6.3 Astra]
 
@@ -574,6 +596,8 @@ All four settings always have the same value. With "Automatically start at login
 
 Fix: Give the settings different values in at least one pass.
 
+**Outcome:** fixed in `1931f3804`.
+
 S5. **Error dialogs between extensions are recorded but not checked** — `qase/image-scan-and-extensions.e2e.spec.ts:244-247` [Codex GPT 6.3 Astra]
 
 ```ts
@@ -587,6 +611,8 @@ Step 9 of RD-90 asks that no error dialog shows up. The stub from line 57 answer
 
 Fix: Save `messageBoxes` before the loop, and expect the same list after it.
 
+**Outcome:** fixed in `045456d01`.
+
 S6. **No test clicks "Show logs"** — `qase/reset-and-snapshot-dialogs.e2e.spec.ts:197` [Codex GPT 6.3 Astra]
 
 ```ts
@@ -597,6 +623,8 @@ RD-180 and RD-181 both click the link and expect the logs directory to open. The
 
 Fix: Replace `shell.openPath` with a stub that returns an empty string, click the link, and check the path.
 
+**Outcome:** fixed in `5094fae6e`.
+
 S7. **The PATH test needs an existing `.bashrc`** — `qase/preferences.e2e.spec.ts:172` [Codex GPT 6.3 Astra]
 
 ```ts
@@ -606,6 +634,8 @@ S7. **The PATH test needs an existing `.bashrc`** — `qase/preferences.e2e.spec
 "Manual" removes the file if Rancher Desktop's lines were its only content (`pkg/rancher-desktop/integrations/manageLinesInFile.ts:103-107`). The read then throws ENOENT, although the app is right. The test failed that way in the Linux VM after I moved `.bashrc` away. GitHub's Ubuntu runner has the file. The macOS runners weren't checked.
 
 Fix: Treat a missing file as empty.
+
+**Outcome:** fixed in `1931f3804`.
 
 S8. **On Windows, the cache checks can't pass (latent)** — `qase/reset-and-snapshot-dialogs.e2e.spec.ts:95-97` [Codex GPT 6.3 Astra]
 
@@ -619,6 +649,8 @@ The cache is inside `appHome` there, so a reset that keeps the cache can't remov
 
 Fix: In the Windows port, put the marker in `cache/k3s` and check `appHome` only on the other platforms.
 
+**Outcome:** declined for now: the fix waits for the Windows port, when a run can confirm it.
+
 S9. **The docker CLI plugin links stay behind** — `qase/sudo-prompt-and-engine-switch.e2e.spec.ts:98` [Codex GPT 6.3 Astra] [Gemini 3.5 Flash]
 
 ```ts
@@ -629,6 +661,8 @@ Step 10 of RD-51 removes the wrong links. The spec leaves `docker-buildx` linked
 
 Fix: Remove both links and `tempDir` after `teardown()`, in a `finally` block.
 
+**Outcome:** fixed in `3cfe56eda`.
+
 S10. **`CI=false` runs the destructive tests** — `qase/preferences.e2e.spec.ts:32` [Codex GPT 6.3 Astra]
 
 ```ts
@@ -638,6 +672,8 @@ test.skip(!process.env.CI, 'These tests delete all Rancher Desktop data and edit
 Any non-empty value turns the guard off, in all nine specs. A developer would have to set `CI` to `false` or `0` and start `yarn test:e2e:qase`, so this is unlikely, but it would delete their data.
 
 Fix: Compare with `'true'`, which GitHub sets, in the shared file from S11.
+
+**Outcome:** fixed in `d02674d3e`.
 
 S11. **Several helpers are copied between the specs** — `qase/preferences.e2e.spec.ts:46-55` [Claude Opus 5.6] [Codex GPT 6.3 Astra] [Gemini 3.5 Flash]
 
@@ -653,6 +689,8 @@ async function clickAndWait<T>(button: Locator, event: Promise<T>): Promise<T> {
 
 Fix: Move them to `qase/utils.ts` in `dbd8b46df`, so that every branch has them. Add a function that removes snapshots and the lock, resets the app and reopens the logs, which would also have prevented I1.
 
+**Outcome:** fixed in `d02674d3e`: the helpers are in `qase/utils.ts`.
+
 S12. **For the BATS review: both workflow examples match no test** — `.github/workflows/qase-e2e.yaml:7` [Claude Opus 5.6] [Codex GPT 6.3 Astra]
 
 ```yaml
@@ -663,14 +701,16 @@ Playwright answers "No tests found" for `reset-dialogs`. The example `../qase/re
 
 Fix: Use `reset-and-snapshot-dialogs` and `../qase/reset-and-snapshots`.
 
+**Outcome:** fixed in `d02674d3e` and `109eb6595`.
+
 ---
 
 ## Design Observations
 
 ### Concerns
 
-- **Each spec decides on its own how to start** (in-scope). Six specs do a factory reset first and three don't. I1 is the one that breaks. The four specs with only a mock backend passed one after another in the VM. [Claude Opus 5.6] [Codex GPT 6.3 Astra]
-- **Nothing maps the steps of a case to its tests** (future). I3, I5 and I6 are all steps that a header claims and no test makes. The list of decisions for each case is the place to name the steps that were left out. [Codex GPT 6.3 Astra]
+- **Each spec decides on its own how to start** (in-scope). Six specs do a factory reset first and three don't. I1 is the one that breaks. The four specs with only a mock backend passed one after another in the VM. [Claude Opus 5.6] [Codex GPT 6.3 Astra] **Outcome:** fixed in `d02674d3e`: `resetData()` in `qase/utils.ts` does the same reset for every spec.
+- **Nothing maps the steps of a case to its tests** (future). I3, I5 and I6 are all steps that a header claims and no test makes. The list of decisions for each case is the place to name the steps that were left out. [Codex GPT 6.3 Astra] **Outcome:** fixed: the notes in the decision list for all QASE cases now name each step without a test.
 
 ### Strengths
 
@@ -1974,3 +2014,38 @@ The 9 feature commits cleanly group the test cases by logical subsystem. However
 | `qase/reset-and-snapshot-dialogs.e2e.spec.ts` | **S2** |
 | `qase/status-help-and-snapshot-names.e2e.spec.ts` | **S2** |
 | `qase/sudo-prompt-and-engine-switch.e2e.spec.ts` | **I4** |
+
+## Resolution
+
+| | |
+|---|---|
+| **Addressed** | 2026-12-26 |
+| **Commit** | `109eb6595` BATS: Let a run from a checkout use the tests in bats/qase, and the branches on top of it |
+
+| # | Finding | Action | Reason |
+|---|---------|--------|--------|
+| 1 | Important #1: The images spec fails when it runs after the extension spec | Fixed |  |
+| 2 | Important #2: The scan test passes when the page never gets the result | Fixed |  |
+| 3 | Important #3: No test clicks a published port, although RD-184 and RD-185 do | Fixed |  |
+| 4 | Important #4: Tests named "blocks the app" pass when the dialog doesn't block it | Fixed |  |
+| 5 | Important #5: The snapshot named `""` is never created through the UI | Fixed |  |
+| 6 | Important #6: The Preferences header claims RD-65, but no test pulls an image with containerd | Fixed |  |
+| 7 | Suggestion #1: Three expected failures also accept other failures | Fixed |  |
+| 8 | Suggestion #2: Checks after Cancel run before the app could have acted | Fixed |  |
+| 9 | Suggestion #3: A missing digest with moby skips the test | Fixed |  |
+| 10 | Suggestion #4: Swapped Behavior checkboxes go unnoticed | Fixed |  |
+| 11 | Suggestion #5: Error dialogs between extensions are recorded but not checked | Fixed |  |
+| 12 | Suggestion #6: No test clicks "Show logs" | Fixed |  |
+| 13 | Suggestion #7: The PATH test needs an existing `.bashrc` | Fixed |  |
+| 14 | Suggestion #8: On Windows, the cache checks can't pass (latent) | Skipped | Fix it with the Windows work from 2026-12-28, when a run can confirm it; tracked in pending-work |
+| 15 | Suggestion #9: The docker CLI plugin links stay behind | Fixed |  |
+| 16 | Suggestion #10: `CI=false` runs the destructive tests | Fixed |  |
+| 17 | Suggestion #11: Several helpers are copied between the specs | Fixed |  |
+| 18 | Suggestion #12: For the BATS review: both workflow examples match no test | Fixed |  |
+| 19 | Design Concern #1: Each spec decides on its own how to start | Fixed |  |
+| 20 | Design Concern #2: Nothing maps the steps of a case to its tests | Fixed |  |
+| 21 | Testing Gap #1: Containerd pulls from the Images page | Test written |  |
+| 22 | Testing Gap #2: A successful snapshot named `""` | Skipped | The mock backend can't create a snapshot; the decision list names the step as untested |
+| 23 | Testing Gap #3: The "Show logs" link | Test written |  |
+| 24 | Documentation Gap #1: Three headers claim more than they test, and two workflow examples need a real file name | Documentation updated |  |
+| 25 | Commit Structure #1: Two commit messages need the omissions named there | Fixed |  |

@@ -243,6 +243,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>Nine Playwright specs replace manual QASE cases. They caught all three bugs planted in a first trial, but missed three that I aimed at suspected gaps. <code>images-and-snapshots</code> fails on every retry when the extension spec runs before it, as it does in a run of the whole directory. Five other gaps let a feature named by a manual case break without failing a test. The patches below fix the order problem and four gaps, and make the last one explicit.</p>
     </div>
     <hr>
+    <h2 id="code-changed-since-this-review">Code changed since this review <a href="#code-changed-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The fixes were folded into the reviewed commits, and all the <code>qase/</code> branches were rebased onto the new <code>qase/base</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/commit/109eb6595"><code>109eb6595</code></a>). The excerpts and line numbers below show the reviewed commits.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -352,6 +358,7 @@ index 3f45400ac..728a7d76c 100644
        kubernetes:      { enabled: false },
        containerEngine: { name: ContainerEngine.MOBY, allowedImages: { enabled: false } },</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/d02674d3e"><code>d02674d3e</code></a>: every spec now starts with the same reset.</p>
     </div>
     <div class="card card-important" data-file="qase/image-scan-and-extensions.e2e.spec.ts">
       <div class="finding-title" id="I2">
@@ -429,6 +436,7 @@ index 40c62c190..3f37f5aef 100644
  
    // https://app.qase.io/case/RD-151</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/045456d01"><code>045456d01</code></a>.</p>
     </div>
     <div class="card card-important" data-file="qase/port-forwarding-and-containers.e2e.spec.ts">
       <div class="finding-title" id="I3">
@@ -554,6 +562,7 @@ index 5517617ef..498f7367d 100644
  
      if (isContainerd) {</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/45b299772"><code>45b299772</code></a>.</p>
     </div>
     <div class="card card-important" data-file="qase/reset-and-snapshot-dialogs.e2e.spec.ts">
       <div class="finding-title" id="I4">
@@ -682,6 +691,7 @@ index 058727d76..e57ebd3fc 100644
      expect(JSON.parse(await tool(&#39;rdctl&#39;, &#39;api&#39;, &#39;/v1/backend_state&#39;))).toEqual({ vmState: &#39;STOPPED&#39;, locked: true });
  </code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5094fae6e"><code>5094fae6e</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/0d0213500"><code>0d0213500</code></a>.</p>
     </div>
     <div class="card card-important" data-file="qase/status-help-and-snapshot-names.e2e.spec.ts">
       <div class="finding-title" id="I5">
@@ -803,6 +813,7 @@ index 169995195..44b145563 100644
 +    () =&gt; expectNameInCreateDialog(shortHtmlName));
  });</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/63f175e46"><code>63f175e46</code></a>. The dialog is tested with the name <code>&quot;&quot;</code>. The mock backend can&#39;t create a snapshot, so a successful one is still untested, and the commit message and the decision list say so.</p>
     </div>
     <div class="card card-important" data-file="qase/preferences.e2e.spec.ts">
       <div class="finding-title" id="I6">
@@ -869,6 +880,7 @@ index 37f7c39bb..83e493371 100644
        await preferences.page.getByTestId(&#39;item-edit-busybox&#39;).press(&#39;Enter&#39;);
        await expect(patternRow(&#39;alpine&#39;)).toBeVisible();</code></pre>
       </details>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/df30f79e4"><code>df30f79e4</code></a>: it now also pulls with containerd.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -893,6 +905,7 @@ index 37f7c39bb..83e493371 100644
     <p>This test also &quot;fails as expected&quot; when <code>rdctl</code> fails or the backend ends in <code>ERROR</code>. A later fix of the bug could then go unnoticed.</p>
     <p>The other two are in <code>qase/port-forwarding-and-containers.e2e.spec.ts</code>. Line 308 accepts any banner, such as a failed container listing. Line 325 also accepts a Delete that the app never sent.</p>
     <p>Fix: Check the symptom in a normal test first, such as the state <code>STOPPED</code> or the banner&#39;s text, and leave only the last check in <code>test.fail</code>.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/0d0213500"><code>0d0213500</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/45b299772"><code>45b299772</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/images-and-snapshots.e2e.spec.ts">
       <div class="finding-title" id="S2">
@@ -966,6 +979,7 @@ index 37f7c39bb..83e493371 100644
   test(&#39;restoring a snapshot brings back the settings and the images&#39;, async() =&gt; {
     const preferences = await openPreferences();</code></pre>
     <p>Fix: Check <code>docker images</code> here, as line 203 does. Elsewhere, wait for something that happens after the app has handled the answer.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/0d0213500"><code>0d0213500</code></a>, <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/df30f79e4"><code>df30f79e4</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5094fae6e"><code>5094fae6e</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/port-forwarding-and-containers.e2e.spec.ts">
       <div class="finding-title" id="S3">
@@ -985,6 +999,7 @@ index 37f7c39bb..83e493371 100644
     // https://app.qase.io/case/RD-184</code></pre>
     <p>RD-184 requires the shortened digest with moby. Only RD-185 allows a name without one. If moby stopped showing it, this test would be skipped.</p>
     <p>Fix: Skip only with containerd, and expect <code>/sha256:[0-9a-f]{3}\.\.[0-9a-f]{3}$/</code> otherwise.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/45b299772"><code>45b299772</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/preferences.e2e.spec.ts">
       <div class="finding-title" id="S4">
@@ -1011,6 +1026,7 @@ index 37f7c39bb..83e493371 100644
   test(&#39;the mount type and the 9p options are saved&#39;, async() =&gt; {</code></pre>
     <p>All four settings always have the same value. With &quot;Automatically start at login&quot; and &quot;Start in the background&quot; swapped in the app, the test still passed in the Linux VM.</p>
     <p>Fix: Give the settings different values in at least one pass.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/1931f3804"><code>1931f3804</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/image-scan-and-extensions.e2e.spec.ts">
       <div class="finding-title" id="S5">
@@ -1045,6 +1061,7 @@ index 37f7c39bb..83e493371 100644
       };
       (dialog as any).showOpenDialog = (...args: any[]) =&gt; {</code></pre>
     <p>Fix: Save <code>messageBoxes</code> before the loop, and expect the same list after it.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/045456d01"><code>045456d01</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/reset-and-snapshot-dialogs.e2e.spec.ts">
       <div class="finding-title" id="S6">
@@ -1076,6 +1093,7 @@ index 37f7c39bb..83e493371 100644
 });
 </code></pre>
     <p>Fix: Replace <code>shell.openPath</code> with a stub that returns an empty string, click the link, and check the path.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/5094fae6e"><code>5094fae6e</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/preferences.e2e.spec.ts">
       <div class="finding-title" id="S7">
@@ -1111,6 +1129,7 @@ index 37f7c39bb..83e493371 100644
       await fs.promises.writeFile(tempName, targetContents, &#39;utf-8&#39;);
       await fs.promises.rename(tempName, path);</code></pre>
     <p>Fix: Treat a missing file as empty.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/1931f3804"><code>1931f3804</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/reset-and-snapshot-dialogs.e2e.spec.ts">
       <div class="finding-title" id="S8">
@@ -1144,6 +1163,7 @@ test.describe.serial(&#39;Kubernetes reset and Snapshots page&#39;, () =&gt; {
 			deleteLocalRDAppData = false
 		} else {</code></pre>
     <p>Fix: In the Windows port, put the marker in <code>cache/k3s</code> and check <code>appHome</code> only on the other platforms.</p>
+    <p><strong>Outcome:</strong> declined for now: the fix waits for the Windows port, when a run can confirm it.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/sudo-prompt-and-engine-switch.e2e.spec.ts">
       <div class="finding-title" id="S9">
@@ -1163,6 +1183,7 @@ test.describe.serial(&#39;Kubernetes reset and Snapshots page&#39;, () =&gt; {
     // &quot;#/SudoPrompt&quot;.</code></pre>
     <p>Step 10 of RD-51 removes the wrong links. The spec leaves <code>docker-buildx</code> linked to an empty file, and it doesn&#39;t delete its temporary directory. It is the last file in the directory today, so this affects only a later spec or a runner that is used again.</p>
     <p>Fix: Remove both links and <code>tempDir</code> after <code>teardown()</code>, in a <code>finally</code> block.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/3cfe56eda"><code>3cfe56eda</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/preferences.e2e.spec.ts">
       <div class="finding-title" id="S10">
@@ -1182,6 +1203,7 @@ async function launch(testInfo: TestInfo, logVariant: string) {
   // The mock backend can&#39;t pick a default version from its empty list, and Apply</code></pre>
     <p>Any non-empty value turns the guard off, in all nine specs. A developer would have to set <code>CI</code> to <code>false</code> or <code>0</code> and start <code>yarn test:e2e:qase</code>, so this is unlikely, but it would delete their data.</p>
     <p>Fix: Compare with <code>&#39;true&#39;</code>, which GitHub sets, in the shared file from S11.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/d02674d3e"><code>d02674d3e</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="qase/preferences.e2e.spec.ts">
       <div class="finding-title" id="S11">
@@ -1205,6 +1227,7 @@ async function openPreferences(): Promise&lt;PreferencesPage&gt; {
 </code></pre>
     <p><code>clickAndWait</code> is identical in five specs, and <code>sudo-prompt-and-engine-switch</code> has it inline. The message box stub is in three specs, with a variant in a fourth. <code>snapshotCard</code> is in three. <code>seedSnapshot</code>, <code>setAllowedImages</code> and <code>closeDialog</code> are in two each. When a click fails, <code>clickAndWait</code> also drops the error, so the report shows only a missing event.</p>
     <p>Fix: Move them to <code>qase/utils.ts</code> in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/dbd8b46df"><code>dbd8b46df</code></a>, so that every branch has them. Add a function that removes snapshots and the lock, resets the app and reopens the logs, which would also have prevented I1.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/d02674d3e"><code>d02674d3e</code></a>: the helpers are in <code>qase/utils.ts</code>.</p>
     </div>
     <div class="card card-suggestion" data-file=".github/workflows/qase-e2e.yaml">
       <div class="finding-title" id="S12">
@@ -1236,6 +1259,7 @@ on:
         description: Platforms to run
         default: &#39;linux mac win&#39;</code></pre>
     <p>Fix: Use <code>reset-and-snapshot-dialogs</code> and <code>../qase/reset-and-snapshots</code>.</p>
+    <p><strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/d02674d3e"><code>d02674d3e</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/109eb6595"><code>109eb6595</code></a>.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -1243,8 +1267,8 @@ on:
     <div class="card card-design">
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
-      <li><strong>Each spec decides on its own how to start</strong> (in-scope). Six specs do a factory reset first and three don&#39;t. I1 is the one that breaks. The four specs with only a mock backend passed one after another in the VM. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
-      <li><strong>Nothing maps the steps of a case to its tests</strong> (future). I3, I5 and I6 are all steps that a header claims and no test makes. The list of decisions for each case is the place to name the steps that were left out. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>Each spec decides on its own how to start</strong> (in-scope). Six specs do a factory reset first and three don&#39;t. I1 is the one that breaks. The four specs with only a mock backend passed one after another in the VM. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/d02674d3e"><code>d02674d3e</code></a>: <code>resetData()</code> in <code>qase/utils.ts</code> does the same reset for every spec.</li>
+      <li><strong>Nothing maps the steps of a case to its tests</strong> (future). I3, I5 and I6 are all steps that a header claims and no test makes. The list of decisions for each case is the place to name the steps that were left out. <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <strong>Outcome:</strong> fixed: the notes in the decision list for all QASE cases now name each step without a test.</li>
     </ul>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
