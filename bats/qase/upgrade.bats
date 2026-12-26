@@ -39,6 +39,10 @@ local_setup() {
     RELEASE_IMAGE_FILE="$BATS_FILE_TMPDIR/release-image"
     RELEASE_ALPINE_FILE="$BATS_FILE_TMPDIR/release-alpine-version"
     WORKLOAD_IDS_FILE="$BATS_FILE_TMPDIR/workload-ids"
+    KUBERNETES_VERSION_FILE="$BATS_FILE_TMPDIR/kubernetes-version"
+    if [[ -e $KUBERNETES_VERSION_FILE ]]; then
+        RD_KUBERNETES_VERSION=$(<"$KUBERNETES_VERSION_FILE")
+    fi
 
     DOCKER_CONFIG_FILE="$USERPROFILE/.docker/config.json"
     NODE_PORT=30080
@@ -177,6 +181,20 @@ workload_ids() {
     run -0 rdctl version
     refute_output "$(<"$NEW_VERSION_FILE")"
     trace "release: $output, build under test: $(<"$NEW_VERSION_FILE")"
+}
+
+# On Windows a new installation can pick its Kubernetes version before it has
+# downloaded the current list of versions. If the requested version is missing
+# from the list in the release, it then starts its oldest version instead.
+@test 'choose a Kubernetes version from the list in the release' {
+    run -0 jq --raw-output '.versions[] | ltrimstr("v") | sub("[+].*"; "")' "$PATH_RESOURCES/k3s-versions.json"
+    assert_output
+    if ! grep --quiet --line-regexp --fixed-strings "$RD_KUBERNETES_VERSION" <<<"$output"; then
+        run -0 sort --version-sort <<<"$output"
+        assert_output
+        echo "${lines[-1]}" >"$KUBERNETES_VERSION_FILE"
+        trace "using Kubernetes ${lines[-1]} instead of $RD_KUBERNETES_VERSION"
+    fi
 }
 
 @test 'start the release' {
