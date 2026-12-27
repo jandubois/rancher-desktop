@@ -150,6 +150,20 @@ create_node_port_service() { # <name> <node port>
     assert_answers_only_on_localhost 8092
 }
 
+# containers/published-ports.bats checks this without Kubernetes.
+@test 'a container port published on localhost answers only there' {
+    if ! installed_for_all_users; then
+        skip "The previous test checks an installation for the current user"
+    fi
+    require_host_ip
+    run_nginx localhost-port 127.0.0.1:8091:80
+    assert_nginx_answers 127.0.0.1 8091
+    # With Kubernetes, the guest agent also looks for published ports in the
+    # iptables rules, every 3 seconds. Give it time to find this one.
+    sleep 10
+    assert_connection_refused "$HOST_IP" 8091
+}
+
 # https://app.qase.io/case/RD-85
 @test 'localhostOnly restricts NodePort services to localhost' {
     if ! installed_for_all_users; then
