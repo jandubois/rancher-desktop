@@ -244,6 +244,13 @@ jobs:
         sudo DEBIAN_FRONTEND=noninteractive
         apt-get install coreutils
 
+    - name: "Linux: Install p11tool for the VPN test"
+      # Rancher Desktop uses p11tool to read the host's trust store.
+      if: runner.os == 'Linux' && contains(matrix.name, 'qase/vpn')
+      run: >-
+        sudo DEBIAN_FRONTEND=noninteractive
+        apt-get install --yes gnutls-bin
+
     - name: "macOS: Install prerequisites"
       if: runner.os == 'macOS'
       # A stalled brew install would otherwise hold the job until the job's
@@ -339,6 +346,33 @@ jobs:
         bestEffortDnsParsing=true
         hostAddressLoopback=true
         "@
+
+    - name: Set up Go for the VPN test
+      if: contains(matrix.name, 'qase/vpn')
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: bats/qase/test-vpn/go.mod
+        cache-dependency-path: bats/qase/test-vpn/go.sum
+
+    - name: Build test-vpn
+      if: contains(matrix.name, 'qase/vpn')
+      shell: bash
+      run: go build -C bats/qase/test-vpn .
+      env:
+        GOWORK: 'off'
+
+    - name: "Windows: Download wintun.dll for the VPN test"
+      if: runner.os == 'Windows' && contains(matrix.name, 'qase/vpn')
+      shell: pwsh
+      run: |
+        $zip = Join-Path $env:RUNNER_TEMP 'wintun.zip'
+        Invoke-WebRequest -Uri https://www.wintun.net/builds/wintun-0.14.1.zip -OutFile $zip
+        $hash = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash
+        if ($hash -ne '07c256185d6ee3652e09fa55c0b673e2624b565e02c4b9091c79ca7d2f24ef51') {
+          throw "wintun.zip has the wrong SHA-256 hash $hash"
+        }
+        Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP
+        Copy-Item (Join-Path $env:RUNNER_TEMP 'wintun/bin/amd64/wintun.dll') bats/qase/test-vpn/
 
     - name: Set log directory
       shell: bash
