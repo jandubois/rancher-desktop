@@ -9,7 +9,7 @@ import { closeWindow, getSettings, isCI, openWindow, resetData } from './utils';
 import { NavPage } from '@/e2e/pages/nav-page';
 import { PreferencesPage } from '@/e2e/pages/preferences';
 import { createDefaultSettings, setUserProfile, startRancherDesktop, teardown, tool } from '@/e2e/utils/TestUtils';
-import { CURRENT_SETTINGS_VERSION, Settings } from '@pkg/config/settings';
+import { CURRENT_SETTINGS_VERSION, MountType, Settings, VMType } from '@pkg/config/settings';
 import { START_LINE } from '@pkg/integrations/manageLinesInFile';
 import { spawnFile } from '@pkg/utils/childProcess';
 import paths from '@pkg/utils/paths';
@@ -19,8 +19,7 @@ import type { ElectronApplication, Locator, Page, TestInfo } from '@playwright/t
 
 /**
  * Replaces the UI checks of the manual QASE cases RD-20, RD-23 to RD-26, RD-29,
- * RD-31, RD-32, RD-64 to RD-68, RD-71, RD-74, RD-75, RD-159, RD-160, RD-162 and
- * RD-188.
+ * RD-31, RD-32, RD-64 to RD-68, RD-71, RD-74, RD-75, RD-159 to RD-162 and RD-188.
  * The tests check that each control changes its setting.  The mock backend
  * ignores the settings, so tests in bats/tests check what they do to the VM.
  * kubernetes-version-and-image-pull.e2e.spec.ts checks how the Images page shows
@@ -279,6 +278,32 @@ test.describe('Preferences', () => {
       await expect(virtualMachine.qemu).toBeChecked();
     }
     await closePreferences(preferences, 'Cancel');
+  });
+
+  // https://app.qase.io/case/RD-161
+  test('virtiofs shows a warning until VZ is selected', async() => {
+    test.skip(os.platform() !== 'darwin', 'Only macOS has VZ');
+
+    await tool('rdctl', 'set', '--virtual-machine.type=qemu', '--virtual-machine.mount.type=reverse-sshfs');
+
+    const preferences = await openPreferences();
+    const { virtualMachine } = preferences;
+    const warning = virtualMachine.mountType.getByText('The option requires');
+
+    await virtualMachine.nav.click();
+    await virtualMachine.tabVolumes.click();
+    await expect(virtualMachine.reverseSshFs).toBeChecked();
+    await expect(warning).toBeHidden();
+    await selectRadio(virtualMachine.virtiofs);
+    await expect(warning).toBeVisible();
+    await expect(virtualMachine.mountType.getByRole('link', { name: 'vz', exact: true })).toBeVisible();
+
+    await virtualMachine.tabEmulation.click();
+    await selectRadio(virtualMachine.vz);
+    await virtualMachine.tabVolumes.click();
+    await expect(virtualMachine.virtiofs).toBeChecked();
+    await expect(warning).toBeHidden();
+    await applyAndExpect(preferences, { virtualMachine: { type: VMType.VZ, mount: { type: MountType.VIRTIOFS } } });
   });
 
   test.describe.serial('Allowed Images', () => {

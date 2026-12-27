@@ -1,13 +1,11 @@
 load '../tests/helpers/load'
 
 # Replaces the parts of the manual QASE cases RD-13, RD-14, RD-173, RD-174
-# and RD-177 to RD-181 that check containers, images, locked settings and the
-# backend lock. The Playwright tests in qase/ check the dialogs and pages.
+# and RD-177 to RD-181 that check containers, images, profiles and the backend
+# lock. The Playwright tests in qase/ check the dialogs and pages.
 # snapshots/create-use-snapshot.bats checks that a restore brings back a setting
 # and a pod. These steps don't have a test:
-# - RD-14: with containerd, the reset also deletes the images in the k8s.io
-#   namespace.
-# - RD-179: the settings in a snapshot win over a defaults profile.
+# - RD-179: put allowed images in the defaults profile.
 # - RD-180 and RD-181: after the failure, change settings and deploy to
 #   Kubernetes.
 
@@ -27,6 +25,10 @@ local_teardown_file() {
 assert_container_data() {
     run -0 ctrctl exec restart-always cat /marker
     assert_output "kept"
+}
+
+list_kubernetes_images() {
+    CONTAINERD_NAMESPACE=k8s.io nerdctl images --format '{{.Repository}}'
 }
 
 assert_only_restart_always_is_running() {
@@ -113,6 +115,14 @@ assert_create_without_settings_fails() {
 
 # https://app.qase.io/case/RD-14
 @test 'resetting the VM deletes images and containers' {
+    # With moby, Kubernetes shares the images of the container engine.
+    if using_containerd; then
+        # K3s doesn't use this image, so it won't pull it again after the reset.
+        CONTAINERD_NAMESPACE=k8s.io nerdctl pull --quiet "$IMAGE_ALPINE"
+        run -0 list_kubernetes_images
+        assert_line "$IMAGE_ALPINE"
+    fi
+
     rdctl reset --vm
     wait_for_startup
 
@@ -121,6 +131,10 @@ assert_create_without_settings_fails() {
     # Use refute_output, because refute_line fails when the list is empty.
     run -0 ctrctl ps --all --format '{{.Names}}'
     refute_output --partial restart-
+    if using_containerd; then
+        run -0 list_kubernetes_images
+        refute_output --partial "$IMAGE_ALPINE"
+    fi
 }
 
 # https://app.qase.io/case/RD-177
@@ -148,13 +162,18 @@ assert_create_without_settings_fails() {
 }
 
 # https://app.qase.io/case/RD-179
-@test 'create a locked profile that differs from the snapshot' {
+@test 'create profiles that differ from the snapshot' {
+    PROFILE_TYPE=$PROFILE_DEFAULTS
+    create_profile
+    add_profile_int version 10
+    add_profile_bool application.hideNotificationIcon true
+
     PROFILE_TYPE=$PROFILE_LOCKED
     create_profile
     add_profile_int version 10
     add_profile_bool kubernetes.options.traefik false
     # A later test deletes settings.json while the app is running. The app then
-    # goes back to its defaults, except for locked settings.
+    # goes back to its defaults, except for the settings in the profiles.
     add_profile_string containerEngine.name "$RD_CONTAINER_ENGINE"
     add_profile_string kubernetes.version "$RD_KUBERNETES_VERSION"
 }
@@ -181,14 +200,16 @@ assert_create_without_settings_fails() {
 }
 
 # https://app.qase.io/case/RD-179
-@test 'the locked profile overrides the restored settings' {
+@test 'only the locked profile overrides the restored settings' {
     run -0 get_setting .kubernetes.options.traefik
     assert_output false
 
-    # The profile didn't exist yet during the first restore.
+    # The profiles didn't exist yet during the first restore.
     rdctl snapshot restore "$SNAPSHOT"
     wait_for_startup
     run -0 get_setting .kubernetes.options.traefik
+    assert_output false
+    run -0 get_setting .application.hideNotificationIcon
     assert_output false
 }
 
@@ -202,6 +223,15 @@ assert_create_without_settings_fails() {
     wait_for_startup
     try assert_only_restart_always_is_running
     assert_container_data
+}
+
+# https://app.qase.io/case/RD-179
+@test 'the defaults profile applies without a settings file' {
+    # The failed create has restarted the backend without settings.json, so true
+    # can only come from the defaults profile. This shows that the app reads the
+    # profile, and that the restore test above got false from the snapshot.
+    run -0 get_setting .application.hideNotificationIcon
+    assert_output true
 }
 
 # https://app.qase.io/case/RD-180

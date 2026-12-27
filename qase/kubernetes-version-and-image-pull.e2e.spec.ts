@@ -1,22 +1,27 @@
+import fs from 'fs';
+import path from 'path';
+
 import { expect, test } from '@playwright/test';
 
 import {
-  answerMessageBox, cancelWaitTime, clickAndWait, getBackendState, getMessageBox, getSettings, isCI, openWindow, resetData,
-  restartTimeout,
+  answerMessageBox, cancelWaitTime, clickAndWait, closeWindow, getBackendState, getMessageBox, getSettings, isCI, openWindow,
+  resetData, restartTimeout,
 } from './utils';
 
 import { NavPage } from '@/e2e/pages/nav-page';
 import { PreferencesPage } from '@/e2e/pages/preferences';
 import { kubectl, startSlowerDesktop, teardown, tool } from '@/e2e/utils/TestUtils';
 import { ContainerEngine, CURRENT_SETTINGS_VERSION } from '@pkg/config/settings';
+import paths from '@pkg/utils/paths';
 
 import type { ElectronApplication, Locator, Page } from '@playwright/test';
 
 /**
- * Replaces the UI checks of the manual QASE cases RD-9, RD-10 and RD-64
+ * Replaces the UI checks of the manual QASE cases RD-9, RD-10, RD-49 and RD-64
  * to RD-66 that need a real backend.  bats/tests/k8s/up-downgrade-k8s.bats checks
- * what a version change does to workloads and images, and
- * bats/tests/containers/allowed-images.bats checks which pulls are refused.
+ * what a version change does to workloads and images, bats/qase/offline.bats checks
+ * what else works offline, and bats/tests/containers/allowed-images.bats checks
+ * which pulls are refused.
  */
 
 const lowVersion = '1.32.7';
@@ -31,13 +36,20 @@ let navPage: NavPage;
 test.skip(!isCI, 'These tests delete all Rancher Desktop data, so they only run in CI.');
 
 test.describe.serial('Kubernetes version and image pulls', () => {
-  /** Open the Preferences window, and select a Kubernetes version. */
-  async function selectVersion(before: string, after: string): Promise<{ window: Page, applyButton: Locator }> {
+  /** Open the Preferences window, and find the list of Kubernetes versions. */
+  async function openVersionList(): Promise<{ window: Page, select: Locator }> {
     const window = await openWindow(electronApp, 'preferences', navPage.preferencesButton);
     const { kubernetes } = new PreferencesPage(window);
-    const select = kubernetes.kubernetesVersion.locator('select');
 
     await kubernetes.nav.click();
+
+    return { window, select: kubernetes.kubernetesVersion.locator('select') };
+  }
+
+  /** Open the Preferences window, and select a Kubernetes version. */
+  async function selectVersion(before: string, after: string): Promise<{ window: Page, applyButton: Locator }> {
+    const { window, select } = await openVersionList();
+
     await expect(select).toHaveValue(before);
     await select.selectOption(after);
 
@@ -127,6 +139,42 @@ test.describe.serial('Kubernetes version and image pulls', () => {
     await answerMessageBox(electronApp, 'Apply and reset');
     await clickAndWait(applyButton, window.waitForEvent('close'));
     await waitForKubernetes(lowVersion);
+  });
+
+  // https://app.qase.io/case/RD-49
+  test('the version list has only the cached versions while offline', async() => {
+    const cachedVersions = fs.readdirSync(path.join(paths.cache, 'k3s'))
+      .flatMap(name => /^v(.+)\+k3s\d+$/.exec(name)?.[1] ?? [])
+      .sort();
+    const expectStatus = (status: 'online' | 'offline') =>
+      expect(page.locator('.networkStatusInfo .item-value')).toHaveText(status, { timeout: 60_000 });
+    const setProxy = async(config: { mode?: 'system', proxyRules?: string }, status: 'online' | 'offline') => {
+      await electronApp.evaluate(async({ session }, config) => {
+        await session.defaultSession.setProxy(config);
+        await session.defaultSession.closeAllConnections();
+      }, config);
+      await expectStatus(status);
+    };
+    const expectVersions = async(check: (versions: string[]) => void) => {
+      const { window, select } = await openVersionList();
+
+      await expect(async() => {
+        check(await select.locator('option').evaluateAll(options => options.map(option => (option as HTMLOptionElement).value)));
+      }).toPass({ timeout: 30_000 });
+      await closeWindow(window, 'Cancel');
+    };
+
+    // The earlier tests have downloaded both versions.
+    expect(cachedVersions).toEqual(expect.arrayContaining([lowVersion, highVersion]));
+    // A single failed connectivity check also shortens the list.
+    await expectStatus('online');
+    await expectVersions(versions => expect(versions.length).toBeGreaterThan(cachedVersions.length));
+
+    // This proxy doesn't exist, so the app's CONNECTED_TO_INTERNET check fails.
+    await setProxy({ proxyRules: '127.0.0.1:1' }, 'offline');
+    await expectVersions(versions => expect(versions.sort()).toEqual(cachedVersions));
+
+    await setProxy({ mode: 'system' }, 'online');
   });
 
   // moby shows the message from the proxy that refuses the pull.  nerdctl sends only
