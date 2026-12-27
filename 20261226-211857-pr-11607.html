@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Review: 20261226-211857-pr-11607</title>
+  <style>
+code[class*=language-],pre[class*=language-]{color:#ccc;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:1em;margin:.5em 0;overflow:auto}:not(pre)>code[class*=language-],pre[class*=language-]{background:#2d2d2d}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.token.block-comment,.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#999}.token.punctuation{color:#ccc}.token.attr-name,.token.deleted,.token.namespace,.token.tag{color:#e2777a}.token.function-name{color:#6196cc}.token.boolean,.token.function,.token.number{color:#f08d49}.token.class-name,.token.constant,.token.property,.token.symbol{color:#f8c555}.token.atrule,.token.builtin,.token.important,.token.keyword,.token.selector{color:#cc99cd}.token.attr-value,.token.char,.token.regex,.token.string,.token.variable{color:#7ec699}.token.entity,.token.operator,.token.url{color:#67cdcc}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.token.inserted{color:green}
+  </style>
+  <style>
+/* Deep Review — canonical stylesheet
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Edit this file to change the look of all future reviews.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #1f2937;
+  background: #f8f9fb;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+main { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111827; }
+h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: 1rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.4rem; }
+h3 { font-size: 1.1rem; margin-top: 1.5rem; margin-bottom: 0.8rem; }
+hr { border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0; }
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: #f3f4f6; padding: 0.15em 0.35em; border-radius: 4px; }
+
+/* Code blocks — override Prism defaults */
+pre { margin: 0 !important; border-radius: 0 0 8px 8px !important; }
+pre[class*="language-"] { font-size: 0.78rem; line-height: 1.3; }
+pre code { background: none; padding: 0; }
+
+/* Report metadata table */
+.meta-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.meta-table td { padding: 0.35rem 0.6rem; border: 1px solid #e5e7eb; vertical-align: top; }
+.meta-table td:first-child { font-weight: 600; width: 140px; background: #f9fafb; white-space: nowrap; }
+
+/* Cards — every section and finding lives in a card */
+.card { border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; }
+.card-neutral { background: #f1f3f5; border: 1px solid #d5d9e0; }
+.card-critical { background: #ffeef0; border: 1px solid #f5c6cb; }
+.card-important { background: #fff0e0; border: 1px solid #f5d9a8; }
+.card-suggestion { background: #f0f6ff; border: 1px solid #c7d9f5; }
+.card-design { background: #f0faf4; border: 1px solid #b7e4c7; }
+
+/* Severity section headings — colored to match their cards */
+.section-critical { color: #9b1c1c; }
+.section-important { color: #92400e; }
+.section-suggestion { color: #1e40af; }
+.section-design { color: #065f46; }
+
+/* Agent attribution pills */
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.15em 0.55em; border-radius: 999px; margin-right: 0.3em; vertical-align: middle; letter-spacing: 0.01em; }
+.pill-claude { background: #e9d5ff; color: #6b21a8; }
+.pill-codex { background: #d1fae5; color: #065f46; }
+.pill-gemini { background: #ffe4e6; color: #9f1239; }
+.pill-qwen { background: #fed7aa; color: #9a3412; }
+.pill-gemma { background: #fef9c3; color: #854d0e; }
+.pill-glm { background: #cffafe; color: #155e75; }
+.pill-consolidator { background: #e5e7eb; color: #374151; }
+
+/* Finding titles */
+.finding-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; line-height: 1.4; }
+.finding-num { font-weight: 800; }
+.pass-tag, .title-note { font-weight: 400; color: #6b7280; }
+
+/* Code file header — dark bar above each source code block.
+ * The filename is a GitHub permalink to the displayed line range.
+ * Text color is light gray (#adbac7) for the bar, green (#7ee787)
+ * for the hyperlink — matching GitHub's dark-mode file header. */
+.code-file-header { background: #2d333b; color: #adbac7; font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace; font-size: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 8px 8px 0 0; margin-top: 0.8rem; }
+.code-file-header a { color: #7ee787; }
+.code-file-header a:hover { text-decoration: underline; }
+
+/* Line numbers (CSS counters) and line highlighting */
+.code-line { display: block; }
+.code-line::before {
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  width: 3em;
+  margin-right: 0.8em;
+  padding-right: 0.5em;
+  text-align: right;
+  color: #636e7b;
+  border-right: 1px solid #3d4556;
+  user-select: none;
+}
+.line-hl { background: rgba(255, 199, 0, 0.18); }
+
+/* Pilcrow anchor links — hidden until parent is hovered */
+.pilcrow { color: #d1d5db; text-decoration: none; font-weight: 400; margin-left: 0.4em; opacity: 0; transition: opacity 0.15s; }
+h2:hover .pilcrow, h3:hover .pilcrow, .finding-title:hover .pilcrow { opacity: 1; }
+.pilcrow:hover { color: #6b7280; text-decoration: none; }
+
+/* Tables written directly in a section body. parseTable classes only the
+ * Retro and Summary tables, so every other one arrives unclassed. */
+table:not([class]) { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+table:not([class]) th, table:not([class]) td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+table:not([class]) th { background: #f3f4f6; font-weight: 600; }
+table:not([class]) tr:nth-child(even) { background: #f9fafb; }
+/* A long path or job name offers no break of its own, so one cell can push
+ * the whole page into a horizontal scroll. Let those tokens wrap. */
+table:not([class]) code { overflow-wrap: anywhere; }
+
+/* Collapsible folds, for the bulk detail a report keeps out of the way */
+details { margin: 0.8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* Agent retro summary table */
+.retro-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; table-layout: fixed; }
+.retro-table th, .retro-table td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; }
+.retro-table th { background: #f3f4f6; font-weight: 600; }
+.retro-table tr:nth-child(even) { background: #f9fafb; }
+
+/* Supply-chain Summary table — first column gets breathing room,
+ * numeric middle columns center, header keeps its label on one line. */
+.summary-table { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-size: 0.92rem; }
+.summary-table th, .summary-table td {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  vertical-align: top;
+  text-align: left;
+}
+.summary-table th { background: rgba(255, 255, 255, 0.65); font-weight: 600; white-space: nowrap; }
+.summary-table td:first-child { min-width: 11rem; white-space: nowrap; }
+.summary-table th:not(:first-child):not(:last-child),
+.summary-table td:not(:first-child):not(:last-child) { text-align: center; }
+
+/* Lists and paragraphs inside cards */
+.card ul, .card ol { margin: 0.4rem 0; padding-left: 1.5rem; }
+.card li { margin-bottom: 0.3rem; }
+.card p { margin: 0.5rem 0; }
+.card p:first-child { margin-top: 0; }
+
+/* Supply-chain issue rows — used by issueList for bullets that
+ * uniformly start with a `file:line` reference. The location renders
+ * in a dark bar above the description so the eye picks up the path
+ * separately from the prose. */
+.issue-list { margin: 0.6rem 0; }
+.issue-row {
+  margin-bottom: 0.7rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+}
+.issue-loc {
+  background: #2d333b;
+  color: #adbac7;
+  padding: 0.3rem 0.7rem;
+  font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+.issue-loc a { color: #7ee787; text-decoration: none; }
+.issue-loc a:hover { text-decoration: underline; }
+.issue-loc code { background: none; padding: 0; color: inherit; font-size: 1em; }
+.issue-desc { padding: 0.55rem 0.8rem; }
+.issue-desc code { font-size: 0.85em; }
+
+/* Verdict highlight in metadata table */
+.verdict { font-weight: 700; }
+
+/* GitHub reference tooltips — shown on hover for #N links */
+.gh-tooltip {
+  position: absolute;
+  background: #1f2328;
+  color: #e6edf3;
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  max-width: 380px;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.gh-tooltip-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  margin-right: 0.4em;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.gh-state-open { background: #238636; color: #fff; }
+.gh-state-closed { background: #848d97; color: #fff; }
+.gh-state-merged { background: #8957e5; color: #fff; }
+.gh-tooltip-title { vertical-align: baseline; }
+
+/* Mobile */
+@media (max-width: 640px) {
+  body { padding: 1rem 0.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  pre code { font-size: 0.72rem; }
+}
+
+/* Reproducers and patches, collapsed so a long block keeps the next finding on screen */
+details.fold { margin: 0.8rem 0; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+details.fold > summary { cursor: pointer; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #57606a; background: #f6f8fa; user-select: none; }
+details.fold > summary:hover { background: #eef1f4; }
+details.fold[open] > summary { border-bottom: 1px solid #d0d7de; }
+details.fold pre { border-radius: 0 !important; }
+details.fold .code-file-header { margin-top: 0; border-radius: 0; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Deep Review: 20261226-211857-pr-11607</h1>
+
+    <table class="meta-table">
+      <tr><td>Date</td><td>2026-12-26 21:18</td></tr>
+      <tr><td>Repo</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop">rancher-sandbox/rancher-desktop</a></td></tr>
+      <tr><td>Round</td><td>1 (of target)</td></tr>
+      <tr><td>Author</td><td><a href="https://github.com/jandubois">@jandubois</a></td></tr>
+      <tr><td>PR</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/pull/11607" class="gh-ref" data-title="Keep the Containers and Volumes pages up to date" data-state="open" data-type="pr">#11607</a> — Keep the Containers and Volumes pages up to date</td></tr>
+      <tr><td>Branch</td><td><code>containers-page-stale-list</code></td></tr>
+      <tr><td>Commits</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/bab1f61d3"><code>bab1f61d3</code></a> Stop the Containers and Volumes pages from subscribing after they close<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/1b046800f"><code>1b046800f</code></a> Don&#39;t show containers or volumes from the previous namespace<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/c13ae3d59"><code>c13ae3d59</code></a> Refresh the Containers page when a containerd container changes state</td></tr>
+      <tr><td>Review SHA</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211"><code>c13ae3d59f5c4c8b20735eb8f6e3b160997f5211</code></a></td></tr>
+      <tr><td>Reviewers</td><td><span class="pill pill-claude">Claude Opus 5.6</span> (effort: high), <span class="pill pill-codex">Codex GPT 6.3 Astra</span> (effort: high), <span class="pill pill-gemini">Gemini 3.1 Pro</span> (effort: default), <span class="pill pill-gemini">Gemini 3.5 Flash</span> (effort: default)</td></tr>
+      <tr><td>Verdict</td><td><span class="verdict">Merge with fixes</span> &mdash; the approach works, but a page now cancels the retry that used to correct a list from the previous namespace</td></tr>
+      <tr><td>Human review</td><td><strong>Report triage</strong> — the PR changes two renderer pages, their store and the specs</td></tr>
+      <tr><td>Wall-clock time</td><td><code>14 min 6 s</code></td></tr>
+    </table>
+
+    <hr>
+
+    <hr>
+    <h2 id="executive-summary">Executive Summary <a href="#executive-summary" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The PR fixes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/10718" class="gh-ref" data-title="UI: Containers: containerd: state not reflected" data-state="open" data-type="issue">#10718</a> and keeps late lists from replacing newer ones. But the page now cancels a retry that used to hide a race. If the user selects a namespace and quickly opens the other page, that page can keep listing the old namespace, while Delete acts on the new one. Refreshing on exit can also briefly show an error when a <code>--rm</code> container ends. The other important findings are two test gaps and an outdated comment.</p>
+    </div>
+    <hr>
+    <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-critical">
+    <p>None.</p>
+    </div>
+    <hr>
+    <h2 id="important-issues" class="section-important">Important Issues <a href="#important-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-important" data-file="pkg/rancher-desktop/pages/Containers.vue">
+      <div class="finding-title" id="I1">
+        <span class="finding-num">I1.</span> A page opened right after a namespace change can keep listing the old namespace <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/Containers.vue#L379-L392">pkg/rancher-desktop/pages/Containers.vue</a></div>
+      <pre data-start="379" data-line="384-387"><code class="language-js">      try {
+        if (!window.ddClient || !this.isK8sReady || !this.settings) {
+          this.subscribeTimer = setTimeout(() =&gt; this.subscribe(), 1_000);
+          return;
+        }
+        await this.$store.dispatch(&#39;container-engine/subscribe&#39;, {
+          type:      &#39;containers&#39;,
+          client:    window.ddClient,
+        });
+      } catch (error) {
+        console.error(&#39;There was a problem subscribing to container events:&#39;, { error });
+      }
+    },
+</code></pre>
+    <p>The settings reply has the new namespace, but <code>subscribe</code> reads the old one from the preferences store. The main process tells the store to fetch the new settings only after <code>rdctl setup</code> has finished (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/background.ts#L189-L190"><code>background.ts:189-190</code></a>). How long that takes is unmeasured.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/background.ts#L184-L195">background.ts</a></div>
+      <pre data-start="184" data-line="189-190"><code class="language-typescript">      Tray.getInstance(cfg).show();
+    }
+    mainEvents.emit(&#39;k8s-check-state&#39;, k8smanager);
+  }
+
+  await runRdctlSetup(newSettings);
+  window.send(&#39;preferences/changed&#39;);
+});
+
+mainEvents.handle(&#39;settings-fetch&#39;, () =&gt; {
+  return Promise.resolve(cfg);
+});</code></pre>
+    <p>At the merge base, the uncancelled retry subscribed again a second later and corrected the list. Now the reply cancels the retry, so the wrong list usually stays until the user reopens the page.</p>
+    <p><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/Volumes.vue#L213-L216"><code>Volumes.vue:213-216</code></a> has the same call. There, deleting <code>data</code> from the old list deletes the new namespace&#39;s <code>data</code>, if it exists.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/Volumes.vue#L208-L221">pkg/rancher-desktop/pages/Volumes.vue</a></div>
+      <pre data-start="208" data-line="213-216"><code class="language-markup">      try {
+        if (!window.ddClient || !this.isK8sReady || !this.settings) {
+          this.subscribeTimer = setTimeout(() =&gt; this.subscribe(), 1_000);
+          return;
+        }
+        await this.$store.dispatch(&#39;container-engine/subscribe&#39;, {
+          type:      &#39;volumes&#39;,
+          client:    window.ddClient,
+        });
+      } catch (error) {
+        console.error(&#39;There was a problem subscribing to container events:&#39;, { error });
+      }
+    },
+    onSettingsRead(_event: unknown, settings: Settings) {</code></pre>
+    <p>The probe passes at the merge base. The details page (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/containers/ContainerInfo.vue#L222"><code>pages/containers/ContainerInfo.vue:222</code></a>) has the same race, but it had it before this PR, so the patch doesn&#39;t change it.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/containers/ContainerInfo.vue#L217-L227">pkg/rancher-desktop/pages/containers/ContainerInfo.vue</a></div>
+      <pre data-start="217" data-line="222"><code class="language-markup">  try {
+    if (!window.ddClient || !isK8sReady.value || !settings.value) {
+      subscribeTimer.value = setTimeout(subscribe, 1_000);
+      return;
+    }
+    await store.dispatch(&#39;container-engine/subscribe&#39;, {
+      type:   &#39;containers&#39;,
+      client: window.ddClient,
+    });
+  } catch (error) {
+    console.error(&#39;There was a problem subscribing to container events:&#39;, { error });</code></pre>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-ts">// Save as pkg/rancher-desktop/pages/__tests__/staleNamespace.spec.ts; needs the installed node_modules. Run:
+// node --experimental-vm-modules node_modules/jest/bin/jest.js pkg/rancher-desktop/pages/__tests__/staleNamespace.spec.ts 2&gt;&amp;1 | grep -E &#39;●|^    [-+] |^Tests:&#39;
+import { EventEmitter } from &#39;node:events&#39;;
+
+import { jest } from &#39;@jest/globals&#39;;
+import { mount } from &#39;@vue/test-utils&#39;;
+import { createStore, mapGetters, mapState } from &#39;vuex&#39;;
+
+import * as containerEngine from &#39;@pkg/store/container-engine&#39;;
+import mockModules from &#39;@pkg/utils/testUtils/mockModules&#39;;
+
+const stub = { template: &#39;&lt;div /&gt;&#39; };
+const ipcRenderer = Object.assign(new EventEmitter(), { send() {}, invoke: () =&gt; Promise.resolve() });
+
+mockModules({
+  &#39;@pkg/components/SortableTable&#39;:  stub,
+  &#39;@pkg/entry/store&#39;:               { mapTypedGetters: mapGetters, mapTypedState: mapState },
+  &#39;@pkg/utils/ipcRenderer&#39;:         { ipcRenderer },
+  &#39;@pkg/utils/deleteConfirmation&#39;:  { showDeleteConfirmation: () =&gt; Promise.resolve(true) },
+  &#39;@rancher/components&#39;:            { BadgeState: stub, Banner: stub },
+  electron:                         { shell: {} },
+});
+
+const { default: Containers } = await import(&#39;@pkg/pages/Containers.vue&#39;);
+const { default: Volumes } = await import(&#39;@pkg/pages/Volumes.vue&#39;);
+const settings = (namespace: string) =&gt; ({ containerEngine: { name: &#39;containerd&#39; }, containers: { namespace } });
+
+afterEach(() =&gt; jest.useRealTimers());
+
+// The user selected `demo` on another page and then opened this one. The main process already has
+// the new setting, but the store gets it only when it has fetched the preferences.
+it.each([
+  [&#39;Containers&#39;, Containers, 100],
+  [&#39;Volumes&#39;, Volumes, 100],
+  [&#39;Volumes (preferences fetched before the page opens)&#39;, Volumes, 0],
+])(&#39;%s: lists the selected namespace&#39;, async(_, page, preferencesDelay) =&gt; {
+  jest.useFakeTimers();
+  const exec = jest.fn((..._args: any[]) =&gt; Promise.resolve({}));
+
+  (window as any).ddClient = {
+    docker: {
+      cli:                 { exec },
+      listNamespaces:      () =&gt; Promise.resolve([&#39;default&#39;, &#39;demo&#39;]),
+      listContainers:      ({ namespace }: any) =&gt; Promise.resolve([{ Id: &#39;data&#39;, Names: [&#39;data&#39;], Image: namespace, State: &#39;exited&#39;, Ports: {} }]),
+      rdListVolumes:       ({ namespace }: any) =&gt; Promise.resolve([{ Name: &#39;data&#39;, Mountpoint: namespace }]),
+      rdSubscribeToEvents: () =&gt; ({ unsubscribe() {} }),
+    },
+  };
+  const store = createStore&lt;any&gt;({
+    modules: {
+      &#39;container-engine&#39;: { namespaced: true, ...containerEngine } as any,
+      preferences:        { state: { initialPreferences: settings(preferencesDelay ? &#39;default&#39; : &#39;demo&#39;) } },
+      k8sManager:         { namespaced: true, getters: { isReady: () =&gt; true } },
+      page:               { namespaced: true, actions: { setHeader() {} } },
+    },
+  });
+  const wrapper = mount(page as any, { global: { plugins: [store], directives: { tooltip: {} } } });
+
+  ipcRenderer.emit(&#39;settings-read&#39;, {}, settings(&#39;demo&#39;));
+  await jest.advanceTimersByTimeAsync(preferencesDelay);
+  store.state.preferences.initialPreferences = settings(&#39;demo&#39;);
+  await jest.advanceTimersByTimeAsync(10_000);
+
+  const row = (wrapper.vm as any).rows[0];
+
+  await (row.deleteVolume ?? row.deleteContainer)();
+  const actual = {
+    selected:    (wrapper.vm as any).namespace,
+    listed:      row.Mountpoint ?? row.imageName,
+    deletedFrom: exec.mock.calls[0][2].namespace,
+  };
+
+  wrapper.unmount();
+  expect(actual).toEqual({ selected: &#39;demo&#39;, listed: &#39;demo&#39;, deletedFrom: &#39;demo&#39; });
+});</code></pre>
+      <pre><code class="language-text">$ node --experimental-vm-modules node_modules/jest/bin/jest.js pkg/rancher-desktop/pages/__tests__/staleNamespace.spec.ts 2&gt;&amp;1 | grep -E &#39;●|^    [-+] |^Tests:&#39;
+  ● Containers: lists the selected namespace
+    - Expected  - 1
+    + Received  + 1
+    -   &quot;listed&quot;: &quot;demo&quot;,
+    +   &quot;listed&quot;: &quot;default&quot;,
+  ● Volumes: lists the selected namespace
+    - Expected  - 1
+    + Received  + 1
+    -   &quot;listed&quot;: &quot;demo&quot;,
+    +   &quot;listed&quot;: &quot;default&quot;,
+Tests:       2 failed, 1 passed, 3 total</code></pre>
+      </details>
+    <p>Fix: subscribe to the namespace from the page&#39;s own copy of the settings, on both pages.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/pkg/rancher-desktop/pages/Containers.vue b/pkg/rancher-desktop/pages/Containers.vue
+index 9a36bcabf..9ec3c7207 100644
+--- a/pkg/rancher-desktop/pages/Containers.vue
++++ b/pkg/rancher-desktop/pages/Containers.vue
+@@ -384,6 +384,8 @@ export default defineComponent({
+         await this.$store.dispatch(&#39;container-engine/subscribe&#39;, {
+           type:      &#39;containers&#39;,
+           client:    window.ddClient,
++          // After a change, the store gets the new settings later than this page.
++          namespace: this.settings.containers?.namespace,
+         });
+       } catch (error) {
+         console.error(&#39;There was a problem subscribing to container events:&#39;, { error });
+diff --git a/pkg/rancher-desktop/pages/Volumes.vue b/pkg/rancher-desktop/pages/Volumes.vue
+index c6f22ea7a..d8f84dab6 100644
+--- a/pkg/rancher-desktop/pages/Volumes.vue
++++ b/pkg/rancher-desktop/pages/Volumes.vue
+@@ -213,6 +213,8 @@ export default defineComponent({
+         await this.$store.dispatch(&#39;container-engine/subscribe&#39;, {
+           type:      &#39;volumes&#39;,
+           client:    window.ddClient,
++          // After a change, the store gets the new settings later than this page.
++          namespace: this.settings.containers?.namespace,
+         });
+       } catch (error) {
+         console.error(&#39;There was a problem subscribing to container events:&#39;, { error });
+diff --git a/pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts b/pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts
+index a6ae9e0cd..95104f062 100644
+--- a/pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts
++++ b/pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts
+@@ -29,7 +29,7 @@ const { default: Volumes } = await import(&#39;@pkg/pages/Volumes.vue&#39;);
+ describe.each([
+   [&#39;Containers&#39;, Containers],
+   [&#39;Volumes&#39;, Volumes],
+-])(&#39;%s page after unmounting&#39;, (_, page) =&gt; {
++])(&#39;%s page&#39;, (_, page) =&gt; {
+   const subscribe = jest.fn();
+ 
+   function mountPage() {
+@@ -81,7 +81,17 @@ describe.each([
+     delete (window as any).ddClient;
+   });
+ 
+-  it(&#39;removes its settings listeners&#39;, () =&gt; {
++  it(&#39;subscribes to the namespace in the settings before the store has it&#39;, () =&gt; {
++    const { store, wrapper } = mountPage();
++
++    store.commit(&#39;k8sManager/SET_READY&#39;);
++    ipcRenderer.emit(&#39;settings-read&#39;, {}, { containers: { namespace: &#39;new&#39; } });
++
++    expect(subscribe).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({ namespace: &#39;new&#39; }));
++    wrapper.unmount();
++  });
++
++  it(&#39;removes its settings listeners when it closes&#39;, () =&gt; {
+     const { wrapper } = mountPage();
+ 
+     expect(ipcRenderer.eventNames()).toEqual([&#39;settings-read&#39;, &#39;settings-update&#39;]);
+@@ -89,7 +99,7 @@ describe.each([
+     expect(ipcRenderer.eventNames()).toEqual([]);
+   });
+ 
+-  it(&#39;does not retry subscribing&#39;, () =&gt; {
++  it(&#39;does not retry subscribing after it closed&#39;, () =&gt; {
+     const { store, wrapper } = mountPage();
+ 
+     // Without settings, the page would not subscribe even with a ready backend.
+@@ -101,7 +111,7 @@ describe.each([
+     expect(subscribe).not.toHaveBeenCalled();
+   });
+ 
+-  it(&#39;does not subscribe to a namespace selected just before&#39;, async() =&gt; {
++  it(&#39;does not subscribe to a namespace selected just before it closed&#39;, async() =&gt; {
+     const { wrapper } = mountPage();
+     const saved = Promise.withResolvers&lt;void&gt;();
+ </code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="pkg/rancher-desktop/store/container-engine.ts">
+      <div class="finding-title" id="I2">
+        <span class="finding-num">I2.</span> An error can flash when a <code>--rm</code> container exits <span class="pill pill-claude">Claude Opus 5.6</span><a href="#I2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/container-engine.ts#L458-L472">pkg/rancher-desktop/store/container-engine.ts</a></div>
+      <pre data-start="458" data-line="463-467"><code class="language-ts">      commit(&#39;SET_INSPECT_DATA&#39;, inspectData);
+      commit(&#39;SET_CONTAINERS&#39;, containers);
+      if (state.error?.source === &#39;containers&#39;) {
+        commit(&#39;SET_ERROR&#39;, null);
+      }
+    } catch (error: any) {
+      if (accept()) {
+        commit(&#39;SET_ERROR&#39;, { source: &#39;containers&#39;, error });
+      }
+    }
+  },
+  async fetchContainerInspect({ commit, state }, { containerId, namespace }: { containerId: string, namespace?: string }) {
+    const { client } = state;
+
+    if (!client) {</code></pre>
+    <p><code>nerdctl run --rm</code> and <code>nerdctl rm --force</code> end the process first and delete the container shortly after. The exit now starts a fetch, which runs <code>container ls</code> and then <code>inspect</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/preload/extensions.ts#L507-L527"><code>preload/extensions.ts:507-527</code></a>). If the container is deleted between the two, <code>inspect</code> fails with &quot;no such object&quot;, and the page shows a red error until the fetch for the deletion has finished.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/preload/extensions.ts#L502-L532">pkg/rancher-desktop/preload/extensions.ts</a></div>
+      <pre data-start="502" data-line="507-527"><code class="language-typescript">      }
+      if (options.namespace) {
+        lsArgs.unshift(`--namespace=${ options.namespace }`);
+      }
+
+      const lsResult = await this.docker.cli.exec(&#39;container&#39;, lsArgs);
+
+      if (lsResult.code || lsResult.signal) {
+        throw new Error(`failed to list containers: ${ lsResult.stderr }`);
+      }
+
+      const lsContainers = lsResult.parseJsonLines();
+
+      if (lsContainers.length === 0) {
+        return [];
+      }
+
+      // We need to run `container inspect` to add more info.
+      const inspectArgs = [
+        &#39;--format={{json .}}&#39;,
+        options.size ? [&#39;--size=true&#39;] : [],
+        lsContainers.map(c =&gt; c.ID),
+        options.namespace ? [`--namespace=${ options.namespace }`] : [],
+      ].flat();
+
+      const inspectResults = await this.docker.cli.exec(&#39;inspect&#39;, inspectArgs);
+
+      if (inspectResults.code || inspectResults.signal) {
+        throw new Error(`failed to inspect containers: ${ inspectResults.stderr }`);
+      }
+</code></pre>
+    <p>At the merge base, the exit didn&#39;t start a fetch, so the probe passes there. The probe uses a fake client. How often this happens in the VM is unmeasured.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-ts">/** @jest-environment node */
+// Save as pkg/rancher-desktop/store/__tests__/removedContainerError.spec.ts; needs the installed node_modules. Run:
+// node --experimental-vm-modules node_modules/jest/bin/jest.js pkg/rancher-desktop/store/__tests__/removedContainerError.spec.ts 2&gt;&amp;1 | grep -E &#39;●|Received|^Tests:&#39;
+import { createStore } from &#39;vuex&#39;;
+
+import * as containerEngine from &#39;@pkg/store/container-engine&#39;;
+
+// `nerdctl run --rm` sends /tasks/exit and then /containers/delete.
+it.each([
+  [&#39;deletes it between `container ls` and `inspect`&#39;, true],
+  [&#39;deletes it after `inspect`&#39;, false],
+])(&#39;a --rm container exits, and nerdctl %s&#39;, async(_, inspectFails) =&gt; {
+  const web = { Id: &#39;web&#39;, Names: [&#39;web&#39;], State: &#39;running&#39;, Started: 1, Ports: {} };
+  const lists: PromiseWithResolvers&lt;unknown[]&gt;[] = [];
+  let sendEvent: (event: any) =&gt; void = () =&gt; {};
+  const client = {
+    docker: {
+      listContainers: () =&gt; {
+        lists.push(Promise.withResolvers());
+
+        return lists.at(-1)?.promise;
+      },
+      listNamespaces:      () =&gt; Promise.resolve([&#39;default&#39;]),
+      rdSubscribeToEvents: (callback: typeof sendEvent) =&gt; {
+        sendEvent = callback;
+
+        return { unsubscribe() {} };
+      },
+    },
+  };
+  const store = createStore&lt;any&gt;({
+    modules: {
+      &#39;container-engine&#39;: { namespaced: true, ...containerEngine } as any,
+      preferences:        { state: { initialPreferences: { containerEngine: { name: &#39;containerd&#39; } } } },
+    },
+  });
+  const subscribed = store.dispatch(&#39;container-engine/subscribe&#39;, { type: &#39;containers&#39;, client, namespace: &#39;default&#39; });
+
+  lists[0].resolve([web]);
+  await subscribed;
+  sendEvent({ Topic: &#39;/tasks/exit&#39;, Namespace: &#39;default&#39;, ID: &#39;web&#39;, Event: &#39;{&quot;container_id&quot;:&quot;web&quot;,&quot;id&quot;:&quot;web&quot;}&#39; });
+  sendEvent({ Topic: &#39;/containers/delete&#39;, Namespace: &#39;default&#39;, ID: &#39;&#39;, Event: &#39;{&quot;id&quot;:&quot;web&quot;}&#39; });
+
+  const deleted = lists.pop();
+
+  // The merge base has no fetch for the exit.
+  if (lists.length &gt; 1) {
+    if (inspectFails) {
+      lists[1].reject(new Error(&#39;failed to inspect containers: 1 errors: [no such object web]&#39;));
+    } else {
+      lists[1].resolve([{ ...web, State: &#39;exited&#39; }]);
+    }
+  }
+  await new Promise(setImmediate);
+  const shown = store.state[&#39;container-engine&#39;].error?.error.message ?? null;
+
+  deleted?.resolve([]);
+  await new Promise(setImmediate);
+  // The fetch for the deletion clears the error again.
+  expect(store.state[&#39;container-engine&#39;]).toMatchObject({ containers: {}, error: null });
+  expect(shown).toBeNull();
+});</code></pre>
+      <pre><code class="language-text">$ node --experimental-vm-modules node_modules/jest/bin/jest.js pkg/rancher-desktop/store/__tests__/removedContainerError.spec.ts 2&gt;&amp;1 | grep -E &#39;●|Received|^Tests:&#39;
+  ● a --rm container exits, and nerdctl deletes it between `container ls` and `inspect`
+    Received: &quot;failed to inspect containers: 1 errors: [no such object web]&quot;
+Tests:       1 failed, 1 passed, 2 total</code></pre>
+      </details>
+    <p>Fix: ignore a container list error if a newer fetch has started, because that fetch reports its own result. An error that arrives before the deletion event still shows. Volumes keep the current rule. They are polled every two seconds, so if each fetch took longer than that, a lasting error would never show.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts b/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
+index 0740c2611..978137b8e 100644
+--- a/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
++++ b/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
+@@ -166,6 +166,22 @@ describe.each([&#39;containers&#39;, &#39;volumes&#39;] as const)(&#39;container store fetching %s&#39;,
+     expect(await answer(fetches[2])).toEqual([&#39;third&#39;]);
+   });
+ 
++  if (type === &#39;containers&#39;) {
++    it(&#39;ignores an error if a newer fetch has started&#39;, async() =&gt; {
++      const fetches = [subscribe(&#39;same&#39;)];
++      const { reject } = pending.same;
++
++      fetches.push(subscribe(&#39;same&#39;));
++      reject(new Error(&#39;no such object&#39;));
++      await fetches[0];
++      expect(store.state[&#39;container-engine&#39;].error).toBeNull();
++
++      pending.same.reject(new Error(&#39;newest fetch failed&#39;));
++      await fetches[1];
++      expect(store.state[&#39;container-engine&#39;].error.error.message).toBe(&#39;newest fetch failed&#39;);
++    });
++  }
++
+   it(&#39;ignores a list that arrives after unsubscribing&#39;, async() =&gt; {
+     const fetch = subscribe(&#39;old&#39;);
+ 
+diff --git a/pkg/rancher-desktop/store/container-engine.ts b/pkg/rancher-desktop/store/container-engine.ts
+index 99011f277..39ae8f91e 100644
+--- a/pkg/rancher-desktop/store/container-engine.ts
++++ b/pkg/rancher-desktop/store/container-engine.ts
+@@ -303,6 +303,8 @@ export const mutations = {
+ 
+ /** The number of fetches started so far. */
+ let fetchCount = 0;
++/** For each source, the number of its newest started fetch. */
++const newestStarted: Record&lt;ErrorSource, number&gt; = { containers: 0, volumes: 0, namespaces: 0 };
+ /** For each source, the number of its newest accepted fetch. */
+ const newestAccepted: Record&lt;ErrorSource, number&gt; = { containers: 0, volumes: 0, namespaces: 0 };
+ 
+@@ -311,21 +313,22 @@ const newestAccepted: Record&lt;ErrorSource, number&gt; = { containers: 0, volumes: 0,
+  * discard its result if the user has since changed the namespace or left the
+  * page, or if the store already has the result of a newer fetch.
+  * @returns A function for the fetch to call before it stores its result or
+- *          error. It returns false if the fetch must discard them.
++ *          error. It returns false if the fetch must discard them. With
++ *          `onlyNewest`, it also returns false if a newer fetch has started.
+  */
+-function trackFetch(state: ContainersState, source: ErrorSource): () =&gt; boolean {
++function trackFetch(state: ContainersState, source: ErrorSource): (onlyNewest?: boolean) =&gt; boolean {
+   const { client, namespace, backend, type } = state;
+   const subscribed = !!state.subscriber;
+-  const fetchNumber = ++fetchCount;
++  const fetchNumber = newestStarted[source] = ++fetchCount;
+ 
+-  return () =&gt; {
++  return (onlyNewest = false) =&gt; {
+     const accepted = state.client === client &amp;&amp; state.namespace === namespace &amp;&amp;
+       state.backend === backend &amp;&amp; state.type === type &amp;&amp;
+       // Unsubscribing keeps the parameters above, so check the subscriber too.
+       !(subscribed &amp;&amp; !state.subscriber) &amp;&amp;
+       // Don&#39;t insist on the newest fetch. If each new fetch started before the
+       // previous one ended, the page would never update.
+-      fetchNumber &gt;= newestAccepted[source];
++      fetchNumber &gt;= (onlyNewest ? newestStarted : newestAccepted)[source];
+ 
+     if (accepted) {
+       newestAccepted[source] = fetchNumber;
+@@ -461,7 +464,9 @@ export const actions = {
+         commit(&#39;SET_ERROR&#39;, null);
+       }
+     } catch (error: any) {
+-      if (accept()) {
++      // Listing fails if a container is deleted meanwhile. The deletion has then
++      // started another fetch, so leave it to that one to report an error.
++      if (accept(true)) {
+         commit(&#39;SET_ERROR&#39;, { source: &#39;containers&#39;, error });
+       }
+     }</code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="pkg/rancher-desktop/store/__tests__/container-engine.spec.ts">
+      <div class="finding-title" id="I3">
+        <span class="finding-num">I3.</span> The tests still pass without the namespace check <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts#L124-L139">pkg/rancher-desktop/store/__tests__/container-engine.spec.ts</a></div>
+      <pre data-start="124" data-line="129-134"><code class="language-ts">    expect(store.state[&#39;container-engine&#39;][type]).toBeNull();
+    pending.new.resolve([]);
+    await nextFetch;
+  });
+
+  it(&#39;ignores a list for the previous namespace&#39;, async() =&gt; {
+    const fetches = [subscribe(&#39;old&#39;), subscribe(&#39;new&#39;)];
+
+    pending.new.resolve([item(&#39;new&#39;)]);
+    await fetches[1];
+    pending.old.resolve([item(&#39;old&#39;)]);
+    await fetches[0];
+
+    expect(Object.keys(store.state[&#39;container-engine&#39;][type])).toEqual([&#39;new&#39;]);
+  });
+</code></pre>
+    <p>This test and the error test after it answer the new namespace first. The order check (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/container-engine.ts#L328"><code>store/container-engine.ts:328</code></a>) then rejects the old answer, whether or not the namespace check at line 322 exists.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/container-engine.ts#L323-L333">pkg/rancher-desktop/store/container-engine.ts</a></div>
+      <pre data-start="323" data-line="328"><code class="language-typescript">      state.backend === backend &amp;&amp; state.type === type &amp;&amp;
+      // Unsubscribing keeps the parameters above, so check the subscriber too.
+      !(subscribed &amp;&amp; !state.subscriber) &amp;&amp;
+      // Don&#39;t insist on the newest fetch. If each new fetch started before the
+      // previous one ended, the page would never update.
+      fetchNumber &gt;= newestAccepted[source];
+
+    if (accepted) {
+      newestAccepted[source] = fetchNumber;
+    }
+</code></pre>
+    <p>Only the other order needs the namespace check. Without the check, an old list that arrives first would show under the new namespace&#39;s name. That would depend on timing and wouldn&#39;t show an error, so a test should cover it.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as namespace-check.sh in the repo root; needs the installed node_modules. Run: bash namespace-check.sh
+# It edits the store, runs the two changed specs, and restores the store.
+store=pkg/rancher-desktop/store/container-engine.ts
+
+run_without() {
+  cp &quot;$store&quot; store.orig
+  perl -0pi -e &quot;$2&quot; &quot;$store&quot;
+  cmp -s &quot;$store&quot; store.orig &amp;&amp; echo &quot;nothing removed&quot;
+  echo &quot;without $1:&quot;
+  node --experimental-vm-modules node_modules/jest/bin/jest.js \
+    pkg/rancher-desktop/store/__tests__/container-engine.spec.ts \
+    pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts 2&gt;&amp;1 | grep -E &#39;^  ●|^Tests:&#39; | sort -u
+  mv store.orig &quot;$store&quot;
+}
+
+run_without &#39;the namespace check&#39; &#39;s/ &amp;&amp; state\.namespace === namespace//&#39;
+run_without &#39;the order check&#39; &#39;s/fetchNumber &gt;= newestAccepted\[source\]/true/&#39;</code></pre>
+      <pre><code class="language-text">$ bash namespace-check.sh
+without the namespace check:
+Tests:       23 passed, 23 total
+without the order check:
+  ● container store fetching containers › ignores a list that is older than the one shown
+  ● container store fetching volumes › ignores a list that is older than the one shown
+Tests:       2 failed, 21 passed, 23 total</code></pre>
+      </details>
+    <p>Fix: add a test in which the old list arrives first. It fails for both types without the namespace check.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts b/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
+index 0740c2611..fe8f4113b 100644
+--- a/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
++++ b/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
+@@ -137,6 +137,17 @@ describe.each([&#39;containers&#39;, &#39;volumes&#39;] as const)(&#39;container store fetching %s&#39;,
+     expect(Object.keys(store.state[&#39;container-engine&#39;][type])).toEqual([&#39;new&#39;]);
+   });
+ 
++  it(&#39;ignores a list for the previous namespace that arrives before the new one&#39;, async() =&gt; {
++    const fetches = [subscribe(&#39;old&#39;), subscribe(&#39;new&#39;)];
++
++    pending.old.resolve([item(&#39;old&#39;)]);
++    await fetches[0];
++    expect(store.state[&#39;container-engine&#39;][type]).toBeNull();
++
++    pending.new.resolve([]);
++    await fetches[1];
++  });
++
+   it(&#39;ignores an error for the previous namespace&#39;, async() =&gt; {
+     const fetches = [subscribe(&#39;old&#39;), subscribe(&#39;new&#39;)];
+ </code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="pkg/rancher-desktop/store/__tests__/container-engine.spec.ts">
+      <div class="finding-title" id="I4">
+        <span class="finding-num">I4.</span> The event test misses container events and stale ports <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I4" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts#L181-L191">pkg/rancher-desktop/store/__tests__/container-engine.spec.ts</a></div>
+      <pre data-start="181" data-line="186"><code class="language-ts">  it(&#39;fetches the containers when the state of one changes, but not for an exec or another namespace&#39;, async() =&gt; {
+    let State = &#39;created&#39;;
+    let sendEvent: (event: Record&lt;&#39;Topic&#39; | &#39;Namespace&#39; | &#39;ID&#39; | &#39;Event&#39;, string&gt;) =&gt; void = () =&gt; {};
+    const client = {
+      docker: {
+        listContainers:      () =&gt; Promise.resolve([{ Id: &#39;web&#39;, Names: [&#39;web&#39;], State, Started: 1 }]),
+        listNamespaces:      () =&gt; Promise.resolve([]),
+        rdSubscribeToEvents: (callback: typeof sendEvent) =&gt; {
+          sendEvent = callback;
+
+          return { unsubscribe() {} };</code></pre>
+    <p>The PR rewrote the condition for <code>/containers/</code> events, but the test sends only <code>/tasks/</code> events. If the store ignored <code>/containers/</code> events, a deleted container would stay on the page.</p>
+    <p>The third commit also says that an exited container no longer keeps its ports, but the fixture doesn&#39;t have any. Both failures would show wrong rows without an error. The e2e specs for these pages use Moby, so they don&#39;t reach this code either.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as event-test.sh in the repo root; needs the installed node_modules. Run: bash event-test.sh
+# It edits the store, runs its spec, and restores the store.
+store=pkg/rancher-desktop/store/container-engine.ts
+
+run_with() {
+  cp &quot;$store&quot; store.orig
+  perl -0pi -e &quot;$2&quot; &quot;$store&quot;
+  cmp -s &quot;$store&quot; store.orig &amp;&amp; echo &quot;nothing changed&quot;
+  echo &quot;$1:&quot;
+  node --experimental-vm-modules node_modules/jest/bin/jest.js \
+    pkg/rancher-desktop/store/__tests__/container-engine.spec.ts 2&gt;&amp;1 | grep -E &#39;^  ●|^Tests:&#39; | sort -u
+  mv store.orig &quot;$store&quot;
+}
+
+run_with &#39;ignoring /containers/ events&#39; &quot;s/\(topic\.startsWith\(&#39;\/containers\/&#39;\) \|\| stateChanged\)/stateChanged/&quot;
+run_with &#39;keeping old ports&#39; &#39;s/\?\? \{\}, info\);/?? {}, info, { ports: { ...containers[container.Id]?.ports, ...info.ports } });/&#39;
+run_with &#39;ignoring /tasks/start events&#39; &quot;s/&#39;\/tasks\/start&#39;, //&quot;</code></pre>
+      <pre><code class="language-text">$ bash event-test.sh
+ignoring /containers/ events:
+Tests:       17 passed, 17 total
+keeping old ports:
+Tests:       17 passed, 17 total
+ignoring /tasks/start events:
+  ● container store with containerd events › fetches the containers when the state of one changes, but not for an exec or another namespace
+Tests:       1 failed, 16 passed, 17 total</code></pre>
+      </details>
+    <p>Fix: give the container a port, check that it is gone after the exit, and end the test with a deletion.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts b/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
+index 0740c2611..1f5805d12 100644
+--- a/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
++++ b/pkg/rancher-desktop/store/__tests__/container-engine.spec.ts
+@@ -180,10 +180,12 @@ describe.each([&#39;containers&#39;, &#39;volumes&#39;] as const)(&#39;container store fetching %s&#39;,
+ describe(&#39;container store with containerd events&#39;, () =&gt; {
+   it(&#39;fetches the containers when the state of one changes, but not for an exec or another namespace&#39;, async() =&gt; {
+     let State = &#39;created&#39;;
++    let Ports: unknown = { &#39;80/tcp&#39;: [{ HostIp: &#39;0.0.0.0&#39;, HostPort: &#39;5500&#39; }] };
++    let isDeleted = false;
+     let sendEvent: (event: Record&lt;&#39;Topic&#39; | &#39;Namespace&#39; | &#39;ID&#39; | &#39;Event&#39;, string&gt;) =&gt; void = () =&gt; {};
+     const client = {
+       docker: {
+-        listContainers:      () =&gt; Promise.resolve([{ Id: &#39;web&#39;, Names: [&#39;web&#39;], State, Started: 1 }]),
++        listContainers:      () =&gt; Promise.resolve(isDeleted ? [] : [{ Id: &#39;web&#39;, Names: [&#39;web&#39;], State, Started: 1, Ports }]),
+         listNamespaces:      () =&gt; Promise.resolve([]),
+         rdSubscribeToEvents: (callback: typeof sendEvent) =&gt; {
+           sendEvent = callback;
+@@ -213,11 +215,18 @@ describe(&#39;container store with containerd events&#39;, () =&gt; {
+     expect(getContainer().state).toBe(&#39;running&#39;);
+ 
+     State = &#39;exited&#39;;
++    Ports = {};
+     await sendTaskEvent(&#39;exec-started&#39;, &#39;health-probe&#39;);
+     await sendTaskEvent(&#39;exit&#39;, &#39;health-probe&#39;);
+     await sendTaskEvent(&#39;exit&#39;, &#39;web&#39;, &#39;k8s.io&#39;);
+     expect(getContainer().state).toBe(&#39;running&#39;);
+     await sendTaskEvent(&#39;exit&#39;, &#39;web&#39;);
+     expect(getContainer()).toMatchObject({ state: &#39;exited&#39;, started: undefined });
++    expect(getContainer().ports).toEqual({});
++
++    isDeleted = true;
++    sendEvent({ Topic: &#39;/containers/delete&#39;, Namespace: &#39;default&#39;, ID: &#39;&#39;, Event: &#39;{&quot;id&quot;:&quot;web&quot;}&#39; });
++    await new Promise(setImmediate);
++    expect(store.state[&#39;container-engine&#39;].containers).toEqual({});
+   });
+ });</code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts">
+      <div class="finding-title" id="I5">
+        <span class="finding-num">I5.</span> A test comment describes the listener that this PR removes <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I5" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts#L394-L404">pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts</a></div>
+      <pre data-start="394" data-line="399"><code class="language-ts">
+    await listContainers();
+    main.scrollTop = 120;
+    await router.push(&#39;/Images&#39;);
+    main.scrollTop = 0;
+    // Other pages request the settings, and the reply makes this page&#39;s old listener subscribe again.
+    await listContainers();
+    await goBack();
+
+    expect(names()).toHaveLength(4);
+    expect(main.scrollTop).toBe(120);</code></pre>
+    <p>The page now removes its <code>settings-read</code> listener when it closes (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/Containers.vue#L311"><code>Containers.vue:311</code></a>), so the reply can&#39;t make it subscribe again. The test itself is still useful, because it covers a list that is already there when the page mounts.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/Containers.vue#L306-L316">pkg/rancher-desktop/pages/Containers.vue</a></div>
+      <pre data-start="306" data-line="311"><code class="language-markup">      this.saveView();
+    }
+  },
+  beforeUnmount() {
+    this.isClosed = true;
+    ipcRenderer.removeListener(&#39;settings-read&#39;, this.onSettingsRead);
+    ipcRenderer.removeListener(&#39;settings-update&#39;, this.updateSettings);
+    this.$store.dispatch(&#39;container-engine/unsubscribe&#39;).catch(console.error);
+    clearTimeout(this.subscribeTimer);
+  },
+  methods: {</code></pre>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as old-listener.sh in the repo root; needs the installed node_modules. Run: bash old-listener.sh
+# It swaps in the merge base&#39;s page, runs the new listener test, and restores the page.
+page=pkg/rancher-desktop/pages/Containers.vue
+
+run() {
+  echo &quot;$1:&quot;
+  node --experimental-vm-modules node_modules/jest/bin/jest.js --testNamePattern &#39;Containers page .* removes its settings listeners&#39; \
+    pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts 2&gt;&amp;1 | grep -E &#39;^    [-+] |^Tests:&#39;
+}
+
+run &#39;this PR&#39;
+cp &quot;$page&quot; page.orig
+git show b77ab4c97:&quot;$page&quot; &gt; &quot;$page&quot;
+run &#39;merge base&#39;
+mv page.orig &quot;$page&quot;</code></pre>
+      <pre><code class="language-text">$ bash old-listener.sh
+this PR:
+Tests:       5 skipped, 1 passed, 6 total
+merge base:
+    - Expected  - 1
+    + Received  + 3
+    - Array []
+    + Array [
+    +   &quot;settings-read&quot;,
+    + ]
+Tests:       1 failed, 5 skipped, 6 total</code></pre>
+      </details>
+    <p>Fix: say what the next line sets up.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts b/pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts
+index a48ed22f8..c281c5054 100644
+--- a/pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts
++++ b/pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts
+@@ -396,7 +396,7 @@ describe(&#39;Containers view after going back from the container details&#39;, () =&gt; {
+     main.scrollTop = 120;
+     await router.push(&#39;/Images&#39;);
+     main.scrollTop = 0;
+-    // Other pages request the settings, and the reply makes this page&#39;s old listener subscribe again.
++    // Fill the list while the page is closed, so that it is already there when the page mounts again.
+     await listContainers();
+     await goBack();
+ </code></pre>
+      </details>
+    </div>
+    <hr>
+    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/store/container-engine.ts">
+      <div class="finding-title" id="S1">
+        <span class="finding-num">S1.</span> A list from an earlier visit is accepted after the page reopens <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/container-engine.ts#L320-L330">pkg/rancher-desktop/store/container-engine.ts</a></div>
+      <pre data-start="320" data-line="325"><code class="language-ts">
+  return () =&gt; {
+    const accepted = state.client === client &amp;&amp; state.namespace === namespace &amp;&amp;
+      state.backend === backend &amp;&amp; state.type === type &amp;&amp;
+      // Unsubscribing keeps the parameters above, so check the subscriber too.
+      !(subscribed &amp;&amp; !state.subscriber) &amp;&amp;
+      // Don&#39;t insist on the newest fetch. If each new fetch started before the
+      // previous one ended, the page would never update.
+      fetchNumber &gt;= newestAccepted[source];
+
+    if (accepted) {</code></pre>
+    <p>If the user leaves the page and comes back before the first fetch ends, there is a subscriber again, so this check passes. The old list then shows until the new one arrives. The merge base does the same, and both lists are for the same namespace, so the harm is small.</p>
+    <p>Fix: in <code>unsubscribe</code>, set each entry of <code>newestAccepted</code> to <code>fetchCount + 1</code>. The order check then rejects every earlier fetch, so the <code>subscribed</code> check is no longer needed. With this change, the store spec and a probe that reopens the page pass.</p>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/preload/extensions.ts">
+      <div class="finding-title" id="S2">
+        <span class="finding-num">S2.</span> The event subscription&#39;s <code>namespace</code> option is unused <span class="pill pill-claude">Claude Opus 5.6</span><a href="#S2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/preload/extensions.ts#L82-L92">pkg/rancher-desktop/preload/extensions.ts</a></div>
+      <pre data-start="82" data-line="87"><code class="language-ts">    type?:      string[];
+    event?:     string[];
+    container?: string[];
+    label?:     string[];
+  };
+  namespace?: string;
+}
+
+/**
+ * DockerEventSubscription represents an active event subscription
+ */</code></pre>
+    <p>Only two callers set it, and the PR stops both from doing so. <code>rdSubscribeToEvents</code> never read it. The option suggests a filter that doesn&#39;t exist.</p>
+    <p>Fix: delete the field from <code>DockerEventSubscriptionOptions</code>.</p>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/pages/Containers.vue">
+      <div class="finding-title" id="S3">
+        <span class="finding-num">S3.</span> The new method in the JavaScript page lacks its types <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/Containers.vue#L388-L398">pkg/rancher-desktop/pages/Containers.vue</a></div>
+      <pre data-start="388" data-line="393"><code class="language-js">      } catch (error) {
+        console.error(&#39;There was a problem subscribing to container events:&#39;, { error });
+      }
+    },
+
+    onSettingsRead(_event, settings) {
+      this.settings = settings;
+      this.subscribe().catch(console.error);
+    },
+
+    updateSettings(_event, settings) {</code></pre>
+    <p><code>Volumes.vue</code> declares the parameter types of the same method. <code>Containers.vue</code> is plain JavaScript, where only JSDoc can record them.</p>
+    <p>Fix: add <code>@param</code> and <code>@returns</code> types.</p>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts">
+      <div class="finding-title" id="S4">
+        <span class="finding-num">S4.</span> The page spec repeats a global mock <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S4" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts#L60-L70">pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts</a></div>
+      <pre data-start="60" data-line="65"><code class="language-ts">    });
+    const wrapper = mount(page as any, {
+      global: {
+        plugins:    [store],
+        directives: { tooltip: {} },
+        mocks:      { t: (key: string) =&gt; key },
+      },
+    });
+
+    return { store, wrapper };
+  }</code></pre>
+    <p><code>utils/testUtils/setupVue.ts</code> already installs the same <code>t</code> for every spec.</p>
+    <p>Fix: delete the line.</p>
+    </div>
+    <hr>
+    <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-design">
+    <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><strong>Three copies of the namespace</strong> (future). The page&#39;s settings, the preferences store and the subscription each have their own, and they change at different times. I1 is one result. Rows, commands and events would agree if they all used the subscription&#39;s namespace. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>A finished delete can refill the store after the Volumes page closes</strong> (future). <code>execCommand</code> fetches the volumes after the command ends, even if the page has closed. That fetch starts without a subscriber, so the store accepts it. The merge base does the same. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><code>trackFetch</code> accepts any list newer than the one shown. Overlapping fetches therefore can&#39;t keep the page from updating, and a test covers this (in-scope). <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li>Comparing <code>id</code> with the container&#39;s ID tells an exec&#39;s exit from the container&#39;s own (in-scope). Claude and Codex checked this against the containerd 2.2.1 source. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li><code>Object.assign</code> clears old values and still keeps each container&#39;s object (in-scope). <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="testing-assessment">Testing Assessment <a href="#testing-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>These scenarios still need a test, most important first. Each finding&#39;s patch adds one:</p>
+    <ol>
+      <li>A page opens before the store has the new namespace (I1).</li>
+      <li>A container is deleted while it is being listed (I2).</li>
+      <li>The old namespace&#39;s list arrives before the new one (I3).</li>
+      <li>A container is deleted, and an exited container loses its ports (I4).</li>
+    </ol>
+    <p>The consolidator ran the full jest suite at the reviewed head. 72 of 73 suites pass. <code>paths.spec.ts</code> fails only because of symlinks in the review worktree, and CI&#39;s unit test job passes. The typecheck and eslint on the changed files pass too.</p>
+    <p>With all five patches applied in the report&#39;s order, the page and store specs, the typecheck and eslint pass. The two changed specs also pass on the PR merged with main as of this review.</p>
+    <p>On the PR, lint, the unit tests, one e2e lane and the macOS and Linux packages had passed when this report was written. The other e2e lane and the Windows package were still running. The e2e specs for both pages use Moby, so CI doesn&#39;t run the containerd events against a real engine.</p>
+    </div>
+    <hr>
+    <h2 id="documentation-assessment">Documentation Assessment <a href="#documentation-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The user documentation doesn&#39;t need a change. I5 covers the one outdated comment.</p>
+    </div>
+    <hr>
+    <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <ul>
+      <li><em></em>An empty <code>containers.namespace</code> stops the refresh<em></em> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/container-engine.ts#L186"><code>store/container-engine.ts:186</code></a>). <code>rdctl set</code> accepts the empty value and nerdctl then uses <code>default</code>, so its events don&#39;t match. At the merge base the page still refreshed. An earlier review of this PR left it as is, because the UI offers only existing namespaces. Do not re-suggest handling it.</li>
+      <li><strong>Each fetch runs two nerdctl commands</strong> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/c13ae3d59f5c4c8b20735eb8f6e3b160997f5211/pkg/rancher-desktop/store/container-engine.ts#L178"><code>store/container-engine.ts:178</code></a>). An empty list needs only one, but the comment is about execs in a listed container, where both run. Do not re-suggest rewording it.</li>
+      <li><strong>Every container event starts a full fetch.</strong> The project already tracks this, and the PR keeps it that way. Do not re-suggest combining events here.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="agent-performance-retro">Agent Performance Retro <a href="#agent-performance-retro" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="claude-opus-5-6"><span class="pill pill-claude">Claude Opus 5.6</span> <a href="#claude-opus-5-6" class="pilcrow">&#182;</a></h3>
+    <p>Claude was the only one to see that the new exit event races with the deletion of a <code>--rm</code> container, and it proved this with a probe that passes at the merge base. It also removed the changed conditions one at a time, which exposed the untested namespace check and the untested <code>/containers/</code> events. Only Codex saw that the test doesn&#39;t cover ports. It rated the missing <code>/containers/</code> test optional. The report rates it Important, because the failure shows wrong rows without an error. It missed the stale namespace on both pages and marked them as having no issues.</p>
+    <h3 id="codex-gpt-6-3-astra"><span class="pill pill-codex">Codex GPT 6.3 Astra</span> <a href="#codex-gpt-6-3-astra" class="pilcrow">&#182;</a></h3>
+    <p>Codex found the most important problem, the retry that used to hide a race. It mounted both pages in turn to prove it, and compared three revisions. It rated two small problems too high: the reopened page behaves the same at the merge base, and nobody is likely to set an empty namespace. Its complaint about the &quot;two nerdctl commands&quot; comment was wrong, because the comment is about execs, and an exec needs a listed container.</p>
+    <h3 id="gemini-3-1-pro"><span class="pill pill-gemini">Gemini 3.1 Pro</span> <a href="#gemini-3-1-pro" class="pilcrow">&#182;</a></h3>
+    <p>Its only Important finding quotes a <code>subscribe</code> action that isn&#39;t in the repository. The real one creates the subscriber before it fetches, so the reported leak can&#39;t happen. Its suggestion, a <code>.catch</code> on an existing line, has no effect today. It tried to run <code>docker</code> once, and the policy refused that. It doesn&#39;t use <code>git blame</code>, which is a known limit.</p>
+    <h3 id="gemini-3-5-flash"><span class="pill pill-gemini">Gemini 3.5 Flash</span> <a href="#gemini-3-5-flash" class="pilcrow">&#182;</a></h3>
+    <p>Flash read the change correctly and ran the specs, but didn&#39;t find a problem that affects a user or a test. Its three suggestions were accurate and too small to keep. It called the test coverage comprehensive, although removing the namespace check doesn&#39;t fail a test. Both Gemini models share a family, so their two clean results for the store spec count as one opinion.</p>
+    <h3 id="summary">Summary <a href="#summary" class="pilcrow">&#182;</a></h3>
+    <table class="retro-table">
+      <thead><tr><th></th><th><span class="pill pill-claude">Claude Opus 5.6</span></th><th><span class="pill pill-codex">Codex GPT 6.3 Astra</span></th><th><span class="pill pill-gemini">Gemini 3.1 Pro</span></th><th><span class="pill pill-gemini">Gemini 3.5 Flash</span></th></tr></thead>
+      <tbody>
+        <tr><td>Duration</td><td>5m 15s</td><td>8m 03s</td><td>7m 52s</td><td>10m 17s</td></tr>
+        <tr><td>Findings</td><td>3I 1S</td><td>4I 3S</td><td>none</td><td>none</td></tr>
+        <tr><td>Tool calls</td><td>25 (Bash 21, Read 4)</td><td>37 (shell 37)</td><td>32 (run<em>shell</em>command 32)</td><td>46 (read<em>file 18, grep</em>search 15, run<em>shell</em>command 10)</td></tr>
+        <tr><td>Design observations</td><td>3</td><td>7</td><td>0</td><td>3</td></tr>
+        <tr><td>False positives</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td>Unique insights</td><td>2</td><td>5</td><td>0</td><td>0</td></tr>
+        <tr><td>Files reviewed</td><td>5</td><td>5</td><td>5</td><td>5</td></tr>
+        <tr><td>Coverage misses</td><td>2</td><td>0</td><td>2</td><td>2</td></tr>
+        <tr><td><strong>Totals</strong></td><td><strong>3I 1S</strong></td><td><strong>4I 3S</strong></td><td><strong>none</strong></td><td><strong>none</strong></td></tr>
+        <tr><td>Downgraded</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+        <tr><td>Dropped</td><td>1</td><td>3</td><td>2</td><td>3</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Reconciliation</strong>:</p>
+    <ul>
+      <li>Codex I2 and Claude S2 (empty namespace): important and suggestion → Acknowledged Limitations, because an earlier review declined it.</li>
+      <li>Codex I3 (reopened page): important → suggestion S1.</li>
+      <li>Claude S3 (event test): suggestion → important I4.</li>
+      <li>Codex I7 (comment on two commands): dropped as a false positive, because an exec implies a listed container.</li>
+      <li>Gemini Pro I1 (leaked subscriber): dropped, because the quoted code doesn&#39;t exist.</li>
+      <li>Gemini Pro S1, Flash S2 (<code>.catch</code> on existing lines), Flash S1 (parse order), and Flash S3 and Codex S2 (mock resets): dropped, because they don&#39;t change anything that a user or a test would notice today.</li>
+    </ul>
+    <p>Codex and Claude found everything that the report kept. Each also found a regression and missed the other&#39;s.</p>
+    </div>
+    <hr>
+    <h2 id="review-process-notes">Review Process Notes <a href="#review-process-notes" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="skill-improvements">Skill improvements <a href="#skill-improvements" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>When searching <code>.reviews/</code> for earlier reports, read <code>.reviews/stance/</code> too. Its short records list the findings that the author fixed or declined, and agents raise the declined ones again unless the prompt has them.</li>
+      <li>When a change removes a duplicate call, an uncancelled timer or a leaked listener, ask what the extra run corrected. List the inputs of the remaining call, and check that each one is current when the call runs. The duplicate may have repaired a stale read by accident, and the removal then makes a brief error permanent.</li>
+    </ul>
+    <h3 id="repo-context-updates">Repo context updates <a href="#repo-context-updates" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>The renderer has two copies of the settings, and they change at different times. The <code>settings-read</code> and <code>settings-update</code> IPC messages have the new values at once. The <code>preferences</code> Vuex store, and getters based on it such as <code>container-engine/namespace</code>, get them only after the main process has run <code>rdctl setup</code>, sent <code>preferences/changed</code>, and answered an HTTP request. Flag code that receives a settings message and then reads the same setting from the store.</li>
+      <li>UPDATE the <code>fetchContainers</code> entry that describes <code>lodash/merge</code>. Each container&#39;s record is updated with <code>Object.assign</code>, so <code>started</code>, <code>ports</code> and <code>labels</code> no longer keep old values. A stale value in those fields is a new defect.</li>
+      <li>The Containers and Volumes e2e specs run only with Moby. The nerdctl event subscribers in <code>store/container-engine.ts</code> have only unit tests, so a change to them needs a unit test for each event topic, and a green e2e run doesn&#39;t cover it.</li>
+    </ul>
+    </div>
+  </main>
+  <script>window.Prism = window.Prism || {}; Prism.manual = true;</script>
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/prismjs@1.29.0/prism.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(e){var t=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,n=0,a={},r={manual:e.Prism&&e.Prism.manual,disableWorkerMessageHandler:e.Prism&&e.Prism.disableWorkerMessageHandler,util:{encode:function e(t){return t instanceof s?new s(t.type,e(t.content),t.alias):Array.isArray(t)?t.map(e):t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++n}),e.__id},clone:function e(t,n){var a,s;switch(n=n||{},r.util.type(t)){case"Object":if(s=r.util.objId(t),n[s])return n[s];for(var i in a={},n[s]=a,t)t.hasOwnProperty(i)&&(a[i]=e(t[i],n));return a;case"Array":return s=r.util.objId(t),n[s]?n[s]:(a=[],n[s]=a,t.forEach((function(t,r){a[r]=e(t,n)})),a);default:return t}},getLanguage:function(e){for(;e;){var n=t.exec(e.className);if(n)return n[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,n){e.className=e.className.replace(RegExp(t,"gi"),""),e.classList.add("language-"+n)},currentScript:function(){if("undefined"==typeof document)return null;if("currentScript"in document)return document.currentScript;try{throw new Error}catch(a){var e=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(a.stack)||[])[1];if(e){var t=document.getElementsByTagName("script");for(var n in t)if(t[n].src==e)return t[n]}return null}},isActive:function(e,t,n){for(var a="no-"+t;e;){var r=e.classList;if(r.contains(t))return!0;if(r.contains(a))return!1;e=e.parentElement}return!!n}},languages:{plain:a,plaintext:a,text:a,txt:a,extend:function(e,t){var n=r.util.clone(r.languages[e]);for(var a in t)n[a]=t[a];return n},insertBefore:function(e,t,n,a){var s=(a=a||r.languages)[e],i={};for(var o in s)if(s.hasOwnProperty(o)){if(o==t)for(var l in n)n.hasOwnProperty(l)&&(i[l]=n[l]);n.hasOwnProperty(o)||(i[o]=s[o])}var u=a[e];return a[e]=i,r.languages.DFS(r.languages,(function(t,n){n===u&&t!=e&&(this[t]=i)})),i},DFS:function e(t,n,a,s){s=s||{};var i=r.util.objId;for(var o in t)if(t.hasOwnProperty(o)){n.call(t,o,t[o],a||o);var l=t[o],u=r.util.type(l);"Object"!==u||s[i(l)]?"Array"!==u||s[i(l)]||(s[i(l)]=!0,e(l,n,o,s)):(s[i(l)]=!0,e(l,n,null,s))}}},plugins:{},highlightAll:function(e,t){r.highlightAllUnder(document,e,t)},highlightAllUnder:function(e,t,n){var a={callback:n,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};r.hooks.run("before-highlightall",a),a.elements=Array.prototype.slice.apply(a.container.querySelectorAll(a.selector)),r.hooks.run("before-all-elements-highlight",a);for(var s,i=0;s=a.elements[i++];)r.highlightElement(s,!0===t,a.callback)},highlightElement:function(t,n,a){var s=r.util.getLanguage(t),i=r.languages[s];r.util.setLanguage(t,s);var o=t.parentElement;o&&"pre"===o.nodeName.toLowerCase()&&r.util.setLanguage(o,s);var l={element:t,language:s,grammar:i,code:t.textContent};function u(e){l.highlightedCode=e,r.hooks.run("before-insert",l),l.element.innerHTML=l.highlightedCode,r.hooks.run("after-highlight",l),r.hooks.run("complete",l),a&&a.call(l.element)}if(r.hooks.run("before-sanity-check",l),(o=l.element.parentElement)&&"pre"===o.nodeName.toLowerCase()&&!o.hasAttribute("tabindex")&&o.setAttribute("tabindex","0"),!l.code)return r.hooks.run("complete",l),void(a&&a.call(l.element));if(r.hooks.run("before-highlight",l),l.grammar)if(n&&e.Worker){var g=new Worker(r.filename);g.onmessage=function(e){u(e.data)},g.postMessage(JSON.stringify({language:l.language,code:l.code,immediateClose:!0}))}else u(r.highlight(l.code,l.grammar,l.language));else u(r.util.encode(l.code))},highlight:function(e,t,n){var a={code:e,grammar:t,language:n};if(r.hooks.run("before-tokenize",a),!a.grammar)throw new Error('The language "'+a.language+'" has no grammar.');return a.tokens=r.tokenize(a.code,a.grammar),r.hooks.run("after-tokenize",a),s.stringify(r.util.encode(a.tokens),a.language)},tokenize:function(e,t){var n=t.rest;if(n){for(var a in n)t[a]=n[a];delete t.rest}var r=new l;return u(r,r.head,e),o(e,r,t,r.head,0),function(e){var t=[],n=e.head.next;for(;n!==e.tail;)t.push(n.value),n=n.next;return t}(r)},hooks:{all:{},add:function(e,t){var n=r.hooks.all;n[e]=n[e]||[],n[e].push(t)},run:function(e,t){var n=r.hooks.all[e];if(n&&n.length)for(var a,s=0;a=n[s++];)a(t)}},Token:s};function s(e,t,n,a){this.type=e,this.content=t,this.alias=n,this.length=0|(a||"").length}function i(e,t,n,a){e.lastIndex=t;var r=e.exec(n);if(r&&a&&r[1]){var s=r[1].length;r.index+=s,r[0]=r[0].slice(s)}return r}function o(e,t,n,a,l,c){for(var d in n)if(n.hasOwnProperty(d)&&n[d]){var p=n[d];p=Array.isArray(p)?p:[p];for(var m=0;m<p.length;++m){if(c&&c.cause==d+","+m)return;var h=p[m],f=h.inside,v=!!h.lookbehind,b=!!h.greedy,y=h.alias;if(b&&!h.pattern.global){var F=h.pattern.toString().match(/[imsuy]*$/)[0];h.pattern=RegExp(h.pattern.source,F+"g")}for(var x=h.pattern||h,k=a.next,w=l;k!==t.tail&&!(c&&w>=c.reach);w+=k.value.length,k=k.next){var A=k.value;if(t.length>e.length)return;if(!(A instanceof s)){var P,$=1;if(b){if(!(P=i(x,w,e,v))||P.index>=e.length)break;var S=P.index,E=P.index+P[0].length,_=w;for(_+=k.value.length;S>=_;)_+=(k=k.next).value.length;if(w=_-=k.value.length,k.value instanceof s)continue;for(var j=k;j!==t.tail&&(_<E||"string"==typeof j.value);j=j.next)$++,_+=j.value.length;$--,A=e.slice(w,_),P.index-=w}else if(!(P=i(x,0,A,v)))continue;S=P.index;var C=P[0],L=A.slice(0,S),z=A.slice(S+C.length),O=w+A.length;c&&O>c.reach&&(c.reach=O);var T=k.prev;if(L&&(T=u(t,T,L),w+=L.length),g(t,T,$),k=u(t,T,new s(d,f?r.tokenize(C,f):C,y,C)),z&&u(t,k,z),$>1){var M={cause:d+","+m,reach:O};o(e,t,n,k.prev,w,M),c&&M.reach>c.reach&&(c.reach=M.reach)}}}}}}function l(){var e={value:null,prev:null,next:null},t={value:null,prev:e,next:null};e.next=t,this.head=e,this.tail=t,this.length=0}function u(e,t,n){var a=t.next,r={value:n,prev:t,next:a};return t.next=r,a.prev=r,e.length++,r}function g(e,t,n){for(var a=t.next,r=0;r<n&&a!==e.tail;r++)a=a.next;t.next=a,a.prev=t,e.length-=r}if(e.Prism=r,s.stringify=function e(t,n){if("string"==typeof t)return t;if(Array.isArray(t)){var a="";return t.forEach((function(t){a+=e(t,n)})),a}var s={type:t.type,content:e(t.content,n),tag:"span",classes:["token",t.type],attributes:{},language:n},i=t.alias;i&&(Array.isArray(i)?Array.prototype.push.apply(s.classes,i):s.classes.push(i)),r.hooks.run("wrap",s);var o="";for(var l in s.attributes)o+=" "+l+'="'+(s.attributes[l]||"").replace(/"/g,"&quot;")+'"';return"<"+s.tag+' class="'+s.classes.join(" ")+'"'+o+">"+s.content+"</"+s.tag+">"},!e.document)return e.addEventListener?(r.disableWorkerMessageHandler||e.addEventListener("message",(function(t){var n=JSON.parse(t.data),a=n.language,s=n.code,i=n.immediateClose;e.postMessage(r.highlight(s,r.languages[a],a)),i&&e.close()}),!1),r):r;var c=r.util.currentScript();function d(){r.manual||r.highlightAll()}if(c&&(r.filename=c.src,c.hasAttribute("data-manual")&&(r.manual=!0)),!r.manual){var p=document.readyState;"loading"===p||"interactive"===p&&c&&c.defer?document.addEventListener("DOMContentLoaded",d):window.requestAnimationFrame?window.requestAnimationFrame(d):window.setTimeout(d,16)}return r}(_self);
+/**
+ * Prism: Lightweight, robust, elegant syntax highlighting
+ *
+ * @license MIT <https://opensource.org/licenses/MIT>
+ * @author Lea Verou <https://lea.verou.me>
+ * @namespace
+ * @public
+ */"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism),Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",(function(e){"entity"===e.type&&(e.attributes.title=e.content.replace(/&amp;/,"&"))})),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(e,t){var n={};n["language-"+t]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[t]},n.cdata=/^<!\[CDATA\[|\]\]>$/i;var a={"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:n}};a["language-"+t]={pattern:/[\s\S]+/,inside:Prism.languages[t]};var r={};r[e]={pattern:RegExp(/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(/__/g,(function(){return e})),"i"),lookbehind:!0,greedy:!0,inside:a},Prism.languages.insertBefore("markup","cdata",r)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(e,t){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp(/(^|["'\s])/.source+"(?:"+e+")"+/\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))/.source,"i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[t,"language-"+t],inside:Prism.languages[t]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml,function(e){var t=/(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')/;e.languages.css={comment:/\/\*[\s\S]*?\*\//,atrule:{pattern:RegExp("@[\\w-](?:"+/[^;{\s"']|\s+(?!\s)/.source+"|"+t.source+")*?"+/(?:;|(?=\s*\{))/.source),inside:{rule:/^@[\w-]+/,"selector-function-argument":{pattern:/(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^()]*\))*\))+(?=\s*\))/,lookbehind:!0,alias:"selector"},keyword:{pattern:/(^|[^\w-])(?:and|not|only|or)(?![\w-])/,lookbehind:!0}}},url:{pattern:RegExp("\\burl\\((?:"+t.source+"|"+/(?:[^\\\r\n()"']|\\[\s\S])*/.source+")\\)","i"),greedy:!0,inside:{function:/^url/i,punctuation:/^\(|\)$/,string:{pattern:RegExp("^"+t.source+"$"),alias:"url"}}},selector:{pattern:RegExp("(^|[{}\\s])[^{}\\s](?:[^{};\"'\\s]|\\s+(?![\\s{])|"+t.source+")*(?=\\s*\\{)"),lookbehind:!0},string:{pattern:t,greedy:!0},property:{pattern:/(^|[^-\w\xA0-\uFFFF])(?!\s)[-_a-z\xA0-\uFFFF](?:(?!\s)[-\w\xA0-\uFFFF])*(?=\s*:)/i,lookbehind:!0},important:/!important\b/i,function:{pattern:/(^|[^-a-z0-9])[-a-z0-9]+(?=\()/i,lookbehind:!0},punctuation:/[(){};:,]/},e.languages.css.atrule.inside.rest=e.languages.css;var n=e.languages.markup;n&&(n.tag.addInlined("style","css"),n.tag.addAttribute("style","css"))}(Prism),Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/},Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp(/(^|[^\w$])/.source+"(?:"+/NaN|Infinity/.source+"|"+/0[bB][01]+(?:_[01]+)*n?/.source+"|"+/0[oO][0-7]+(?:_[0-7]+)*n?/.source+"|"+/0[xX][\dA-Fa-f]+(?:_[\dA-Fa-f]+)*n?/.source+"|"+/\d+(?:_\d+)*n/.source+"|"+/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?/.source+")"+/(?![\w$])/.source),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp(/((?:^|[^$\w\xA0-\uFFFF."'\])\s]|\b(?:return|yield))\s*)/.source+/\//.source+"(?:"+/(?:\[(?:[^\]\\\r\n]|\\.)*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}/.source+"|"+/(?:\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.)*\])*\])*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}v[dgimyus]{0,7}/.source+")"+/(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:$|[\r\n,.;:})\]]|\/\/))/.source),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute(/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/.source,"javascript")),Prism.languages.js=Prism.languages.javascript,function(){if(void 0!==Prism&&"undefined"!=typeof document){Element.prototype.matches||(Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector);var e={js:"javascript",py:"python",rb:"ruby",ps1:"powershell",psm1:"powershell",sh:"bash",bat:"batch",h:"c",tex:"latex"},t="data-src-status",n="loading",a="loaded",r="pre[data-src]:not(["+t+'="'+a+'"]):not(['+t+'="'+n+'"])';Prism.hooks.add("before-highlightall",(function(e){e.selector+=", "+r})),Prism.hooks.add("before-sanity-check",(function(s){var i=s.element;if(i.matches(r)){s.code="",i.setAttribute(t,n);var o=i.appendChild(document.createElement("CODE"));o.textContent="Loading…";var l=i.getAttribute("data-src"),u=s.language;if("none"===u){var g=(/\.(\w+)$/.exec(l)||[,"none"])[1];u=e[g]||g}Prism.util.setLanguage(o,u),Prism.util.setLanguage(i,u);var c=Prism.plugins.autoloader;c&&c.loadLanguages(u),function(e,t,n){var a=new XMLHttpRequest;a.open("GET",e,!0),a.onreadystatechange=function(){4==a.readyState&&(a.status<400&&a.responseText?t(a.responseText):a.status>=400?n("✖ Error "+a.status+" while fetching file: "+a.statusText):n("✖ Error: File does not exist or is empty"))},a.send(null)}(l,(function(e){i.setAttribute(t,a);var n=function(e){var t=/^\s*(\d+)\s*(?:(,)\s*(?:(\d+)\s*)?)?$/.exec(e||"");if(t){var n=Number(t[1]),a=t[2],r=t[3];return a?r?[n,Number(r)]:[n,void 0]:[n,n]}}(i.getAttribute("data-range"));if(n){var r=e.split(/\r\n?|\n/g),s=n[0],l=null==n[1]?r.length:n[1];s<0&&(s+=r.length),s=Math.max(0,Math.min(s-1,r.length)),l<0&&(l+=r.length),l=Math.max(0,Math.min(l,r.length)),e=r.slice(s,l).join("\n"),i.hasAttribute("data-start")||i.setAttribute("data-start",String(s+1))}o.textContent=e,Prism.highlightElement(o)}),(function(e){i.setAttribute(t,"failed"),o.textContent=e}))}})),Prism.plugins.fileHighlight={highlight:function(e){for(var t,n=(e||document).querySelectorAll(r),a=0;t=n[a++];)Prism.highlightElement(t)}};var s=!1;Prism.fileHighlight=function(){s||(console.warn("Prism.fileHighlight is deprecated. Use `Prism.plugins.fileHighlight.highlight` instead."),s=!0),Prism.plugins.fileHighlight.highlight.apply(this,arguments)}}}();
+//# sourceMappingURL=/sm/1f55244a569fc0911044b5e4725a97872b6d85b0662a3429a809bb62f713c381.map
+!function(e){var t="\\b(?:BASH|BASHOPTS|BASH_ALIASES|BASH_ARGC|BASH_ARGV|BASH_CMDS|BASH_COMPLETION_COMPAT_DIR|BASH_LINENO|BASH_REMATCH|BASH_SOURCE|BASH_VERSINFO|BASH_VERSION|COLORTERM|COLUMNS|COMP_WORDBREAKS|DBUS_SESSION_BUS_ADDRESS|DEFAULTS_PATH|DESKTOP_SESSION|DIRSTACK|DISPLAY|EUID|GDMSESSION|GDM_LANG|GNOME_KEYRING_CONTROL|GNOME_KEYRING_PID|GPG_AGENT_INFO|GROUPS|HISTCONTROL|HISTFILE|HISTFILESIZE|HISTSIZE|HOME|HOSTNAME|HOSTTYPE|IFS|INSTANCE|JOB|LANG|LANGUAGE|LC_ADDRESS|LC_ALL|LC_IDENTIFICATION|LC_MEASUREMENT|LC_MONETARY|LC_NAME|LC_NUMERIC|LC_PAPER|LC_TELEPHONE|LC_TIME|LESSCLOSE|LESSOPEN|LINES|LOGNAME|LS_COLORS|MACHTYPE|MAILCHECK|MANDATORY_PATH|NO_AT_BRIDGE|OLDPWD|OPTERR|OPTIND|ORBIT_SOCKETDIR|OSTYPE|PAPERSIZE|PATH|PIPESTATUS|PPID|PS1|PS2|PS3|PS4|PWD|RANDOM|REPLY|SECONDS|SELINUX_INIT|SESSION|SESSIONTYPE|SESSION_MANAGER|SHELL|SHELLOPTS|SHLVL|SSH_AUTH_SOCK|TERM|UID|UPSTART_EVENTS|UPSTART_INSTANCE|UPSTART_JOB|UPSTART_SESSION|USER|WINDOWID|XAUTHORITY|XDG_CONFIG_DIRS|XDG_CURRENT_DESKTOP|XDG_DATA_DIRS|XDG_GREETER_DATA_DIR|XDG_MENU_PREFIX|XDG_RUNTIME_DIR|XDG_SEAT|XDG_SEAT_PATH|XDG_SESSION_DESKTOP|XDG_SESSION_ID|XDG_SESSION_PATH|XDG_SESSION_TYPE|XDG_VTNR|XMODIFIERS)\\b",a={pattern:/(^(["']?)\w+\2)[ \t]+\S.*/,lookbehind:!0,alias:"punctuation",inside:null},n={bash:a,environment:{pattern:RegExp("\\$"+t),alias:"constant"},variable:[{pattern:/\$?\(\([\s\S]+?\)\)/,greedy:!0,inside:{variable:[{pattern:/(^\$\(\([\s\S]+)\)\)/,lookbehind:!0},/^\$\(\(/],number:/\b0x[\dA-Fa-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee]-?\d+)?/,operator:/--|\+\+|\*\*=?|<<=?|>>=?|&&|\|\||[=!+\-*/%<>^&|]=?|[?~:]/,punctuation:/\(\(?|\)\)?|,|;/}},{pattern:/\$\((?:\([^)]+\)|[^()])+\)|`[^`]+`/,greedy:!0,inside:{variable:/^\$\(|^`|\)$|`$/}},{pattern:/\$\{[^}]+\}/,greedy:!0,inside:{operator:/:[-=?+]?|[!\/]|##?|%%?|\^\^?|,,?/,punctuation:/[\[\]]/,environment:{pattern:RegExp("(\\{)"+t),lookbehind:!0,alias:"constant"}}},/\$(?:\w+|[#?*!@$])/],entity:/\\(?:[abceEfnrtv\\"]|O?[0-7]{1,3}|U[0-9a-fA-F]{8}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{1,2})/};e.languages.bash={shebang:{pattern:/^#!\s*\/.*/,alias:"important"},comment:{pattern:/(^|[^"{\\$])#.*/,lookbehind:!0},"function-name":[{pattern:/(\bfunction\s+)[\w-]+(?=(?:\s*\(?:\s*\))?\s*\{)/,lookbehind:!0,alias:"function"},{pattern:/\b[\w-]+(?=\s*\(\s*\)\s*\{)/,alias:"function"}],"for-or-select":{pattern:/(\b(?:for|select)\s+)\w+(?=\s+in\s)/,alias:"variable",lookbehind:!0},"assign-left":{pattern:/(^|[\s;|&]|[<>]\()\w+(?:\.\w+)*(?=\+?=)/,inside:{environment:{pattern:RegExp("(^|[\\s;|&]|[<>]\\()"+t),lookbehind:!0,alias:"constant"}},alias:"variable",lookbehind:!0},parameter:{pattern:/(^|\s)-{1,2}(?:\w+:[+-]?)?\w+(?:\.\w+)*(?=[=\s]|$)/,alias:"variable",lookbehind:!0},string:[{pattern:/((?:^|[^<])<<-?\s*)(\w+)\s[\s\S]*?(?:\r?\n|\r)\2/,lookbehind:!0,greedy:!0,inside:n},{pattern:/((?:^|[^<])<<-?\s*)(["'])(\w+)\2\s[\s\S]*?(?:\r?\n|\r)\3/,lookbehind:!0,greedy:!0,inside:{bash:a}},{pattern:/(^|[^\\](?:\\\\)*)"(?:\\[\s\S]|\$\([^)]+\)|\$(?!\()|`[^`]+`|[^"\\`$])*"/,lookbehind:!0,greedy:!0,inside:n},{pattern:/(^|[^$\\])'[^']*'/,lookbehind:!0,greedy:!0},{pattern:/\$'(?:[^'\\]|\\[\s\S])*'/,greedy:!0,inside:{entity:n.entity}}],environment:{pattern:RegExp("\\$?"+t),alias:"constant"},variable:n.variable,function:{pattern:/(^|[\s;|&]|[<>]\()(?:add|apropos|apt|apt-cache|apt-get|aptitude|aspell|automysqlbackup|awk|basename|bash|bc|bconsole|bg|bzip2|cal|cargo|cat|cfdisk|chgrp|chkconfig|chmod|chown|chroot|cksum|clear|cmp|column|comm|composer|cp|cron|crontab|csplit|curl|cut|date|dc|dd|ddrescue|debootstrap|df|diff|diff3|dig|dir|dircolors|dirname|dirs|dmesg|docker|docker-compose|du|egrep|eject|env|ethtool|expand|expect|expr|fdformat|fdisk|fg|fgrep|file|find|fmt|fold|format|free|fsck|ftp|fuser|gawk|git|gparted|grep|groupadd|groupdel|groupmod|groups|grub-mkconfig|gzip|halt|head|hg|history|host|hostname|htop|iconv|id|ifconfig|ifdown|ifup|import|install|ip|java|jobs|join|kill|killall|less|link|ln|locate|logname|logrotate|look|lpc|lpr|lprint|lprintd|lprintq|lprm|ls|lsof|lynx|make|man|mc|mdadm|mkconfig|mkdir|mke2fs|mkfifo|mkfs|mkisofs|mknod|mkswap|mmv|more|most|mount|mtools|mtr|mutt|mv|nano|nc|netstat|nice|nl|node|nohup|notify-send|npm|nslookup|op|open|parted|passwd|paste|pathchk|ping|pkill|pnpm|podman|podman-compose|popd|pr|printcap|printenv|ps|pushd|pv|quota|quotacheck|quotactl|ram|rar|rcp|reboot|remsync|rename|renice|rev|rm|rmdir|rpm|rsync|scp|screen|sdiff|sed|sendmail|seq|service|sftp|sh|shellcheck|shuf|shutdown|sleep|slocate|sort|split|ssh|stat|strace|su|sudo|sum|suspend|swapon|sync|sysctl|tac|tail|tar|tee|time|timeout|top|touch|tr|traceroute|tsort|tty|umount|uname|unexpand|uniq|units|unrar|unshar|unzip|update-grub|uptime|useradd|userdel|usermod|users|uudecode|uuencode|v|vcpkg|vdir|vi|vim|virsh|vmstat|wait|watch|wc|wget|whereis|which|who|whoami|write|xargs|xdg-open|yarn|yes|zenity|zip|zsh|zypper)(?=$|[)\s;|&])/,lookbehind:!0},keyword:{pattern:/(^|[\s;|&]|[<>]\()(?:case|do|done|elif|else|esac|fi|for|function|if|in|select|then|until|while)(?=$|[)\s;|&])/,lookbehind:!0},builtin:{pattern:/(^|[\s;|&]|[<>]\()(?:\.|:|alias|bind|break|builtin|caller|cd|command|continue|declare|echo|enable|eval|exec|exit|export|getopts|hash|help|let|local|logout|mapfile|printf|pwd|read|readarray|readonly|return|set|shift|shopt|source|test|times|trap|type|typeset|ulimit|umask|unalias|unset)(?=$|[)\s;|&])/,lookbehind:!0,alias:"class-name"},boolean:{pattern:/(^|[\s;|&]|[<>]\()(?:false|true)(?=$|[)\s;|&])/,lookbehind:!0},"file-descriptor":{pattern:/\B&\d\b/,alias:"important"},operator:{pattern:/\d?<>|>\||\+=|=[=~]?|!=?|<<[<-]?|[&\d]?>>|\d[<>]&?|[<>][&=]?|&[>&]?|\|[&|]?/,inside:{"file-descriptor":{pattern:/^\d/,alias:"important"}}},punctuation:/\$?\(\(?|\)\)?|\.\.|[{}[\];\\]/,number:{pattern:/(^|\s)(?:[1-9]\d*|0)(?:[.,]\d+)?\b/,lookbehind:!0}},a.inside=e.languages.bash;for(var s=["comment","function-name","for-or-select","assign-left","parameter","string","environment","function","keyword","builtin","boolean","file-descriptor","operator","punctuation","number"],o=n.variable[1].inside,i=0;i<s.length;i++)o[s[i]]=e.languages.bash[s[i]];e.languages.sh=e.languages.bash,e.languages.shell=e.languages.bash}(Prism);
+!function(e){e.languages.diff={coord:[/^(?:\*{3}|-{3}|\+{3}).*$/m,/^@@.*@@$/m,/^\d.*$/m]};var n={"deleted-sign":"-","deleted-arrow":"<","inserted-sign":"+","inserted-arrow":">",unchanged:" ",diff:"!"};Object.keys(n).forEach((function(a){var i=n[a],r=[];/^\w+$/.test(a)||r.push(/\w+/.exec(a)[0]),"diff"===a&&r.push("bold"),e.languages.diff[a]={pattern:RegExp("^(?:["+i+"].*(?:\r\n?|\n|(?![\\s\\S])))+","m"),alias:r,inside:{line:{pattern:/(.)(?=[\s\S]).*(?:\r\n?|\n)?/,lookbehind:!0},prefix:{pattern:/[\s\S]/,alias:/\w+/.exec(a)[0]}}}})),Object.defineProperty(e.languages.diff,"PREFIXES",{value:n})}(Prism);
+!function(e){e.languages.typescript=e.languages.extend("javascript",{"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|type)\s+)(?!keyof\b)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?:\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?/,lookbehind:!0,greedy:!0,inside:null},builtin:/\b(?:Array|Function|Promise|any|boolean|console|never|number|string|symbol|unknown)\b/}),e.languages.typescript.keyword.push(/\b(?:abstract|declare|is|keyof|readonly|require)\b/,/\b(?:asserts|infer|interface|module|namespace|type)\b(?=\s*(?:[{_$a-zA-Z\xA0-\uFFFF]|$))/,/\btype\b(?=\s*(?:[\{*]|$))/),delete e.languages.typescript.parameter,delete e.languages.typescript["literal-property"];var s=e.languages.extend("typescript",{});delete s["class-name"],e.languages.typescript["class-name"].inside=s,e.languages.insertBefore("typescript","function",{decorator:{pattern:/@[$\w\xA0-\uFFFF]+/,inside:{at:{pattern:/^@/,alias:"operator"},function:/^[\s\S]+/}},"generic-function":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>(?=\s*\()/,greedy:!0,inside:{function:/^#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*/,generic:{pattern:/<[\s\S]+/,alias:"class-name",inside:s}}}}),e.languages.ts=e.languages.typescript}(Prism);
+  </script>
+  <script>
+/* Deep Review — Prism initialization and line-number wrapping.
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Runs synchronously at the end of <body> — no event listeners.
+ *
+ * Prerequisite: a preceding <script> must set Prism.manual = true
+ * before the Prism core <script> loads.
+ */
+
+Prism.highlightAll();
+
+document.querySelectorAll('pre[data-start]').forEach(function(pre) {
+  var startLine = parseInt(pre.getAttribute('data-start'), 10) || 1;
+  var hlAttr = pre.getAttribute('data-line') || '';
+
+  /* Parse data-line into a Set of line numbers to highlight.
+   * Accepts comma-separated values: "75,76,77" or ranges: "75-84". */
+  var hlLines = new Set();
+  hlAttr.split(',').forEach(function(part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      for (var i = parseInt(m[1], 10); i <= parseInt(m[2], 10); i++) hlLines.add(i);
+    } else {
+      hlLines.add(parseInt(part, 10));
+    }
+  });
+
+  var code = pre.querySelector('code');
+  if (!code) return;
+
+  var html = code.innerHTML;
+  var lines = html.split('\n');
+  /* Strip a trailing empty line that Prism sometimes leaves. */
+  if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+
+  var wrapped = lines.map(function(line, idx) {
+    var lineNum = startLine + idx;
+    var cls = 'code-line' + (hlLines.has(lineNum) ? ' line-hl' : '');
+    return '<span class="' + cls + '">' + line + '</span>';
+  });
+
+  /* Join with '' (empty string) — NOT '\n'.
+   * Inside <pre>, newlines are literal whitespace. Since .code-line uses
+   * display: block, joining with '\n' produces double line spacing. */
+  code.innerHTML = wrapped.join('');
+  pre.style.counterReset = 'line ' + (startLine - 1);
+});
+
+/* GitHub reference tooltips — show title and state on hover for #N links.
+ * Links must have class="gh-ref" and data-title set by the generator. */
+document.querySelectorAll('a.gh-ref[data-title]').forEach(function(link) {
+  var tip = null;
+
+  link.addEventListener('mouseenter', function() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.className = 'gh-tooltip';
+
+    var state = link.getAttribute('data-state') || '';
+    var type = link.getAttribute('data-type') || 'issue';
+    var label = state.charAt(0).toUpperCase() + state.slice(1).toLowerCase();
+
+    var pill = document.createElement('span');
+    pill.className = 'gh-tooltip-state gh-state-' + state;
+    pill.textContent = label + (type === 'pr' ? ' PR' : '');
+
+    var title = document.createElement('span');
+    title.className = 'gh-tooltip-title';
+    title.textContent = link.getAttribute('data-title');
+
+    tip.appendChild(pill);
+    tip.appendChild(title);
+    document.body.appendChild(tip);
+
+    var rect = link.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var left = rect.left + window.scrollX;
+    var top = rect.top + window.scrollY - th - 8;
+
+    if (left + tw > window.innerWidth - 12) left = window.innerWidth - tw - 12;
+    if (left < 4) left = 4;
+    if (top < window.scrollY + 4) top = rect.bottom + window.scrollY + 8;
+
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.opacity = '1';
+  });
+
+  link.addEventListener('mouseleave', function() {
+    if (tip) { tip.remove(); tip = null; }
+  });
+});
+
+  </script>
+</body>
+</html>

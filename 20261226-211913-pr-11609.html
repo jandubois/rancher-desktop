@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Review: 20261226-211913-pr-11609</title>
+  <style>
+code[class*=language-],pre[class*=language-]{color:#ccc;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:1em;margin:.5em 0;overflow:auto}:not(pre)>code[class*=language-],pre[class*=language-]{background:#2d2d2d}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.token.block-comment,.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#999}.token.punctuation{color:#ccc}.token.attr-name,.token.deleted,.token.namespace,.token.tag{color:#e2777a}.token.function-name{color:#6196cc}.token.boolean,.token.function,.token.number{color:#f08d49}.token.class-name,.token.constant,.token.property,.token.symbol{color:#f8c555}.token.atrule,.token.builtin,.token.important,.token.keyword,.token.selector{color:#cc99cd}.token.attr-value,.token.char,.token.regex,.token.string,.token.variable{color:#7ec699}.token.entity,.token.operator,.token.url{color:#67cdcc}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.token.inserted{color:green}
+  </style>
+  <style>
+/* Deep Review — canonical stylesheet
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Edit this file to change the look of all future reviews.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #1f2937;
+  background: #f8f9fb;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+main { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111827; }
+h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: 1rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.4rem; }
+h3 { font-size: 1.1rem; margin-top: 1.5rem; margin-bottom: 0.8rem; }
+hr { border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0; }
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: #f3f4f6; padding: 0.15em 0.35em; border-radius: 4px; }
+
+/* Code blocks — override Prism defaults */
+pre { margin: 0 !important; border-radius: 0 0 8px 8px !important; }
+pre[class*="language-"] { font-size: 0.78rem; line-height: 1.3; }
+pre code { background: none; padding: 0; }
+
+/* Report metadata table */
+.meta-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.meta-table td { padding: 0.35rem 0.6rem; border: 1px solid #e5e7eb; vertical-align: top; }
+.meta-table td:first-child { font-weight: 600; width: 140px; background: #f9fafb; white-space: nowrap; }
+
+/* Cards — every section and finding lives in a card */
+.card { border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; }
+.card-neutral { background: #f1f3f5; border: 1px solid #d5d9e0; }
+.card-critical { background: #ffeef0; border: 1px solid #f5c6cb; }
+.card-important { background: #fff0e0; border: 1px solid #f5d9a8; }
+.card-suggestion { background: #f0f6ff; border: 1px solid #c7d9f5; }
+.card-design { background: #f0faf4; border: 1px solid #b7e4c7; }
+
+/* Severity section headings — colored to match their cards */
+.section-critical { color: #9b1c1c; }
+.section-important { color: #92400e; }
+.section-suggestion { color: #1e40af; }
+.section-design { color: #065f46; }
+
+/* Agent attribution pills */
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.15em 0.55em; border-radius: 999px; margin-right: 0.3em; vertical-align: middle; letter-spacing: 0.01em; }
+.pill-claude { background: #e9d5ff; color: #6b21a8; }
+.pill-codex { background: #d1fae5; color: #065f46; }
+.pill-gemini { background: #ffe4e6; color: #9f1239; }
+.pill-qwen { background: #fed7aa; color: #9a3412; }
+.pill-gemma { background: #fef9c3; color: #854d0e; }
+.pill-glm { background: #cffafe; color: #155e75; }
+.pill-consolidator { background: #e5e7eb; color: #374151; }
+
+/* Finding titles */
+.finding-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; line-height: 1.4; }
+.finding-num { font-weight: 800; }
+.pass-tag, .title-note { font-weight: 400; color: #6b7280; }
+
+/* Code file header — dark bar above each source code block.
+ * The filename is a GitHub permalink to the displayed line range.
+ * Text color is light gray (#adbac7) for the bar, green (#7ee787)
+ * for the hyperlink — matching GitHub's dark-mode file header. */
+.code-file-header { background: #2d333b; color: #adbac7; font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace; font-size: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 8px 8px 0 0; margin-top: 0.8rem; }
+.code-file-header a { color: #7ee787; }
+.code-file-header a:hover { text-decoration: underline; }
+
+/* Line numbers (CSS counters) and line highlighting */
+.code-line { display: block; }
+.code-line::before {
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  width: 3em;
+  margin-right: 0.8em;
+  padding-right: 0.5em;
+  text-align: right;
+  color: #636e7b;
+  border-right: 1px solid #3d4556;
+  user-select: none;
+}
+.line-hl { background: rgba(255, 199, 0, 0.18); }
+
+/* Pilcrow anchor links — hidden until parent is hovered */
+.pilcrow { color: #d1d5db; text-decoration: none; font-weight: 400; margin-left: 0.4em; opacity: 0; transition: opacity 0.15s; }
+h2:hover .pilcrow, h3:hover .pilcrow, .finding-title:hover .pilcrow { opacity: 1; }
+.pilcrow:hover { color: #6b7280; text-decoration: none; }
+
+/* Tables written directly in a section body. parseTable classes only the
+ * Retro and Summary tables, so every other one arrives unclassed. */
+table:not([class]) { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+table:not([class]) th, table:not([class]) td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+table:not([class]) th { background: #f3f4f6; font-weight: 600; }
+table:not([class]) tr:nth-child(even) { background: #f9fafb; }
+/* A long path or job name offers no break of its own, so one cell can push
+ * the whole page into a horizontal scroll. Let those tokens wrap. */
+table:not([class]) code { overflow-wrap: anywhere; }
+
+/* Collapsible folds, for the bulk detail a report keeps out of the way */
+details { margin: 0.8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* Agent retro summary table */
+.retro-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; table-layout: fixed; }
+.retro-table th, .retro-table td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; }
+.retro-table th { background: #f3f4f6; font-weight: 600; }
+.retro-table tr:nth-child(even) { background: #f9fafb; }
+
+/* Supply-chain Summary table — first column gets breathing room,
+ * numeric middle columns center, header keeps its label on one line. */
+.summary-table { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-size: 0.92rem; }
+.summary-table th, .summary-table td {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  vertical-align: top;
+  text-align: left;
+}
+.summary-table th { background: rgba(255, 255, 255, 0.65); font-weight: 600; white-space: nowrap; }
+.summary-table td:first-child { min-width: 11rem; white-space: nowrap; }
+.summary-table th:not(:first-child):not(:last-child),
+.summary-table td:not(:first-child):not(:last-child) { text-align: center; }
+
+/* Lists and paragraphs inside cards */
+.card ul, .card ol { margin: 0.4rem 0; padding-left: 1.5rem; }
+.card li { margin-bottom: 0.3rem; }
+.card p { margin: 0.5rem 0; }
+.card p:first-child { margin-top: 0; }
+
+/* Supply-chain issue rows — used by issueList for bullets that
+ * uniformly start with a `file:line` reference. The location renders
+ * in a dark bar above the description so the eye picks up the path
+ * separately from the prose. */
+.issue-list { margin: 0.6rem 0; }
+.issue-row {
+  margin-bottom: 0.7rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+}
+.issue-loc {
+  background: #2d333b;
+  color: #adbac7;
+  padding: 0.3rem 0.7rem;
+  font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+.issue-loc a { color: #7ee787; text-decoration: none; }
+.issue-loc a:hover { text-decoration: underline; }
+.issue-loc code { background: none; padding: 0; color: inherit; font-size: 1em; }
+.issue-desc { padding: 0.55rem 0.8rem; }
+.issue-desc code { font-size: 0.85em; }
+
+/* Verdict highlight in metadata table */
+.verdict { font-weight: 700; }
+
+/* GitHub reference tooltips — shown on hover for #N links */
+.gh-tooltip {
+  position: absolute;
+  background: #1f2328;
+  color: #e6edf3;
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  max-width: 380px;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.gh-tooltip-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  margin-right: 0.4em;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.gh-state-open { background: #238636; color: #fff; }
+.gh-state-closed { background: #848d97; color: #fff; }
+.gh-state-merged { background: #8957e5; color: #fff; }
+.gh-tooltip-title { vertical-align: baseline; }
+
+/* Mobile */
+@media (max-width: 640px) {
+  body { padding: 1rem 0.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  pre code { font-size: 0.72rem; }
+}
+
+/* Reproducers and patches, collapsed so a long block keeps the next finding on screen */
+details.fold { margin: 0.8rem 0; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+details.fold > summary { cursor: pointer; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #57606a; background: #f6f8fa; user-select: none; }
+details.fold > summary:hover { background: #eef1f4; }
+details.fold[open] > summary { border-bottom: 1px solid #d0d7de; }
+details.fold pre { border-radius: 0 !important; }
+details.fold .code-file-header { margin-top: 0; border-radius: 0; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Deep Review: 20261226-211913-pr-11609</h1>
+
+    <table class="meta-table">
+      <tr><td>Date</td><td>2026-12-26 21:19</td></tr>
+      <tr><td>Repo</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop">rancher-sandbox/rancher-desktop</a></td></tr>
+      <tr><td>Round</td><td>1 (of target)</td></tr>
+      <tr><td>Author</td><td><a href="https://github.com/jandubois">@jandubois</a></td></tr>
+      <tr><td>PR</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/pull/11609" class="gh-ref" data-title="Look for a requested Kubernetes version in the online list too" data-state="open" data-type="pr">#11609</a> — Look for a requested Kubernetes version in the online list too</td></tr>
+      <tr><td>Branch</td><td><code>wait-for-kubernetes-versions</code></td></tr>
+      <tr><td>Commits</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e6a0c0467"><code>e6a0c0467</code></a> Look for a requested Kubernetes version in the online list too</td></tr>
+      <tr><td>Review SHA</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/e6a0c0467b7e9cb07902fece18d9274b6adb9143"><code>e6a0c0467b7e9cb07902fece18d9274b6adb9143</code></a></td></tr>
+      <tr><td>Reviewers</td><td><span class="pill pill-claude">Claude Opus 5.6</span> (effort: high), <span class="pill pill-codex">Codex GPT 6.3 Astra</span> (effort: high), <span class="pill pill-gemini">Gemini 3.1 Pro</span> (effort: default), <span class="pill pill-gemini">Gemini 3.5 Flash</span> (effort: default)</td></tr>
+      <tr><td>Verdict</td><td><span class="verdict">Merge with fixes</span> &mdash; the code is sound; the commit message promises more than the code does when the connectivity check fails</td></tr>
+      <tr><td>Human review</td><td><strong>Report triage</strong> — changes only how the app picks a Kubernetes version (<code>backend/k3sHelper.ts</code>); nothing in packaging, the guest image or the user&#39;s own files</td></tr>
+      <tr><td>Wall-clock time</td><td><code>12 min 21 s</code></td></tr>
+    </table>
+
+    <hr>
+
+    <hr>
+    <h2 id="executive-summary">Executive Summary <a href="#executive-summary" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>When the requested Kubernetes version isn&#39;t in the local list, both backends now wait up to 30 seconds for the online list before they choose. In the unit tests, that fixes the wrong version reported on Windows. The one Important finding is a sentence in the commit message, which is false when the update finishes before the choice. The suggestions are optional. In S1, the fallback saved after the wait overwrites a version that the user picked meanwhile.</p>
+    </div>
+    <hr>
+    <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-critical">
+    <p>None.</p>
+    </div>
+    <hr>
+    <h2 id="important-issues" class="section-important">Important Issues <a href="#important-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-important" data-file="e6a0c0467">
+      <div class="finding-title" id="I1">
+        <span class="finding-num">I1.</span> The commit message promises the connectivity workaround for every version found by the update <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I1" class="pilcrow">&#182;</a>
+      </div>
+    <p>&gt; If the update finds the version, Rancher Desktop uses it even if the connectivity check fails.</p>
+    <p>This holds only when the update finishes during the wait. When it finishes earlier, the version is already in <code>this.versions</code>, so <code>availableVersionsFor</code> returns early at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L581-L582"><code>k3sHelper.ts:581-582</code></a> with the filtered list. If another version is already downloaded, Rancher Desktop starts that one and saves it, or quits if the version is locked. If none is downloaded, the filtered list is empty, and Rancher Desktop turns Kubernetes off.</p>
+    <p>On macOS and Linux the update has a head start, because <code>backend/lima.ts</code> boots the VM at line 1974 before it chooses the version at line 1980.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-ts">/**
+ * Save as pkg/rancher-desktop/backend/__tests__/earlyUpdate.spec.ts, then run
+ * yarn test:unit:jest pkg/rancher-desktop/backend/__tests__/earlyUpdate.spec.ts
+ * @jest-environment node
+ */
+
+import fs from &#39;fs&#39;;
+import os from &#39;os&#39;;
+import path from &#39;path&#39;;
+
+import { afterAll, expect, it, jest } from &#39;@jest/globals&#39;;
+
+import mainEvents from &#39;@pkg/main/mainEvents&#39;;
+import mockModules from &#39;@pkg/utils/testUtils/mockModules&#39;;
+
+const workDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), &#39;rd-early-update-&#39;));
+const modules = mockModules({
+  electron:             undefined,
+  &#39;@pkg/backend/lima&#39;:  { Action: {} },
+  &#39;@pkg/utils/logging&#39;: undefined,
+  &#39;@pkg/utils/paths&#39;:   { cache: workDir, resources: workDir },
+});
+const { default: LimaKubernetesBackend } = await import(&#39;@pkg/backend/kube/lima&#39;);
+
+afterAll(() =&gt; fs.promises.rm(workDir, { recursive: true, force: true }));
+
+it.each([false, true])(&#39;uses the found version; update finished before the choice: %s&#39;, async(finished) =&gt; {
+  await fs.promises.writeFile(path.join(workDir, &#39;k3s-versions.json&#39;),
+    JSON.stringify({ cacheVersion: 2, versions: [&#39;v1.98.0+k3s1&#39;], channels: {} }));
+  // An earlier run downloaded 1.98.0.
+  await fs.promises.mkdir(path.join(workDir, &#39;k3s&#39;, &#39;v1.98.0+k3s1&#39;), { recursive: true });
+  const assets = [&#39;k3s&#39;, &#39;k3s-airgap-images-amd64.tar&#39;, &#39;sha256sum-amd64.txt&#39;].map(name =&gt; ({ name }));
+
+  modules.electron.net.fetch
+    .mockResolvedValueOnce(new Response(JSON.stringify({ resourceType: &#39;channels&#39; })))
+    .mockResolvedValueOnce(new Response(JSON.stringify([{ tag_name: &#39;v1.99.1+k3s1&#39;, assets }])));
+  const subject: any = new LimaKubernetesBackend(&#39;x86_64&#39;, { noModalDialogs: true, writeSetting: jest.fn() } as any);
+
+  mainEvents.emit(&#39;update-network-status&#39;, false); // The connectivity check failed.
+  subject.k3sHelper.networkReady();
+  if (finished) {
+    await subject.k3sHelper.initialize();
+    await subject.k3sHelper.pendingUpdate;
+  }
+  subject.cfg = { kubernetes: { version: &#39;1.99.1&#39; } };
+  expect((await subject.desiredVersion)?.version).toEqual(&#39;1.99.1&#39;);
+});</code></pre>
+      <pre><code class="language-text">$ yarn test:unit:jest pkg/rancher-desktop/backend/__tests__/earlyUpdate.spec.ts
+(node:72649) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL pkg/rancher-desktop/backend/__tests__/earlyUpdate.spec.ts
+  ● uses the found version; update finished before the choice: true
+
+    expect(received).toEqual(expected) // deep equality
+
+    Expected: &quot;1.99.1&quot;
+    Received: &quot;1.98.0&quot;
+
+      44 |   }
+      45 |   subject.cfg = { kubernetes: { version: &#39;1.99.1&#39; } };
+    &gt; 46 |   expect((await subject.desiredVersion)?.version).toEqual(&#39;1.99.1&#39;);
+         |                                                   ^
+      47 | });
+      48 |
+
+      at pkg/rancher-desktop/backend/__tests__/earlyUpdate.spec.ts:46:51
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 passed, 2 total
+Snapshots:   0 total
+Time:        0.74 s, estimated 2 s
+Ran all test suites matching pkg/rancher-desktop/backend/__tests__/earlyUpdate.spec.ts.</code></pre>
+      </details>
+    <p>Fix: limit the sentence to a version that turns up during the wait. The reproducer keeps failing until the tracked follow-up changes the code.</p>
+      <pre><code class="language-text">If the update finds the version during that time, Rancher Desktop uses
+it even if the connectivity check fails. That check can fail behind a
+proxy.</code></pre>
+    <p>No patch: the fix is in the commit message, not in the tree.</p>
+    </div>
+    <hr>
+    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/backendHelper.ts">
+      <div class="finding-title" id="S1">
+        <span class="finding-num">S1.</span> The fallback can overwrite the user&#39;s new choice, made during the wait <span class="pill pill-consolidator">Consolidator</span><a href="#S1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/backendHelper.ts#L244-L254">pkg/rancher-desktop/backend/backendHelper.ts</a></div>
+      <pre data-start="244" data-line="249"><code class="language-ts">        await showMessageBox(options, true);
+      }
+    }
+    // No (valid) stored version; save the default one.
+    // Because no version was specified, there can&#39;t be a locked version field, so no need to call checkForLockedVersion.
+    settingsWriter({ kubernetes: { version: upgradeVersion.version.version } });
+
+    return upgradeVersion.version;
+  }
+
+  /**</code></pre>
+    <p>A settings change made during a start is saved at once, and the restart that applies it is postponed. If the wait then ends without the requested version, this line replaces the user&#39;s new choice with the fallback, and the restart uses the fallback too.</p>
+    <p>A probe that changed the saved version during the wait lost the change on WSL, but kept it with the merge-base&#39;s <code>kube/wsl.ts</code>. The race isn&#39;t new. The backend copies the settings when the start begins, so it could already lose a change made while the VM boots on macOS and Linux, or while the warning about the missing version is open on any platform. The wait adds up to 30 seconds.</p>
+    <p>Fix: handle this in the tracked follow-up about saving the fallback. Save it only if the settings still hold this start&#39;s requested version. I haven&#39;t tested this.</p>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/kube/wsl.ts">
+      <div class="finding-title" id="S2">
+        <span class="finding-num">S2.</span> The wait runs inside a progress timer without an interval <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/kube/wsl.ts#L141-L152">pkg/rancher-desktop/backend/kube/wsl.ts</a></div>
+      <pre data-start="141" data-line="146-147"><code class="language-ts">      };
+
+      const current = sum(&#39;current&#39;);
+      const max = sum(&#39;max&#39;);
+
+      this.progressTracker.numeric(t(&#39;progress.downloadingKubernetesComponents&#39;), current, max);
+    });
+
+    try {
+      const desiredVersion = await this.desiredVersion;
+
+      if (desiredVersion === undefined) {</code></pre>
+    <p><code>setInterval</code> without a delay fires about every millisecond, and each call sends <code>k8s-progress</code> to the renderer. A probe counted 108 notifications in the first 150 ms of the wait, before any download had started. Every k3s download already runs at this rate, so the wait only prolongs it. <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/kube/lima.ts#L72-L73"><code>kube/lima.ts:72-73</code></a> has the same timer.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/kube/lima.ts#L67-L78">pkg/rancher-desktop/backend/kube/lima.ts</a></div>
+      <pre data-start="67" data-line="72-73"><code class="language-typescript">      };
+
+      const current = sum(&#39;current&#39;);
+      const max = sum(&#39;max&#39;);
+
+      this.progressTracker.numeric(t(&#39;progress.downloadingKubernetesComponents&#39;), current, max);
+    });
+
+    try {
+      const persistedVersion = await K3sHelper.getInstalledK3sVersion(this.vm);
+      const desiredVersion = await this.desiredVersion;
+</code></pre>
+    <p>Fix: pass a delay in both files. With 250 ms, the probe didn&#39;t count any notifications in that time, and the new spec still passes.</p>
+      <pre><code class="language-diff">-    });
++    }, 250);</code></pre>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/k3sHelper.ts">
+      <div class="finding-title" id="S3">
+        <span class="finding-num">S3.</span> A prerelease version waits for a list that never includes it <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L575-L588">pkg/rancher-desktop/backend/k3sHelper.ts</a></div>
+      <pre data-start="575" data-line="580-583"><code class="language-ts">   */
+  async availableVersionsFor(version: ShortVersion | undefined): Promise&lt;SemanticVersionEntry[]&gt; {
+    await this.initialize();
+    const parsedVersion = semver.parse(version);
+
+    // The update never adds a version below the minimum, so don&#39;t wait for one.
+    if (!parsedVersion || this.versions[parsedVersion.version] || semver.lt(parsedVersion, K3sHelper.minimumVersion)) {
+      return await this.availableVersions;
+    }
+    console.log(`Kubernetes version ${ version } is not listed; waiting for the version list update.`);
+    // Don&#39;t wait indefinitely. While GitHub limits our request rate, the update
+    // retries until the limit resets, which can take an hour.
+    await Promise.race([
+      this.pendingUpdate,</code></pre>
+    <p><code>processVersion</code> skips every prerelease (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L300"><code>k3sHelper.ts:300</code></a>), but this check lets one through, so a request for <code>1.37.4-rc1</code> waits for the update and then falls back anyway.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L295-L305">pkg/rancher-desktop/backend/k3sHelper.ts</a></div>
+      <pre data-start="295" data-line="300"><code class="language-typescript">    if (!version) {
+      console.log(`Skipping empty version ${ entry.tag_name }`);
+
+      return true;
+    }
+    if (version.prerelease.length &gt; 0) {
+      // Skip any pre-releases.
+      console.log(`Skipping pre-release ${ version.raw }`);
+
+      return true;
+    }</code></pre>
+    <p>Fix: add the condition, mention prereleases in the comment, and add <code>[&#39;1.99.1-rc1&#39;, oldest]</code> to the &quot;does not wait&quot; cases. That case times out on the reviewed code and passes with the condition.</p>
+      <pre><code class="language-diff">-    if (!parsedVersion || this.versions[parsedVersion.version] || semver.lt(parsedVersion, K3sHelper.minimumVersion)) {
++    if (!parsedVersion || parsedVersion.prerelease.length &gt; 0 || this.versions[parsedVersion.version] || semver.lt(parsedVersion, K3sHelper.minimumVersion)) {</code></pre>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts">
+      <div class="finding-title" id="S4">
+        <span class="finding-num">S4.</span> The tests pass with a time limit that is too short to be useful <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S4" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts#L86-L97">pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts</a></div>
+      <pre data-start="86" data-line="91-96"><code class="language-ts">
+    expect(await desiredVersion(unlisted)).toEqual(oldest);
+    expect(writeSetting).toHaveBeenCalledWith({ kubernetes: { version: oldest } });
+  });
+
+  it(&#39;falls back when the update takes too long&#39;, async() =&gt; {
+    subject.k3sHelper.updateWaitLimit = 10;
+
+    expect(await desiredVersion(unlisted)).toEqual(oldest);
+    expect(writeSetting).toHaveBeenCalledWith({ kubernetes: { version: oldest } });
+  });
+});</code></pre>
+    <p>This test sets its own limit, and the mocked responses in the other tests resolve at once. With the default limit lowered to 100 ms, all 14 tests still pass, although a real update would rarely finish in time.</p>
+    <p>Fix: test the default limit with fake timers. This body passes on both backends, and fails on both when the limit is 100 ms.</p>
+      <pre><code class="language-ts">await subject.k3sHelper.initialize();
+jest.useFakeTimers();
+try {
+  const result = desiredVersion(unlisted);
+  await jest.advanceTimersByTimeAsync(29_999);
+  expect(writeSetting).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(1);
+  expect(await result).toEqual(oldest);
+  expect(writeSetting).toHaveBeenCalledWith({ kubernetes: { version: oldest } });
+} finally { jest.useRealTimers(); }</code></pre>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts">
+      <div class="finding-title" id="S5">
+        <span class="finding-num">S5.</span> The shared <code>fetch</code> mock is never reset <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S5" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts#L47-L61">pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts</a></div>
+      <pre data-start="47" data-line="52-56"><code class="language-ts">    subject.cfg = { kubernetes: { version } };
+
+    return (await subject.desiredVersion)?.version;
+  }
+
+  beforeEach(() =&gt; {
+    writeSetting.mockReset();
+    subject = createBackend({ noModalDialogs: true, writeSetting });
+    subject.k3sHelper.writeCache = () =&gt; Promise.resolve();
+  });
+
+  afterEach(() =&gt; {
+    mainEvents.emit(&#39;update-network-status&#39;, true);
+    // Each backend adds a listener.
+    mainEvents.removeAllListeners(&#39;network-ready&#39;);</code></pre>
+    <p>The tests queue responses with <code>mockResolvedValueOnce</code> and <code>mockRejectedValueOnce</code>. Every response is used today, but a test that fails early would leave its responses for the next test and could make that one fail too. <code>k3sHelper.spec.ts</code> already resets its own <code>fetch</code> mock before each test.</p>
+    <p>Fix: reset it beside <code>writeSetting</code>. All 14 tests pass with the added line.</p>
+      <pre><code class="language-diff">     writeSetting.mockReset();
++    modules.electron.net.fetch.mockReset();</code></pre>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/k3sHelper.ts">
+      <div class="finding-title" id="S6">
+        <span class="finding-num">S6.</span> The added version breaks the list&#39;s descending order <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S6" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L593-L605">pkg/rancher-desktop/backend/k3sHelper.ts</a></div>
+      <pre data-start="593" data-line="598-600"><code class="language-ts">    const entry = this.versions[parsedVersion.version];
+
+    // `availableVersions` leaves out versions that are not downloaded yet if the
+    // connectivity check fails. That can happen even though the update has just
+    // found the version online, for example behind a proxy.
+    if (entry &amp;&amp; !availableVersions.includes(entry)) {
+      availableVersions.push(entry);
+    }
+
+    return availableVersions;
+  }
+
+  /**</code></pre>
+    <p><code>availableVersions</code> returns the newest version first, but when the connectivity check fails, this code appends the new entry at the end. That does no harm today, because <code>getDesiredVersion</code> is the only consumer. It searches the list with <code>find</code>, and <code>minimumUpgradeVersion</code> sorts its own copy.</p>
+    <p>Fix: say in the doc comment that the list isn&#39;t sorted, or sort it again after the <code>push</code>.</p>
+    </div>
+    <hr>
+    <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-design">
+    <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><strong>The settings API keeps its first list of versions until the app restarts</strong> (future) <span class="pill pill-claude">Claude Opus 5.6</span>. <code>validateSettings</code> in <code>background.ts</code> fills <code>settingsValidator.k8sVersions</code> only while it is empty (lines 1454-1468), and <code>versions-updated</code> doesn&#39;t refresh it. If a request sets a version before the update finishes, later requests for a newly found version are rejected as not found. This is older than the PR and comes from reading the code.</li>
+      <li><strong>The 30-second limit doesn&#39;t apply when the local list has no supported version</strong> (future) <span class="pill pill-codex">Codex GPT 6.3 Astra</span>. <code>initialize()</code> then waits for the whole update (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L560"><code>k3sHelper.ts:560</code></a>) before the limit starts. That can happen when a saved list from an old release has only versions below 1.32.0, because the saved list takes precedence over the built-in one. The unlimited wait is older than the PR.</li>
+    </ul>
+    <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>Apart from prereleases (S3), the wait applies only to a version that the update could still add. An empty version, a listed one, and one below the minimum are decided at once (in-scope) <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span>.</li>
+      <li><code>pendingUpdate</code> holds the promise after its <code>catch</code>, so a failed update ends the wait early and can&#39;t cause an unhandled rejection (in-scope) <span class="pill pill-claude">Claude Opus 5.6</span>.</li>
+      <li>Both backends call the same helper, so Windows can&#39;t drift from macOS and Linux (in-scope) <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span>.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="testing-assessment">Testing Assessment <a href="#testing-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The change doesn&#39;t lack a required test. S4 and S5 are optional improvements to the new spec.</p>
+    <p>I ran these in a clean worktree at the review SHA:</p>
+    <ul>
+      <li><em></em>New spec and <code>k3sHelper.spec.ts</code>:<em></em> all 41 tests pass.</li>
+      <li><em></em>New spec with the merge-base&#39;s <code>kube/lima.ts</code> and <code>kube/wsl.ts</code>:<em></em> the four &quot;waits for the online list&quot; tests fail, so the spec catches the reported bug.</li>
+      <li><em></em>Check for a missing entry removed at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L598"><code>k3sHelper.ts:598</code></a>:<em></em> four fallback tests fail.</li>
+      <li><strong>Full jest suite:</strong> 1004 passed, 12 skipped and 17 failed. All 17 are in <code>paths.spec.ts</code> and <code>unixIntegrationManager.spec.ts</code>, which fail in every review worktree. CI&#39;s <code>test</code> job passes.</li>
+      <li><strong>Typecheck, and eslint on the changed files:</strong> both pass.</li>
+    </ul>
+    <p>The fix hasn&#39;t run in the app, as the PR body says.</p>
+    </div>
+    <hr>
+    <h2 id="documentation-assessment">Documentation Assessment <a href="#documentation-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The change doesn&#39;t need user documentation. The code comments match the code, including the one about GitHub&#39;s rate limit. Only the commit message needs a correction (I1).</p>
+    </div>
+    <hr>
+    <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <ul>
+      <li><strong>The fallback is saved even when the update failed or was slow.</strong> This is a tracked follow-up. The PR makes it rarer, but S1 describes a case that the wait makes more likely.</li>
+      <li><em></em><code>availableVersions</code> leaves out versions that aren&#39;t downloaded when the connectivity check fails.<em></em> This is a tracked follow-up, and the comment at <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L595-L597"><code>k3sHelper.ts:595-597</code></a> describes the partial workaround correctly.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="agent-performance-retro">Agent Performance Retro <a href="#agent-performance-retro" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="claude-opus-5-6"><span class="pill pill-claude">Claude Opus 5.6</span> <a href="#claude-opus-5-6" class="pilcrow">&#182;</a></h3>
+    <p>Claude found I1 and proved it with a parametrized test that shows both orders, and the report uses that test. It was also the only one to notice the stale version list in the settings API. It said which of its claims it had only reasoned about. It didn&#39;t report anything that goes wrong during the wait, neither the progress timer nor the overwritten setting.</p>
+    <h3 id="codex-gpt-6-3-astra"><span class="pill pill-codex">Codex GPT 6.3 Astra</span> <a href="#codex-gpt-6-3-astra" class="pilcrow">&#182;</a></h3>
+    <p>Codex went deepest, with probes for the timer, the time limit, prereleases and the empty list, and it raised S2, S3 and S4 alone. All its reproducers ran as described. It rated S2 and S4 as Important, although the timer runs at the same rate during every download, and S4 needs someone to edit a constant. It noticed the notifications caused by the wait, but not that the fallback can replace the user&#39;s setting.</p>
+    <h3 id="gemini-3-1-pro"><span class="pill pill-gemini">Gemini 3.1 Pro</span> <a href="#gemini-3-1-pro" class="pilcrow">&#182;</a></h3>
+    <p>Gemini Pro&#39;s only finding was the mock reset, rated Important without a case that fails today. It credited the PR description with the two tracked follow-ups, which came from the review prompt. Its review doesn&#39;t mention the commit message.</p>
+    <h3 id="gemini-3-5-flash"><span class="pill pill-gemini">Gemini 3.5 Flash</span> <a href="#gemini-3-5-flash" class="pilcrow">&#182;</a></h3>
+    <p>Flash found the sort order alone and checked for itself that the current consumer doesn&#39;t depend on it. It called the commit message accurate, so it missed I1. Its agreement with Gemini Pro on S5 counts as one opinion, because the two share a model family.</p>
+    <h3 id="summary">Summary <a href="#summary" class="pilcrow">&#182;</a></h3>
+    <table class="retro-table">
+      <thead><tr><th></th><th><span class="pill pill-claude">Claude Opus 5.6</span></th><th><span class="pill pill-codex">Codex GPT 6.3 Astra</span></th><th><span class="pill pill-gemini">Gemini 3.1 Pro</span></th><th><span class="pill pill-gemini">Gemini 3.5 Flash</span></th></tr></thead>
+      <tbody>
+        <tr><td>Duration</td><td>3m 02s</td><td>6m 52s</td><td>5m 28s</td><td>10m 14s</td></tr>
+        <tr><td>Findings</td><td>1I</td><td>1I 4S</td><td>1S</td><td>2S</td></tr>
+        <tr><td>Tool calls</td><td>20 (Bash 18, Read 2)</td><td>38 (shell 33, stdin 5)</td><td>21 (run<em>shell</em>command 21)</td><td>51 (read<em>file 20, grep</em>search 16, run<em>shell</em>command 13)</td></tr>
+        <tr><td>Design observations</td><td>5</td><td>4</td><td>2</td><td>2</td></tr>
+        <tr><td>False positives</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>Unique insights</td><td>1</td><td>4</td><td>0</td><td>1</td></tr>
+        <tr><td>Files reviewed</td><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+        <tr><td>Coverage misses</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td><strong>Totals</strong></td><td><strong>1I</strong></td><td><strong>1I 4S</strong></td><td><strong>1S</strong></td><td><strong>2S</strong></td></tr>
+        <tr><td>Downgraded</td><td>0</td><td>2</td><td>1</td><td>0</td></tr>
+        <tr><td>Dropped</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Reconciliation</strong>:</p>
+    <ul>
+      <li>Codex&#39;s progress timer: important → suggestion S2, because every k3s download already runs at that rate.</li>
+      <li>Codex&#39;s time-limit test: important → suggestion S4, because only an edit to the constant can cause the failure.</li>
+      <li>Codex&#39;s finding on the commit message is merged into I1. Its part about the empty list moved to Design Observations, because that wait is older than the PR.</li>
+      <li>Gemini Pro&#39;s mock reset: important → suggestion S5, because every queued response is used today.</li>
+      <li>Flash&#39;s test for an update that finishes without the version was dropped. The code after the wait is the same as for a failed update, and &quot;falls back when the update fails&quot; catches a break there.</li>
+    </ul>
+    <p>Codex and Claude gave the most value. Both found the one Important issue on their own, and Codex added most of the suggestions.</p>
+    </div>
+    <hr>
+    <h2 id="review-process-notes">Review Process Notes <a href="#review-process-notes" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="repo-context-updates">Repo context updates <a href="#repo-context-updates" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>Both backends copy the settings when a start begins, while the settings API saves a user&#39;s change at once and postpones the restart until the start ends. A later <code>writeSetting</code> call in the start path therefore overwrites the user&#39;s newer value for the same setting. When a change adds a wait before a <code>writeSetting</code> call in the start path, check whether the call can replace a newer choice, because the lost setting doesn&#39;t leave an error.</li>
+    </ul>
+    <h3 id="citation-lint">Citation lint <a href="#citation-lint" class="pilcrow">&#182;</a></h3>
+    <p>I1 is about the commit message, so it cites the commit instead of a file, and the lint&#39;s warning about it stays.</p>
+    </div>
+  </main>
+  <script>window.Prism = window.Prism || {}; Prism.manual = true;</script>
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/prismjs@1.29.0/prism.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(e){var t=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,n=0,a={},r={manual:e.Prism&&e.Prism.manual,disableWorkerMessageHandler:e.Prism&&e.Prism.disableWorkerMessageHandler,util:{encode:function e(t){return t instanceof s?new s(t.type,e(t.content),t.alias):Array.isArray(t)?t.map(e):t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++n}),e.__id},clone:function e(t,n){var a,s;switch(n=n||{},r.util.type(t)){case"Object":if(s=r.util.objId(t),n[s])return n[s];for(var i in a={},n[s]=a,t)t.hasOwnProperty(i)&&(a[i]=e(t[i],n));return a;case"Array":return s=r.util.objId(t),n[s]?n[s]:(a=[],n[s]=a,t.forEach((function(t,r){a[r]=e(t,n)})),a);default:return t}},getLanguage:function(e){for(;e;){var n=t.exec(e.className);if(n)return n[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,n){e.className=e.className.replace(RegExp(t,"gi"),""),e.classList.add("language-"+n)},currentScript:function(){if("undefined"==typeof document)return null;if("currentScript"in document)return document.currentScript;try{throw new Error}catch(a){var e=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(a.stack)||[])[1];if(e){var t=document.getElementsByTagName("script");for(var n in t)if(t[n].src==e)return t[n]}return null}},isActive:function(e,t,n){for(var a="no-"+t;e;){var r=e.classList;if(r.contains(t))return!0;if(r.contains(a))return!1;e=e.parentElement}return!!n}},languages:{plain:a,plaintext:a,text:a,txt:a,extend:function(e,t){var n=r.util.clone(r.languages[e]);for(var a in t)n[a]=t[a];return n},insertBefore:function(e,t,n,a){var s=(a=a||r.languages)[e],i={};for(var o in s)if(s.hasOwnProperty(o)){if(o==t)for(var l in n)n.hasOwnProperty(l)&&(i[l]=n[l]);n.hasOwnProperty(o)||(i[o]=s[o])}var u=a[e];return a[e]=i,r.languages.DFS(r.languages,(function(t,n){n===u&&t!=e&&(this[t]=i)})),i},DFS:function e(t,n,a,s){s=s||{};var i=r.util.objId;for(var o in t)if(t.hasOwnProperty(o)){n.call(t,o,t[o],a||o);var l=t[o],u=r.util.type(l);"Object"!==u||s[i(l)]?"Array"!==u||s[i(l)]||(s[i(l)]=!0,e(l,n,o,s)):(s[i(l)]=!0,e(l,n,null,s))}}},plugins:{},highlightAll:function(e,t){r.highlightAllUnder(document,e,t)},highlightAllUnder:function(e,t,n){var a={callback:n,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};r.hooks.run("before-highlightall",a),a.elements=Array.prototype.slice.apply(a.container.querySelectorAll(a.selector)),r.hooks.run("before-all-elements-highlight",a);for(var s,i=0;s=a.elements[i++];)r.highlightElement(s,!0===t,a.callback)},highlightElement:function(t,n,a){var s=r.util.getLanguage(t),i=r.languages[s];r.util.setLanguage(t,s);var o=t.parentElement;o&&"pre"===o.nodeName.toLowerCase()&&r.util.setLanguage(o,s);var l={element:t,language:s,grammar:i,code:t.textContent};function u(e){l.highlightedCode=e,r.hooks.run("before-insert",l),l.element.innerHTML=l.highlightedCode,r.hooks.run("after-highlight",l),r.hooks.run("complete",l),a&&a.call(l.element)}if(r.hooks.run("before-sanity-check",l),(o=l.element.parentElement)&&"pre"===o.nodeName.toLowerCase()&&!o.hasAttribute("tabindex")&&o.setAttribute("tabindex","0"),!l.code)return r.hooks.run("complete",l),void(a&&a.call(l.element));if(r.hooks.run("before-highlight",l),l.grammar)if(n&&e.Worker){var g=new Worker(r.filename);g.onmessage=function(e){u(e.data)},g.postMessage(JSON.stringify({language:l.language,code:l.code,immediateClose:!0}))}else u(r.highlight(l.code,l.grammar,l.language));else u(r.util.encode(l.code))},highlight:function(e,t,n){var a={code:e,grammar:t,language:n};if(r.hooks.run("before-tokenize",a),!a.grammar)throw new Error('The language "'+a.language+'" has no grammar.');return a.tokens=r.tokenize(a.code,a.grammar),r.hooks.run("after-tokenize",a),s.stringify(r.util.encode(a.tokens),a.language)},tokenize:function(e,t){var n=t.rest;if(n){for(var a in n)t[a]=n[a];delete t.rest}var r=new l;return u(r,r.head,e),o(e,r,t,r.head,0),function(e){var t=[],n=e.head.next;for(;n!==e.tail;)t.push(n.value),n=n.next;return t}(r)},hooks:{all:{},add:function(e,t){var n=r.hooks.all;n[e]=n[e]||[],n[e].push(t)},run:function(e,t){var n=r.hooks.all[e];if(n&&n.length)for(var a,s=0;a=n[s++];)a(t)}},Token:s};function s(e,t,n,a){this.type=e,this.content=t,this.alias=n,this.length=0|(a||"").length}function i(e,t,n,a){e.lastIndex=t;var r=e.exec(n);if(r&&a&&r[1]){var s=r[1].length;r.index+=s,r[0]=r[0].slice(s)}return r}function o(e,t,n,a,l,c){for(var d in n)if(n.hasOwnProperty(d)&&n[d]){var p=n[d];p=Array.isArray(p)?p:[p];for(var m=0;m<p.length;++m){if(c&&c.cause==d+","+m)return;var h=p[m],f=h.inside,v=!!h.lookbehind,b=!!h.greedy,y=h.alias;if(b&&!h.pattern.global){var F=h.pattern.toString().match(/[imsuy]*$/)[0];h.pattern=RegExp(h.pattern.source,F+"g")}for(var x=h.pattern||h,k=a.next,w=l;k!==t.tail&&!(c&&w>=c.reach);w+=k.value.length,k=k.next){var A=k.value;if(t.length>e.length)return;if(!(A instanceof s)){var P,$=1;if(b){if(!(P=i(x,w,e,v))||P.index>=e.length)break;var S=P.index,E=P.index+P[0].length,_=w;for(_+=k.value.length;S>=_;)_+=(k=k.next).value.length;if(w=_-=k.value.length,k.value instanceof s)continue;for(var j=k;j!==t.tail&&(_<E||"string"==typeof j.value);j=j.next)$++,_+=j.value.length;$--,A=e.slice(w,_),P.index-=w}else if(!(P=i(x,0,A,v)))continue;S=P.index;var C=P[0],L=A.slice(0,S),z=A.slice(S+C.length),O=w+A.length;c&&O>c.reach&&(c.reach=O);var T=k.prev;if(L&&(T=u(t,T,L),w+=L.length),g(t,T,$),k=u(t,T,new s(d,f?r.tokenize(C,f):C,y,C)),z&&u(t,k,z),$>1){var M={cause:d+","+m,reach:O};o(e,t,n,k.prev,w,M),c&&M.reach>c.reach&&(c.reach=M.reach)}}}}}}function l(){var e={value:null,prev:null,next:null},t={value:null,prev:e,next:null};e.next=t,this.head=e,this.tail=t,this.length=0}function u(e,t,n){var a=t.next,r={value:n,prev:t,next:a};return t.next=r,a.prev=r,e.length++,r}function g(e,t,n){for(var a=t.next,r=0;r<n&&a!==e.tail;r++)a=a.next;t.next=a,a.prev=t,e.length-=r}if(e.Prism=r,s.stringify=function e(t,n){if("string"==typeof t)return t;if(Array.isArray(t)){var a="";return t.forEach((function(t){a+=e(t,n)})),a}var s={type:t.type,content:e(t.content,n),tag:"span",classes:["token",t.type],attributes:{},language:n},i=t.alias;i&&(Array.isArray(i)?Array.prototype.push.apply(s.classes,i):s.classes.push(i)),r.hooks.run("wrap",s);var o="";for(var l in s.attributes)o+=" "+l+'="'+(s.attributes[l]||"").replace(/"/g,"&quot;")+'"';return"<"+s.tag+' class="'+s.classes.join(" ")+'"'+o+">"+s.content+"</"+s.tag+">"},!e.document)return e.addEventListener?(r.disableWorkerMessageHandler||e.addEventListener("message",(function(t){var n=JSON.parse(t.data),a=n.language,s=n.code,i=n.immediateClose;e.postMessage(r.highlight(s,r.languages[a],a)),i&&e.close()}),!1),r):r;var c=r.util.currentScript();function d(){r.manual||r.highlightAll()}if(c&&(r.filename=c.src,c.hasAttribute("data-manual")&&(r.manual=!0)),!r.manual){var p=document.readyState;"loading"===p||"interactive"===p&&c&&c.defer?document.addEventListener("DOMContentLoaded",d):window.requestAnimationFrame?window.requestAnimationFrame(d):window.setTimeout(d,16)}return r}(_self);
+/**
+ * Prism: Lightweight, robust, elegant syntax highlighting
+ *
+ * @license MIT <https://opensource.org/licenses/MIT>
+ * @author Lea Verou <https://lea.verou.me>
+ * @namespace
+ * @public
+ */"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism),Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",(function(e){"entity"===e.type&&(e.attributes.title=e.content.replace(/&amp;/,"&"))})),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(e,t){var n={};n["language-"+t]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[t]},n.cdata=/^<!\[CDATA\[|\]\]>$/i;var a={"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:n}};a["language-"+t]={pattern:/[\s\S]+/,inside:Prism.languages[t]};var r={};r[e]={pattern:RegExp(/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(/__/g,(function(){return e})),"i"),lookbehind:!0,greedy:!0,inside:a},Prism.languages.insertBefore("markup","cdata",r)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(e,t){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp(/(^|["'\s])/.source+"(?:"+e+")"+/\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))/.source,"i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[t,"language-"+t],inside:Prism.languages[t]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml,function(e){var t=/(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')/;e.languages.css={comment:/\/\*[\s\S]*?\*\//,atrule:{pattern:RegExp("@[\\w-](?:"+/[^;{\s"']|\s+(?!\s)/.source+"|"+t.source+")*?"+/(?:;|(?=\s*\{))/.source),inside:{rule:/^@[\w-]+/,"selector-function-argument":{pattern:/(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^()]*\))*\))+(?=\s*\))/,lookbehind:!0,alias:"selector"},keyword:{pattern:/(^|[^\w-])(?:and|not|only|or)(?![\w-])/,lookbehind:!0}}},url:{pattern:RegExp("\\burl\\((?:"+t.source+"|"+/(?:[^\\\r\n()"']|\\[\s\S])*/.source+")\\)","i"),greedy:!0,inside:{function:/^url/i,punctuation:/^\(|\)$/,string:{pattern:RegExp("^"+t.source+"$"),alias:"url"}}},selector:{pattern:RegExp("(^|[{}\\s])[^{}\\s](?:[^{};\"'\\s]|\\s+(?![\\s{])|"+t.source+")*(?=\\s*\\{)"),lookbehind:!0},string:{pattern:t,greedy:!0},property:{pattern:/(^|[^-\w\xA0-\uFFFF])(?!\s)[-_a-z\xA0-\uFFFF](?:(?!\s)[-\w\xA0-\uFFFF])*(?=\s*:)/i,lookbehind:!0},important:/!important\b/i,function:{pattern:/(^|[^-a-z0-9])[-a-z0-9]+(?=\()/i,lookbehind:!0},punctuation:/[(){};:,]/},e.languages.css.atrule.inside.rest=e.languages.css;var n=e.languages.markup;n&&(n.tag.addInlined("style","css"),n.tag.addAttribute("style","css"))}(Prism),Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/},Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp(/(^|[^\w$])/.source+"(?:"+/NaN|Infinity/.source+"|"+/0[bB][01]+(?:_[01]+)*n?/.source+"|"+/0[oO][0-7]+(?:_[0-7]+)*n?/.source+"|"+/0[xX][\dA-Fa-f]+(?:_[\dA-Fa-f]+)*n?/.source+"|"+/\d+(?:_\d+)*n/.source+"|"+/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?/.source+")"+/(?![\w$])/.source),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp(/((?:^|[^$\w\xA0-\uFFFF."'\])\s]|\b(?:return|yield))\s*)/.source+/\//.source+"(?:"+/(?:\[(?:[^\]\\\r\n]|\\.)*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}/.source+"|"+/(?:\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.)*\])*\])*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}v[dgimyus]{0,7}/.source+")"+/(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:$|[\r\n,.;:})\]]|\/\/))/.source),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute(/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/.source,"javascript")),Prism.languages.js=Prism.languages.javascript,function(){if(void 0!==Prism&&"undefined"!=typeof document){Element.prototype.matches||(Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector);var e={js:"javascript",py:"python",rb:"ruby",ps1:"powershell",psm1:"powershell",sh:"bash",bat:"batch",h:"c",tex:"latex"},t="data-src-status",n="loading",a="loaded",r="pre[data-src]:not(["+t+'="'+a+'"]):not(['+t+'="'+n+'"])';Prism.hooks.add("before-highlightall",(function(e){e.selector+=", "+r})),Prism.hooks.add("before-sanity-check",(function(s){var i=s.element;if(i.matches(r)){s.code="",i.setAttribute(t,n);var o=i.appendChild(document.createElement("CODE"));o.textContent="Loading…";var l=i.getAttribute("data-src"),u=s.language;if("none"===u){var g=(/\.(\w+)$/.exec(l)||[,"none"])[1];u=e[g]||g}Prism.util.setLanguage(o,u),Prism.util.setLanguage(i,u);var c=Prism.plugins.autoloader;c&&c.loadLanguages(u),function(e,t,n){var a=new XMLHttpRequest;a.open("GET",e,!0),a.onreadystatechange=function(){4==a.readyState&&(a.status<400&&a.responseText?t(a.responseText):a.status>=400?n("✖ Error "+a.status+" while fetching file: "+a.statusText):n("✖ Error: File does not exist or is empty"))},a.send(null)}(l,(function(e){i.setAttribute(t,a);var n=function(e){var t=/^\s*(\d+)\s*(?:(,)\s*(?:(\d+)\s*)?)?$/.exec(e||"");if(t){var n=Number(t[1]),a=t[2],r=t[3];return a?r?[n,Number(r)]:[n,void 0]:[n,n]}}(i.getAttribute("data-range"));if(n){var r=e.split(/\r\n?|\n/g),s=n[0],l=null==n[1]?r.length:n[1];s<0&&(s+=r.length),s=Math.max(0,Math.min(s-1,r.length)),l<0&&(l+=r.length),l=Math.max(0,Math.min(l,r.length)),e=r.slice(s,l).join("\n"),i.hasAttribute("data-start")||i.setAttribute("data-start",String(s+1))}o.textContent=e,Prism.highlightElement(o)}),(function(e){i.setAttribute(t,"failed"),o.textContent=e}))}})),Prism.plugins.fileHighlight={highlight:function(e){for(var t,n=(e||document).querySelectorAll(r),a=0;t=n[a++];)Prism.highlightElement(t)}};var s=!1;Prism.fileHighlight=function(){s||(console.warn("Prism.fileHighlight is deprecated. Use `Prism.plugins.fileHighlight.highlight` instead."),s=!0),Prism.plugins.fileHighlight.highlight.apply(this,arguments)}}}();
+//# sourceMappingURL=/sm/1f55244a569fc0911044b5e4725a97872b6d85b0662a3429a809bb62f713c381.map
+!function(e){e.languages.diff={coord:[/^(?:\*{3}|-{3}|\+{3}).*$/m,/^@@.*@@$/m,/^\d.*$/m]};var n={"deleted-sign":"-","deleted-arrow":"<","inserted-sign":"+","inserted-arrow":">",unchanged:" ",diff:"!"};Object.keys(n).forEach((function(a){var i=n[a],r=[];/^\w+$/.test(a)||r.push(/\w+/.exec(a)[0]),"diff"===a&&r.push("bold"),e.languages.diff[a]={pattern:RegExp("^(?:["+i+"].*(?:\r\n?|\n|(?![\\s\\S])))+","m"),alias:r,inside:{line:{pattern:/(.)(?=[\s\S]).*(?:\r\n?|\n)?/,lookbehind:!0},prefix:{pattern:/[\s\S]/,alias:/\w+/.exec(a)[0]}}}})),Object.defineProperty(e.languages.diff,"PREFIXES",{value:n})}(Prism);
+!function(e){e.languages.typescript=e.languages.extend("javascript",{"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|type)\s+)(?!keyof\b)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?:\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?/,lookbehind:!0,greedy:!0,inside:null},builtin:/\b(?:Array|Function|Promise|any|boolean|console|never|number|string|symbol|unknown)\b/}),e.languages.typescript.keyword.push(/\b(?:abstract|declare|is|keyof|readonly|require)\b/,/\b(?:asserts|infer|interface|module|namespace|type)\b(?=\s*(?:[{_$a-zA-Z\xA0-\uFFFF]|$))/,/\btype\b(?=\s*(?:[\{*]|$))/),delete e.languages.typescript.parameter,delete e.languages.typescript["literal-property"];var s=e.languages.extend("typescript",{});delete s["class-name"],e.languages.typescript["class-name"].inside=s,e.languages.insertBefore("typescript","function",{decorator:{pattern:/@[$\w\xA0-\uFFFF]+/,inside:{at:{pattern:/^@/,alias:"operator"},function:/^[\s\S]+/}},"generic-function":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>(?=\s*\()/,greedy:!0,inside:{function:/^#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*/,generic:{pattern:/<[\s\S]+/,alias:"class-name",inside:s}}}}),e.languages.ts=e.languages.typescript}(Prism);
+  </script>
+  <script>
+/* Deep Review — Prism initialization and line-number wrapping.
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Runs synchronously at the end of <body> — no event listeners.
+ *
+ * Prerequisite: a preceding <script> must set Prism.manual = true
+ * before the Prism core <script> loads.
+ */
+
+Prism.highlightAll();
+
+document.querySelectorAll('pre[data-start]').forEach(function(pre) {
+  var startLine = parseInt(pre.getAttribute('data-start'), 10) || 1;
+  var hlAttr = pre.getAttribute('data-line') || '';
+
+  /* Parse data-line into a Set of line numbers to highlight.
+   * Accepts comma-separated values: "75,76,77" or ranges: "75-84". */
+  var hlLines = new Set();
+  hlAttr.split(',').forEach(function(part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      for (var i = parseInt(m[1], 10); i <= parseInt(m[2], 10); i++) hlLines.add(i);
+    } else {
+      hlLines.add(parseInt(part, 10));
+    }
+  });
+
+  var code = pre.querySelector('code');
+  if (!code) return;
+
+  var html = code.innerHTML;
+  var lines = html.split('\n');
+  /* Strip a trailing empty line that Prism sometimes leaves. */
+  if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+
+  var wrapped = lines.map(function(line, idx) {
+    var lineNum = startLine + idx;
+    var cls = 'code-line' + (hlLines.has(lineNum) ? ' line-hl' : '');
+    return '<span class="' + cls + '">' + line + '</span>';
+  });
+
+  /* Join with '' (empty string) — NOT '\n'.
+   * Inside <pre>, newlines are literal whitespace. Since .code-line uses
+   * display: block, joining with '\n' produces double line spacing. */
+  code.innerHTML = wrapped.join('');
+  pre.style.counterReset = 'line ' + (startLine - 1);
+});
+
+/* GitHub reference tooltips — show title and state on hover for #N links.
+ * Links must have class="gh-ref" and data-title set by the generator. */
+document.querySelectorAll('a.gh-ref[data-title]').forEach(function(link) {
+  var tip = null;
+
+  link.addEventListener('mouseenter', function() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.className = 'gh-tooltip';
+
+    var state = link.getAttribute('data-state') || '';
+    var type = link.getAttribute('data-type') || 'issue';
+    var label = state.charAt(0).toUpperCase() + state.slice(1).toLowerCase();
+
+    var pill = document.createElement('span');
+    pill.className = 'gh-tooltip-state gh-state-' + state;
+    pill.textContent = label + (type === 'pr' ? ' PR' : '');
+
+    var title = document.createElement('span');
+    title.className = 'gh-tooltip-title';
+    title.textContent = link.getAttribute('data-title');
+
+    tip.appendChild(pill);
+    tip.appendChild(title);
+    document.body.appendChild(tip);
+
+    var rect = link.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var left = rect.left + window.scrollX;
+    var top = rect.top + window.scrollY - th - 8;
+
+    if (left + tw > window.innerWidth - 12) left = window.innerWidth - tw - 12;
+    if (left < 4) left = 4;
+    if (top < window.scrollY + 4) top = rect.bottom + window.scrollY + 8;
+
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.opacity = '1';
+  });
+
+  link.addEventListener('mouseleave', function() {
+    if (tip) { tip.remove(); tip = null; }
+  });
+});
+
+  </script>
+</body>
+</html>
