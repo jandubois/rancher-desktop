@@ -245,6 +245,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>The PR fixes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/10718" class="gh-ref" data-title="UI: Containers: containerd: state not reflected" data-state="open" data-type="issue">#10718</a> and keeps late lists from replacing newer ones. But the page now cancels a retry that used to hide a race. If the user selects a namespace and quickly opens the other page, that page can keep listing the old namespace, while Delete acts on the new one. Refreshing on exit can also briefly show an error when a <code>--rm</code> container ends. The other important findings are two test gaps and an outdated comment.</p>
     </div>
     <hr>
+    <h2 id="changes-since-this-review">Changes Since This Review <a href="#changes-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The fixes are in the PR&#39;s commits, so the cited code has changed since this review ran. The Outcome line under each finding names the commit.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -486,6 +492,7 @@ index a6ae9e0cd..95104f062 100644
      const saved = Promise.withResolvers&lt;void&gt;();
  </code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in 56266c3c3, but not with the patch above, because a snapshot restore updates the preferences store and not the page&#39;s own settings. The page now subscribes again when the store&#39;s namespace changes. Commands could also run in another namespace than the list, so 9feb2b40d runs them in the namespace of the row.</p>
     </div>
     <div class="card card-important" data-file="pkg/rancher-desktop/store/container-engine.ts">
       <div class="finding-title" id="I2">
@@ -693,6 +700,7 @@ index 99011f277..39ae8f91e 100644
        }
      }</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in ae5aa6363. An error that arrives before the deletion event still shows. If listing keeps failing while new events keep starting fetches, the error shows only once the events pause.</p>
     </div>
     <div class="card card-important" data-file="pkg/rancher-desktop/store/__tests__/container-engine.spec.ts">
       <div class="finding-title" id="I3">
@@ -782,6 +790,7 @@ index 0740c2611..fe8f4113b 100644
      const fetches = [subscribe(&#39;old&#39;), subscribe(&#39;new&#39;)];
  </code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in 6a58cef4b.</p>
     </div>
     <div class="card card-important" data-file="pkg/rancher-desktop/store/__tests__/container-engine.spec.ts">
       <div class="finding-title" id="I4">
@@ -870,6 +879,7 @@ index 0740c2611..1f5805d12 100644
    });
  });</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in ae5aa6363.</p>
     </div>
     <div class="card card-important" data-file="pkg/rancher-desktop/pages/__tests__/ContainersHistory.spec.ts">
       <div class="finding-title" id="I5">
@@ -946,6 +956,7 @@ index a48ed22f8..c281c5054 100644
      await goBack();
  </code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in 56266c3c3.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -968,6 +979,7 @@ index a48ed22f8..c281c5054 100644
     if (accepted) {</code></pre>
     <p>If the user leaves the page and comes back before the first fetch ends, there is a subscriber again, so this check passes. The old list then shows until the new one arrives. The merge base does the same, and both lists are for the same namespace, so the harm is small.</p>
     <p>Fix: in <code>unsubscribe</code>, set each entry of <code>newestAccepted</code> to <code>fetchCount + 1</code>. The order check then rejects every earlier fetch, so the <code>subscribed</code> check is no longer needed. With this change, the store spec and a probe that reopens the page pass.</p>
+    <p><strong>Outcome:</strong> Declined. The merge base does the same, and the old list is for the same namespace and shows only until the new one arrives.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/preload/extensions.ts">
       <div class="finding-title" id="S2">
@@ -987,6 +999,7 @@ index a48ed22f8..c281c5054 100644
  */</code></pre>
     <p>Only two callers set it, and the PR stops both from doing so. <code>rdSubscribeToEvents</code> never read it. The option suggests a filter that doesn&#39;t exist.</p>
     <p>Fix: delete the field from <code>DockerEventSubscriptionOptions</code>.</p>
+    <p><strong>Outcome:</strong> Fixed in ae5aa6363.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/pages/Containers.vue">
       <div class="finding-title" id="S3">
@@ -1006,6 +1019,7 @@ index a48ed22f8..c281c5054 100644
     updateSettings(_event, settings) {</code></pre>
     <p><code>Volumes.vue</code> declares the parameter types of the same method. <code>Containers.vue</code> is plain JavaScript, where only JSDoc can record them.</p>
     <p>Fix: add <code>@param</code> and <code>@returns</code> types.</p>
+    <p><strong>Outcome:</strong> Declined. <code>updateSettings</code> beside it does not declare its parameter types either.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/pages/__tests__/containerEnginePages.spec.ts">
       <div class="finding-title" id="S4">
@@ -1025,6 +1039,7 @@ index a48ed22f8..c281c5054 100644
   }</code></pre>
     <p><code>utils/testUtils/setupVue.ts</code> already installs the same <code>t</code> for every spec.</p>
     <p>Fix: delete the line.</p>
+    <p><strong>Outcome:</strong> Fixed in 56266c3c3.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -1033,8 +1048,12 @@ index a48ed22f8..c281c5054 100644
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
       <li><strong>Three copies of the namespace</strong> (future). The page&#39;s settings, the preferences store and the subscription each have their own, and they change at different times. I1 is one result. Rows, commands and events would agree if they all used the subscription&#39;s namespace. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    <p>  <strong>Outcome:</strong> Declined. Rows and their commands now both use the subscription&#39;s namespace (9feb2b40d); the dropdown still shows the store&#39;s, which is tracked in pending-work.</p>
+    <ul>
       <li><strong>A finished delete can refill the store after the Volumes page closes</strong> (future). <code>execCommand</code> fetches the volumes after the command ends, even if the page has closed. That fetch starts without a subscriber, so the store accepts it. The merge base does the same. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
     </ul>
+    <p>  <strong>Outcome:</strong> Declined. The merge base does the same; tracked in pending-work.</p>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
       <li><code>trackFetch</code> accepts any list newer than the one shown. Overlapping fetches therefore can&#39;t keep the page from updating, and a test covers this (in-scope). <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>

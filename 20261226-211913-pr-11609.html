@@ -245,6 +245,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>When the requested Kubernetes version isn&#39;t in the local list, both backends now wait up to 30 seconds for the online list before they choose. In the unit tests, that fixes the wrong version reported on Windows. The one Important finding is a sentence in the commit message, which is false when the update finishes before the choice. The suggestions are optional. In S1, the fallback saved after the wait overwrites a version that the user picked meanwhile.</p>
     </div>
     <hr>
+    <h2 id="changes-since-this-review">Changes Since This Review <a href="#changes-since-this-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The fixes are in the PR&#39;s commit, so the cited code has changed since this review ran. The Outcome line under each finding names the commit.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -340,6 +346,7 @@ Ran all test suites matching pkg/rancher-desktop/backend/__tests__/earlyUpdate.s
 it even if the connectivity check fails. That check can fail behind a
 proxy.</code></pre>
     <p>No patch: the fix is in the commit message, not in the tree.</p>
+    <p><strong>Outcome:</strong> Fixed in the message of 1619894d3. The code&#39;s part is a separate follow-up.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -363,6 +370,7 @@ proxy.</code></pre>
     <p>A settings change made during a start is saved at once, and the restart that applies it is postponed. If the wait then ends without the requested version, this line replaces the user&#39;s new choice with the fallback, and the restart uses the fallback too.</p>
     <p>A probe that changed the saved version during the wait lost the change on WSL, but kept it with the merge-base&#39;s <code>kube/wsl.ts</code>. The race isn&#39;t new. The backend copies the settings when the start begins, so it could already lose a change made while the VM boots on macOS and Linux, or while the warning about the missing version is open on any platform. The wait adds up to 30 seconds.</p>
     <p>Fix: handle this in the tracked follow-up about saving the fallback. Save it only if the settings still hold this start&#39;s requested version. I haven&#39;t tested this.</p>
+    <p><strong>Outcome:</strong> Declined. The race is older than the PR and needs a requested version that is never found; tracked in pending-work with the other fix for saving the fallback.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/kube/wsl.ts">
       <div class="finding-title" id="S2">
@@ -398,6 +406,7 @@ proxy.</code></pre>
     <p>Fix: pass a delay in both files. With 250 ms, the probe didn&#39;t count any notifications in that time, and the new spec still passes.</p>
       <pre><code class="language-diff">-    });
 +    }, 250);</code></pre>
+    <p><strong>Outcome:</strong> Declined. Every k3s download already runs at this rate, so it is a separate bug; tracked in pending-work.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/k3sHelper.ts">
       <div class="finding-title" id="S3">
@@ -434,6 +443,7 @@ proxy.</code></pre>
     <p>Fix: add the condition, mention prereleases in the comment, and add <code>[&#39;1.99.1-rc1&#39;, oldest]</code> to the &quot;does not wait&quot; cases. That case times out on the reviewed code and passes with the condition.</p>
       <pre><code class="language-diff">-    if (!parsedVersion || this.versions[parsedVersion.version] || semver.lt(parsedVersion, K3sHelper.minimumVersion)) {
 +    if (!parsedVersion || parsedVersion.prerelease.length &gt; 0 || this.versions[parsedVersion.version] || semver.lt(parsedVersion, K3sHelper.minimumVersion)) {</code></pre>
+    <p><strong>Outcome:</strong> Fixed in 1619894d3.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts">
       <div class="finding-title" id="S4">
@@ -464,6 +474,7 @@ try {
   expect(await result).toEqual(oldest);
   expect(writeSetting).toHaveBeenCalledWith({ kubernetes: { version: oldest } });
 } finally { jest.useRealTimers(); }</code></pre>
+    <p><strong>Outcome:</strong> Declined. Only an edit to the constant could cause this, and a reviewer would see that edit.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/__tests__/desiredVersion.spec.ts">
       <div class="finding-title" id="S5">
@@ -489,6 +500,7 @@ try {
     <p>Fix: reset it beside <code>writeSetting</code>. All 14 tests pass with the added line.</p>
       <pre><code class="language-diff">     writeSetting.mockReset();
 +    modules.electron.net.fetch.mockReset();</code></pre>
+    <p><strong>Outcome:</strong> Fixed in 1619894d3.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/backend/k3sHelper.ts">
       <div class="finding-title" id="S6">
@@ -510,6 +522,7 @@ try {
   /**</code></pre>
     <p><code>availableVersions</code> returns the newest version first, but when the connectivity check fails, this code appends the new entry at the end. That does no harm today, because <code>getDesiredVersion</code> is the only consumer. It searches the list with <code>find</code>, and <code>minimumUpgradeVersion</code> sorts its own copy.</p>
     <p>Fix: say in the doc comment that the list isn&#39;t sorted, or sort it again after the <code>push</code>.</p>
+    <p><strong>Outcome:</strong> Declined. The only consumer does not depend on the order.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -518,8 +531,12 @@ try {
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
       <li><strong>The settings API keeps its first list of versions until the app restarts</strong> (future) <span class="pill pill-claude">Claude Opus 5.6</span>. <code>validateSettings</code> in <code>background.ts</code> fills <code>settingsValidator.k8sVersions</code> only while it is empty (lines 1454-1468), and <code>versions-updated</code> doesn&#39;t refresh it. If a request sets a version before the update finishes, later requests for a newly found version are rejected as not found. This is older than the PR and comes from reading the code.</li>
+    </ul>
+    <p>  <strong>Outcome:</strong> Declined. It is older than the PR; tracked in pending-work.</p>
+    <ul>
       <li><strong>The 30-second limit doesn&#39;t apply when the local list has no supported version</strong> (future) <span class="pill pill-codex">Codex GPT 6.3 Astra</span>. <code>initialize()</code> then waits for the whole update (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/e6a0c0467b7e9cb07902fece18d9274b6adb9143/pkg/rancher-desktop/backend/k3sHelper.ts#L560"><code>k3sHelper.ts:560</code></a>) before the limit starts. That can happen when a saved list from an old release has only versions below 1.32.0, because the saved list takes precedence over the built-in one. The unlimited wait is older than the PR.</li>
     </ul>
+    <p>  <strong>Outcome:</strong> Declined. The unlimited wait is older than the PR; tracked in pending-work.</p>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
       <li>Apart from prereleases (S3), the wait applies only to a version that the update could still add. An empty version, a listed one, and one below the minimum are decided at once (in-scope) <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span>.</li>
