@@ -69,6 +69,9 @@ jobs:
         EXEC_COMMAND: >-
           xvfb-run --auto-servernum
           --server-args='-screen 0 1280x960x24'
+    - name: "Linux: Install xdotool"
+      if: runner.os == 'Linux'
+      run: sudo apt-get install --yes xdotool
     - name: "macOS: Install prerequisites"
       if: runner.os == 'macOS' && runner.arch == 'X64'
       timeout-minutes: 10
