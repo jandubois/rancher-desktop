@@ -1,0 +1,184 @@
+import { expect, test } from '@playwright/test';
+
+import { clickTrayItem, readTrayMenu, startTrayHost, stopTrayHost } from './tray/tray';
+import { getBackendState, isCI, resetData, restartTimeout } from './utils';
+
+import { NavPage } from '@/e2e/pages/nav-page';
+import { createDefaultSettings, startRancherDesktop, teardown, tool } from '@/e2e/utils/TestUtils';
+import { spawnFile } from '@pkg/utils/childProcess';
+
+import type { ElectronApplication } from '@playwright/test';
+
+/**
+ * Replaces the tray checks of the manual QASE cases RD-1, RD-2, RD-23, RD-24,
+ * RD-47, RD-74, RD-75 and RD-188.  The tests read and click the menu from outside
+ * the app.  They can't see the picture of the icon, so they don't notice a wrong
+ * one.  qase/preferences.e2e.spec.ts checks the options for the icon and the
+ * background start in the Preferences window.
+ *
+ * The tests need a real backend, because the mock backend is never in the state
+ * DISABLED.
+ */
+
+const actionItems = [
+  'Open main window', 'Open preferences dialog', 'Open cluster dashboard', 'Kubernetes Contexts', 'Quit Rancher Desktop',
+];
+
+let electronApp: ElectronApplication;
+
+test.skip(!isCI, 'These tests delete all Rancher Desktop data, so they only run in CI.');
+
+test.describe.serial('Tray menu', () => {
+  let menuWithoutKubernetes: Map<string, boolean>;
+
+  /** Wait until the menu passes the check, and return the menu. */
+  async function waitForMenu(check: (menu: Map<string, boolean>) => void): Promise<Map<string, boolean>> {
+    let menu = new Map<string, boolean>();
+
+    await expect(async() => {
+      menu = await readTrayMenu(electronApp);
+      check(menu);
+    }).toPass({ timeout: 120_000 });
+
+    return menu;
+  }
+
+  const waitForItems = (...labels: string[]) =>
+    waitForMenu(menu => expect([...menu.keys()]).toEqual(expect.arrayContaining(labels)));
+
+  /**
+   * Wait until the backend is in this state.  Call this before waiting for a menu item
+   * that depends on the state, because the backend can take longer to start than
+   * waitForMenu() waits.  Also, on macOS and Windows every read opens the menu.
+   */
+  async function waitForBackend(state: 'DISABLED' | 'STARTED') {
+    await expect(async() => {
+      expect(await getBackendState()).toBe(state);
+    }).toPass({ timeout: restartTimeout });
+  }
+
+  const countWindows = () => electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
+
+  test.beforeAll(async({ colorScheme }, testInfo) => {
+    await resetData();
+    if (process.platform === 'win32') {
+      // WSL opens a welcome window when it starts a distro and the user has at most one,
+      // unless this value is set.  The window can cover the tray icon.  Then the test's
+      // clicks go to the window, and the tray menu doesn't open.
+      await spawnFile('reg', ['add', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Lxss',
+        '/v', 'OOBEComplete', '/t', 'REG_DWORD', '/d', '1', '/f'], { stdio: ['ignore', 'ignore', 'inherit'] });
+    }
+
+    const env = await startTrayHost();
+
+    createDefaultSettings({
+      application: { startInBackground: true },
+      kubernetes:  { enabled: false, version: '1.33.3' },
+      diagnostics: { connectivity: { interval: 1_000 } },
+    });
+    electronApp = await startRancherDesktop(testInfo, { mock: false, timeout: 120_000, env });
+  });
+
+  test.afterAll(async({ colorScheme }, testInfo) => {
+    try {
+      await teardown(electronApp, testInfo);
+    } finally {
+      stopTrayHost();
+    }
+  });
+
+  // https://app.qase.io/case/RD-1
+  // https://app.qase.io/case/RD-2
+  // https://app.qase.io/case/RD-74
+  // https://app.qase.io/case/RD-188
+  test('the icon appears when the app starts in the background', async() => {
+    await waitForItems(...actionItems);
+    expect(await countWindows()).toBe(0);
+  });
+
+  // https://app.qase.io/case/RD-23
+  test('the menu shows that Kubernetes is disabled', async() => {
+    await waitForBackend('DISABLED');
+    menuWithoutKubernetes = await waitForItems('Kubernetes is disabled', 'Open cluster dashboard');
+    // The status item is always disabled, so this checks that the script can recognize
+    // a disabled item.  If it couldn't, the next test would keep failing as expected
+    // even after the bug is fixed.
+    expect(menuWithoutKubernetes.get('Kubernetes is disabled')).toBe(false);
+  });
+
+  // Known bug: updateMenu() in pkg/rancher-desktop/main/tray.ts disables the item, but
+  // then enables it again together with other items, because the backend isn't locked.
+  // https://app.qase.io/case/RD-23
+  test('the dashboard item is disabled while Kubernetes is disabled', () => {
+    expect(menuWithoutKubernetes).toBeDefined();
+    // Only the check below may fail.
+    test.fail();
+    expect(menuWithoutKubernetes.get('Open cluster dashboard')).toBe(false);
+  });
+
+  // https://app.qase.io/case/RD-47
+  test('the menu shows whether the internet is reachable', async() => {
+    async function setProxy(config: { mode?: 'system', proxyRules?: string }) {
+      await electronApp.evaluate(async({ session }, config) => {
+        await session.defaultSession.setProxy(config);
+        await session.defaultSession.closeAllConnections();
+      }, config);
+    }
+
+    await waitForItems('Network status: online');
+    try {
+      // This proxy doesn't exist, so the app's own connectivity check fails.
+      await setProxy({ proxyRules: '127.0.0.1:1' });
+      await waitForItems('Network status: offline');
+    } finally {
+      await setProxy({ mode: 'system' });
+    }
+    await waitForItems('Network status: online');
+  });
+
+  // https://app.qase.io/case/RD-24
+  test('the menu shows that Kubernetes is running', async() => {
+    await tool('rdctl', 'set', '--kubernetes.enabled=true');
+    await waitForBackend('STARTED');
+
+    const menu = await waitForItems('Kubernetes is running');
+
+    expect(menu.get('Open cluster dashboard')).toBe(true);
+  });
+
+  // https://app.qase.io/case/RD-75
+  test('the menu opens the main window', async() => {
+    const [window] = await Promise.all([
+      electronApp.waitForEvent('window', { timeout: 120_000 }),
+      // The script fails if the menu doesn't open, so try again.
+      expect(async() => {
+        if (await countWindows() === 0) {
+          await clickTrayItem(electronApp, 'Open main window');
+        }
+      }).toPass({ timeout: 120_000 }),
+    ]);
+
+    await expect(new NavPage(window).preferencesButton).toBeVisible({ timeout: 60_000 });
+  });
+
+  // https://app.qase.io/case/RD-74
+  // https://app.qase.io/case/RD-188
+  test('hiding the icon does not stop the app', async() => {
+    await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach(window => window.close()));
+    await expect.poll(countWindows, { timeout: 60_000 }).toBe(0);
+
+    await tool('rdctl', 'set', '--application.hide-notification-icon=true');
+    // On Windows, the script can miss an icon when the system is slow to list the
+    // hidden icons.  So one empty menu doesn't prove that the icon is gone.
+    await expect(async() => {
+      for (let i = 0; i < 3; i++) {
+        expect([...(await readTrayMenu(electronApp)).keys()]).toEqual([]);
+      }
+    }).toPass({ timeout: 120_000 });
+    expect(await getBackendState()).toBe('STARTED');
+    expect(await countWindows()).toBe(0);
+
+    await tool('rdctl', 'set', '--application.hide-notification-icon=false');
+    await waitForItems(...actionItems);
+  });
+});
