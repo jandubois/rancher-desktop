@@ -245,6 +245,12 @@ details.fold .code-file-header { margin-top: 0; border-radius: 0; }
     <p>After a cancelled snapshot operation, <code>rdctl</code> now restarts the backend, which fixes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/7950" class="gh-ref" data-title="Cancelling snapshot does not restart backend" data-state="open" data-type="issue">#7950</a>. But when only the restart fails, <code>rdctl snapshot create</code> now reports that the creation failed, although the snapshot exists. The lock file also stays during the longer wait, so a killed <code>rdctl</code> can block the next start of the app. On Windows, cancelling during the export still ends in an error. The tests don&#39;t check when a restoration restarts the backend.</p>
     </div>
     <hr>
+    <h2 id="changes-since-the-review">Changes Since the Review <a href="#changes-since-the-review" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The code has changed since this review ran. The branch now has the commits <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/859239277"><code>859239277</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/15ba40413"><code>15ba40413</code></a> in place of <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f054327b9"><code>f054327b9</code></a> and <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f7b0230c5"><code>f7b0230c5</code></a>. The quoted code and the links show the reviewed commit. Each finding ends with its outcome.</p>
+    </div>
+    <hr>
     <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
 
     <div class="card card-critical">
@@ -465,6 +471,7 @@ index e28315dd8..5b5af9127 100644
  			if err := manager.Restore(ctx, &quot;existing&quot;); !errors.Is(err, unlockErr) {
  				t.Errorf(&quot;Restore returned error %v (expected %v)&quot;, err, unlockErr)</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/15ba40413"><code>15ba40413</code></a>. <code>Create</code> and <code>Restore</code> return a new error when they finished but the restart failed, and the Time Machine step still runs. <code>rdctl snapshot restore</code> had the same defect.</p>
     </div>
     <div class="card card-important" data-file="src/go/rdctl/pkg/lock/lock.go">
       <div class="finding-title" id="I2">
@@ -608,6 +615,7 @@ index e28315dd8..a457e13bb 100644
  	stopAndRestart := []string{&quot;STOPPED requested while STARTED&quot;, &quot;STARTED requested while STOPPED&quot;}
  	for cancelled, expected := range map[string][]string{</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/859239277"><code>859239277</code></a>. The lock file is removed as soon as the user cancels.</p>
     </div>
     <div class="card card-important" data-file="src/go/rdctl/pkg/wsl/wsl_windows.go">
       <div class="finding-title" id="I3">
@@ -724,6 +732,7 @@ index 9275382e7..69a06086d 100644
  	}
  	return nil</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/859239277"><code>859239277</code></a>. Not run on Windows.</p>
     </div>
     <div class="card card-important" data-file="src/go/rdctl/pkg/snapshot/manager.go">
       <div class="finding-title" id="I4">
@@ -836,6 +845,7 @@ index e28315dd8..42a67246f 100644
  	appPaths, _ := populateFiles(t, true)
  	manager := newTestManager(appPaths)</code></pre>
       </details>
+    <p><strong>Outcome:</strong> Test added in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/859239277"><code>859239277</code></a>.</p>
     </div>
     <hr>
     <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
@@ -873,6 +883,7 @@ func populateFiles(t *testing.T, _ bool) (*paths.Paths, map[string]TestFile) {
 		WslDistroData: filepath.Join(baseDir, &quot;wslDistroData&quot;),
 	}</code></pre>
     <p>Fix: set <code>appPaths.AppHome = t.TempDir()</code>, as <code>TestCreateCancelled</code> does.</p>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/859239277"><code>859239277</code></a>.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/rdctl/pkg/snapshot/manager.go">
       <div class="finding-title" id="S2">
@@ -896,6 +907,7 @@ func checkForInvalidCharacter(name string) error {
     <p>If a copy fails and the restart fails too, the user isn&#39;t told that the backend is still stopped. The comment above the function documents that choice, but the user could see both errors.</p>
     <p>If a cancelled restoration has reset the data and <code>rdctl</code> can&#39;t remove the lock file, the error no longer contains <code>ErrDataReset</code>. The JSON output then lacks <code>dataReset</code>. That takes a cancellation and a failed removal in the same run, and the app only reads the message.</p>
     <p>Fix: return <code>errors.Join(err, unlockErr)</code> when the operation failed without a cancellation, and <code>errors.Join(ErrDataReset, unlockErr)</code> when a cancelled restoration has reset the data. Don&#39;t join the original error after a cancellation, because it contains <code>ErrContextDone</code>, and the command would report success.</p>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/15ba40413"><code>15ba40413</code></a> for a failed operation. The variant with a cancelled restoration stays as it is.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/rdctl/pkg/lock/lock.go">
       <div class="finding-title" id="S3">
@@ -929,6 +941,7 @@ func (lock *BackendLock) Unlock(ctx context.Context, appPaths *paths.Paths, rest
   if (ignoreReason) {
     console.debug(ignoreReason);</code></pre>
     <p>Fix: request the restart when the stop ended in <code>ERROR</code>. Don&#39;t do it for every error, since <code>ensureBackendStopped</code> also refuses to run while the backend is starting, and <code>rdctl</code> hasn&#39;t stopped anything then.</p>
+    <p><strong>Outcome:</strong> Declined. It predates the PR, and restarting a backend that just failed to stop needs its own design.</p>
     </div>
     <div class="card card-suggestion" data-file="pkg/rancher-desktop/pages/snapshots/create.vue">
       <div class="finding-title" id="S4">
@@ -948,6 +961,7 @@ func (lock *BackendLock) Unlock(ctx context.Context, appPaths *paths.Paths, rest
           });</code></pre>
     <p>Cancelling closes the dialog and opens the Snapshots page. When <code>rdctl</code> exits with 0 later, the page calls <code>goBack</code> again, even if the user has moved on to another page. A cancellation while the backend stops used to end in an error, which doesn&#39;t navigate. With this PR it ends with 0, after a wait that gives the user time to move on. This comes from reading the code.</p>
     <p>Fix: merge <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a> first or together with this PR. It returns early after a cancellation and has a test for this case.</p>
+    <p><strong>Outcome:</strong> The PR body will ask to merge <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a> first.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/rdctl/pkg/snapshot/manager.go">
       <div class="finding-title" id="S5">
@@ -985,6 +999,7 @@ func (lock *BackendLock) Unlock(ctx context.Context, appPaths *paths.Paths, rest
 		return fmt.Errorf(&quot;failed to restore files: %w&quot;, err)
 	}</code></pre>
     <p>Fix: add the same <code>contextIsDone</code> check before the name is validated.</p>
+    <p><strong>Outcome:</strong> Fixed in <a href="https://github.com/rancher-sandbox/rancher-desktop/commit/859239277"><code>859239277</code></a>. The command also skips the Time Machine step after a cancellation, because the snapshots directory may not exist then.</p>
     </div>
     <hr>
     <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
@@ -993,10 +1008,20 @@ func (lock *BackendLock) Unlock(ctx context.Context, appPaths *paths.Paths, rest
     <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
     <ul>
       <li><strong>The app could remember the start request</strong> <code>(future)</code>. <code>rdctl</code> only has to wait because <code>startBackend</code> ignores a start request while the backend is stopping. If the app started the backend once it had stopped, <code>rdctl</code> could exit right after the cancellation, and I2 and S4 would go away. <span class="pill pill-claude">Claude Opus 5.6</span></li>
+    </ul>
+    <p>  <strong>Outcome:</strong> Declined for this PR, as an app redesign.</p>
+    <ul>
       <li><strong>A cancelled restoration on Windows may not finish its reset</strong> <code>(future)</code>. <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/snapshotter_windows.go#L144"><code>snapshotter_windows.go:144</code></a> passes the cancelled context to <code>UnregisterDistros</code>, and Go doesn&#39;t start a process with a context that has already ended. A distro that was already imported then stays registered, although the PR body says that such a cancellation ends in a factory reset. This predates the PR and has the same cause as <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/7950" class="gh-ref" data-title="Cancelling snapshot does not restart backend" data-state="open" data-type="issue">#7950</a>. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    <p>  <strong>Outcome:</strong> Declined for this PR. Ignoring the cancellation in the cleanup isn&#39;t enough, because a cancellation before the first <code>wsl --unregister</code> would then delete intact distros. It needs its own fix and a run on Windows.</p>
+    <ul>
       <li><strong>A cancelled restoration can reset the data and still exit with 0</strong> <code>(future)</code>. The error contains both <code>ErrDataReset</code> and <code>ErrContextDone</code>, and <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/cmd/snapshotRestore.go#L49"><code>cmd/snapshotRestore.go:49</code></a> ignores anything with the latter. This predates the PR. <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+    </ul>
+    <p>  <strong>Outcome:</strong> Declined for this PR, which it predates.</p>
+    <ul>
       <li><strong>The app doesn&#39;t show a restart failure after a cancellation</strong> <code>(future)</code>. The dialog has already closed when <code>create.vue</code> sends the error to it. With <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a>, the page returns before it looks at the error. Only a user of the command line sees the new message in that case. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
     </ul>
+    <p>  <strong>Outcome:</strong> Declined for this PR.</p>
     <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
     <ul>
       <li><code>context.WithoutCancel</code> with a separate timeout keeps the stop and the restart independent of the user&#39;s cancellation, and still limits both. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
