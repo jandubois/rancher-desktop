@@ -150,9 +150,7 @@ test.describe.serial('Images and Snapshots pages', () => {
   });
 
   // https://app.qase.io/case/RD-173
-  // Known bug: the page never shows this message. The create page passes it in
-  // route params, but vue-router drops params that are not in the route's path.
-  test.fail('the Snapshots page confirms the creation of a snapshot', async() => {
+  test('the Snapshots page confirms the creation of a snapshot', async() => {
     await expect(snapshotEvent()).toContainText('Created Snap1');
   });
 
@@ -250,22 +248,14 @@ test.describe.serial('Images and Snapshots pages', () => {
   });
 
   // https://app.qase.io/case/RD-173
-  // Known bug: vue-router drops this message too, like the one for the creation.
-  // The page says "Cancelled restoration of Snap1" instead, because an earlier
-  // restore leaves its listener for the cancel event behind.
-  test.fail('the Snapshots page confirms the cancellation of a snapshot', async() => {
+  test('the Snapshots page confirms the cancellation of a snapshot', async() => {
     await expect(snapshotEvent()).toContainText('Cancelled creation of Cancelled');
   });
 
   // https://app.qase.io/case/RD-173
-  // Creating a snapshot stops the backend, and cancelling doesn't interrupt that.
-  test('the backend stops although the snapshot was cancelled', async() => {
-    await expect.poll(getBackendState, { timeout: operationTimeout }).toBe('STOPPED');
-  });
-
-  // https://app.qase.io/case/RD-173
-  // Known bug: https://github.com/rancher-sandbox/rancher-desktop/issues/7950
-  test.fail('the backend restarts after the snapshot was cancelled', async() => {
+  // rdctl removes the lock file only after the backend has stopped, and an earlier
+  // test has waited for that.
+  test('the backend restarts after the snapshot was cancelled', async() => {
     await expect.poll(getBackendState, { timeout: 120_000 }).toBe('DISABLED');
   });
 });

@@ -106,13 +106,9 @@ test.describe.serial('Tray menu', () => {
     expect(menuWithoutKubernetes.get('Kubernetes is disabled')).toBe(false);
   });
 
-  // Known bug: updateMenu() in pkg/rancher-desktop/main/tray.ts disables the item, but
-  // then enables it again together with other items, because the backend isn't locked.
   // https://app.qase.io/case/RD-23
   test('the dashboard item is disabled while Kubernetes is disabled', () => {
     expect(menuWithoutKubernetes).toBeDefined();
-    // Only the check below may fail.
-    test.fail();
     expect(menuWithoutKubernetes.get('Open cluster dashboard')).toBe(false);
   });
 
