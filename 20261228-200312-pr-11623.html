@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deep Review: 20261228-200312-pr-11623</title>
+  <style>
+code[class*=language-],pre[class*=language-]{color:#ccc;background:0 0;font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:1em;margin:.5em 0;overflow:auto}:not(pre)>code[class*=language-],pre[class*=language-]{background:#2d2d2d}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal}.token.block-comment,.token.cdata,.token.comment,.token.doctype,.token.prolog{color:#999}.token.punctuation{color:#ccc}.token.attr-name,.token.deleted,.token.namespace,.token.tag{color:#e2777a}.token.function-name{color:#6196cc}.token.boolean,.token.function,.token.number{color:#f08d49}.token.class-name,.token.constant,.token.property,.token.symbol{color:#f8c555}.token.atrule,.token.builtin,.token.important,.token.keyword,.token.selector{color:#cc99cd}.token.attr-value,.token.char,.token.regex,.token.string,.token.variable{color:#7ec699}.token.entity,.token.operator,.token.url{color:#67cdcc}.token.bold,.token.important{font-weight:700}.token.italic{font-style:italic}.token.entity{cursor:help}.token.inserted{color:green}
+  </style>
+  <style>
+/* Deep Review — canonical stylesheet
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Edit this file to change the look of all future reviews.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #1f2937;
+  background: #f8f9fb;
+  margin: 0;
+  padding: 2rem 1rem;
+}
+main { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin-bottom: 0.5rem; color: #111827; }
+h2 { font-size: 1.35rem; margin-top: 2.5rem; margin-bottom: 1rem; color: #111827; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.4rem; }
+h3 { font-size: 1.1rem; margin-top: 1.5rem; margin-bottom: 0.8rem; }
+hr { border: none; border-top: 2px solid #e5e7eb; margin: 2rem 0; }
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: "SF Mono", "Fira Code", "Fira Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: #f3f4f6; padding: 0.15em 0.35em; border-radius: 4px; }
+
+/* Code blocks — override Prism defaults */
+pre { margin: 0 !important; border-radius: 0 0 8px 8px !important; }
+pre[class*="language-"] { font-size: 0.78rem; line-height: 1.3; }
+pre code { background: none; padding: 0; }
+
+/* Report metadata table */
+.meta-table { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+.meta-table td { padding: 0.35rem 0.6rem; border: 1px solid #e5e7eb; vertical-align: top; }
+.meta-table td:first-child { font-weight: 600; width: 140px; background: #f9fafb; white-space: nowrap; }
+
+/* Cards — every section and finding lives in a card */
+.card { border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.2rem; }
+.card-neutral { background: #f1f3f5; border: 1px solid #d5d9e0; }
+.card-critical { background: #ffeef0; border: 1px solid #f5c6cb; }
+.card-important { background: #fff0e0; border: 1px solid #f5d9a8; }
+.card-suggestion { background: #f0f6ff; border: 1px solid #c7d9f5; }
+.card-design { background: #f0faf4; border: 1px solid #b7e4c7; }
+
+/* Severity section headings — colored to match their cards */
+.section-critical { color: #9b1c1c; }
+.section-important { color: #92400e; }
+.section-suggestion { color: #1e40af; }
+.section-design { color: #065f46; }
+
+/* Agent attribution pills */
+.pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 0.15em 0.55em; border-radius: 999px; margin-right: 0.3em; vertical-align: middle; letter-spacing: 0.01em; }
+.pill-claude { background: #e9d5ff; color: #6b21a8; }
+.pill-codex { background: #d1fae5; color: #065f46; }
+.pill-gemini { background: #ffe4e6; color: #9f1239; }
+.pill-qwen { background: #fed7aa; color: #9a3412; }
+.pill-gemma { background: #fef9c3; color: #854d0e; }
+.pill-glm { background: #cffafe; color: #155e75; }
+.pill-consolidator { background: #e5e7eb; color: #374151; }
+
+/* Finding titles */
+.finding-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.6rem; line-height: 1.4; }
+.finding-num { font-weight: 800; }
+.pass-tag, .title-note { font-weight: 400; color: #6b7280; }
+
+/* Code file header — dark bar above each source code block.
+ * The filename is a GitHub permalink to the displayed line range.
+ * Text color is light gray (#adbac7) for the bar, green (#7ee787)
+ * for the hyperlink — matching GitHub's dark-mode file header. */
+.code-file-header { background: #2d333b; color: #adbac7; font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace; font-size: 0.75rem; padding: 0.4rem 0.9rem; border-radius: 8px 8px 0 0; margin-top: 0.8rem; }
+.code-file-header a { color: #7ee787; }
+.code-file-header a:hover { text-decoration: underline; }
+
+/* Line numbers (CSS counters) and line highlighting */
+.code-line { display: block; }
+.code-line::before {
+  content: counter(line);
+  counter-increment: line;
+  display: inline-block;
+  width: 3em;
+  margin-right: 0.8em;
+  padding-right: 0.5em;
+  text-align: right;
+  color: #636e7b;
+  border-right: 1px solid #3d4556;
+  user-select: none;
+}
+.line-hl { background: rgba(255, 199, 0, 0.18); }
+
+/* Pilcrow anchor links — hidden until parent is hovered */
+.pilcrow { color: #d1d5db; text-decoration: none; font-weight: 400; margin-left: 0.4em; opacity: 0; transition: opacity 0.15s; }
+h2:hover .pilcrow, h3:hover .pilcrow, .finding-title:hover .pilcrow { opacity: 1; }
+.pilcrow:hover { color: #6b7280; text-decoration: none; }
+
+/* Tables written directly in a section body. parseTable classes only the
+ * Retro and Summary tables, so every other one arrives unclassed. */
+table:not([class]) { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+table:not([class]) th, table:not([class]) td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+table:not([class]) th { background: #f3f4f6; font-weight: 600; }
+table:not([class]) tr:nth-child(even) { background: #f9fafb; }
+/* A long path or job name offers no break of its own, so one cell can push
+ * the whole page into a horizontal scroll. Let those tokens wrap. */
+table:not([class]) code { overflow-wrap: anywhere; }
+
+/* Collapsible folds, for the bulk detail a report keeps out of the way */
+details { margin: 0.8rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* Agent retro summary table */
+.retro-table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.9rem; table-layout: fixed; }
+.retro-table th, .retro-table td { padding: 0.45rem 0.7rem; border: 1px solid #e5e7eb; text-align: left; }
+.retro-table th { background: #f3f4f6; font-weight: 600; }
+.retro-table tr:nth-child(even) { background: #f9fafb; }
+
+/* Supply-chain Summary table — first column gets breathing room,
+ * numeric middle columns center, header keeps its label on one line. */
+.summary-table { width: 100%; border-collapse: collapse; margin: 0.4rem 0 0.8rem; font-size: 0.92rem; }
+.summary-table th, .summary-table td {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #d5d9e0;
+  vertical-align: top;
+  text-align: left;
+}
+.summary-table th { background: rgba(255, 255, 255, 0.65); font-weight: 600; white-space: nowrap; }
+.summary-table td:first-child { min-width: 11rem; white-space: nowrap; }
+.summary-table th:not(:first-child):not(:last-child),
+.summary-table td:not(:first-child):not(:last-child) { text-align: center; }
+
+/* Lists and paragraphs inside cards */
+.card ul, .card ol { margin: 0.4rem 0; padding-left: 1.5rem; }
+.card li { margin-bottom: 0.3rem; }
+.card p { margin: 0.5rem 0; }
+.card p:first-child { margin-top: 0; }
+
+/* Supply-chain issue rows — used by issueList for bullets that
+ * uniformly start with a `file:line` reference. The location renders
+ * in a dark bar above the description so the eye picks up the path
+ * separately from the prose. */
+.issue-list { margin: 0.6rem 0; }
+.issue-row {
+  margin-bottom: 0.7rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.55);
+}
+.issue-loc {
+  background: #2d333b;
+  color: #adbac7;
+  padding: 0.3rem 0.7rem;
+  font-family: "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+}
+.issue-loc a { color: #7ee787; text-decoration: none; }
+.issue-loc a:hover { text-decoration: underline; }
+.issue-loc code { background: none; padding: 0; color: inherit; font-size: 1em; }
+.issue-desc { padding: 0.55rem 0.8rem; }
+.issue-desc code { font-size: 0.85em; }
+
+/* Verdict highlight in metadata table */
+.verdict { font-weight: 700; }
+
+/* GitHub reference tooltips — shown on hover for #N links */
+.gh-tooltip {
+  position: absolute;
+  background: #1f2328;
+  color: #e6edf3;
+  padding: 0.55em 0.75em;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  max-width: 380px;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.28);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.gh-tooltip-state {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  margin-right: 0.4em;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.gh-state-open { background: #238636; color: #fff; }
+.gh-state-closed { background: #848d97; color: #fff; }
+.gh-state-merged { background: #8957e5; color: #fff; }
+.gh-tooltip-title { vertical-align: baseline; }
+
+/* Mobile */
+@media (max-width: 640px) {
+  body { padding: 1rem 0.5rem; }
+  .card { padding: 0.9rem 1rem; }
+  pre code { font-size: 0.72rem; }
+}
+
+/* Reproducers and patches, collapsed so a long block keeps the next finding on screen */
+details.fold { margin: 0.8rem 0; border: 1px solid #d0d7de; border-radius: 8px; overflow: hidden; }
+details.fold > summary { cursor: pointer; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #57606a; background: #f6f8fa; user-select: none; }
+details.fold > summary:hover { background: #eef1f4; }
+details.fold[open] > summary { border-bottom: 1px solid #d0d7de; }
+details.fold pre { border-radius: 0 !important; }
+details.fold .code-file-header { margin-top: 0; border-radius: 0; }
+
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Deep Review: 20261228-200312-pr-11623</h1>
+
+    <table class="meta-table">
+      <tr><td>Date</td><td>2026-12-28 20:03</td></tr>
+      <tr><td>Repo</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop">rancher-sandbox/rancher-desktop</a></td></tr>
+      <tr><td>Round</td><td>1 (of target)</td></tr>
+      <tr><td>Author</td><td><a href="https://github.com/jandubois">@jandubois</a></td></tr>
+      <tr><td>PR</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/pull/11623" class="gh-ref" data-title="rdctl: Restart the backend after a cancelled snapshot operation" data-state="open" data-type="pr">#11623</a> — rdctl: Restart the backend after a cancelled snapshot operation</td></tr>
+      <tr><td>Branch</td><td><code>snapshot-cancel-restart</code></td></tr>
+      <tr><td>Commits</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f054327b9"><code>f054327b9</code></a> rdctl: Restart the backend after a cancelled snapshot operation<br><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f7b0230c5"><code>f7b0230c5</code></a> rdctl: Report a failed restart after a snapshot operation</td></tr>
+      <tr><td>Review SHA</td><td><a href="https://github.com/rancher-sandbox/rancher-desktop/commit/f7b0230c5bc09fced0097082c0ddafed1e161bdd"><code>f7b0230c5bc09fced0097082c0ddafed1e161bdd</code></a></td></tr>
+      <tr><td>Reviewers</td><td><span class="pill pill-claude">Claude Opus 5.6</span> (effort: high), <span class="pill pill-codex">Codex GPT 6.3 Astra</span> (effort: high), <span class="pill pill-gemini">Gemini 3.1 Pro</span> (effort: default), <span class="pill pill-gemini">Gemini 3.5 Flash</span> (effort: default)</td></tr>
+      <tr><td>Verdict</td><td><span class="verdict">Merge with fixes</span> &mdash; the restart works, but a finished snapshot can now be reported as failed, and an <code>rdctl</code> killed after a cancellation can leave the lock file behind</td></tr>
+      <tr><td>Human review</td><td><strong>Report triage</strong> — the diff only changes how <code>rdctl</code> handles its lock file, its snapshots and the restart, and it doesn&#39;t add a parser</td></tr>
+      <tr><td>Wall-clock time</td><td><code>16 min 23 s</code></td></tr>
+    </table>
+
+    <hr>
+
+    <hr>
+    <h2 id="executive-summary">Executive Summary <a href="#executive-summary" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>After a cancelled snapshot operation, <code>rdctl</code> now restarts the backend, which fixes <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/7950" class="gh-ref" data-title="Cancelling snapshot does not restart backend" data-state="open" data-type="issue">#7950</a>. But when only the restart fails, <code>rdctl snapshot create</code> now reports that the creation failed, although the snapshot exists. The lock file also stays during the longer wait, so a killed <code>rdctl</code> can block the next start of the app. On Windows, cancelling during the export still ends in an error. The tests don&#39;t check when a restoration restarts the backend.</p>
+    </div>
+    <hr>
+    <h2 id="critical-issues" class="section-critical">Critical Issues <a href="#critical-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-critical">
+    <p>None.</p>
+    </div>
+    <hr>
+    <h2 id="important-issues" class="section-important">Important Issues <a href="#important-issues" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-important" data-file="src/go/rdctl/pkg/snapshot/manager.go">
+      <div class="finding-title" id="I1">
+        <span class="finding-num">I1.</span> A finished snapshot is reported as a failed creation <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L136-L146">src/go/rdctl/pkg/snapshot/manager.go</a></div>
+      <pre data-start="136" data-line="141"><code class="language-go">	}
+	defer func() {
+		if err != nil {
+			os.RemoveAll(manager.SnapshotDirectory(snapshot))
+		}
+		err = withUnlockError(err, manager.Unlock(ctx, manager.Paths, true))
+	}()
+	// (Re)validate the name after acquiring the lock in case another process created a snapshot with the same name
+	if err := manager.ValidateName(name); err != nil {
+		return snapshot, err
+	}</code></pre>
+    <p>This is a regression from the second commit. When the files are copied but the restart request fails, <code>Create</code> keeps the snapshot and returns the restart error. The command then prints &quot;failed to create snapshot&quot; (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/cmd/snapshotCreate.go#L81"><code>cmd/snapshotCreate.go:81</code></a>). If the user tries again, <code>rdctl</code> says that the name already exists.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/cmd/snapshotCreate.go#L76-L86">src/go/rdctl/cmd/snapshotCreate.go</a></div>
+      <pre data-start="76" data-line="81"><code class="language-go">		}
+	})
+	defer stopAfterFunc()
+	_, err = manager.Create(notifyCtx, name, snapshotDescription)
+	if err != nil &amp;&amp; !errors.Is(err, runner.ErrContextDone) {
+		return fmt.Errorf(&quot;failed to create snapshot: %w&quot;, err)
+	}
+
+	// exclude snapshots directory from time machine backups if on macOS
+	if runtime.GOOS != &quot;darwin&quot; {
+		return nil</code></pre>
+    <p>On macOS the early return also skips the step that excludes the snapshots directory from Time Machine (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/cmd/snapshotCreate.go#L89"><code>cmd/snapshotCreate.go:89</code></a>). At the merge-base, the same failed request lost its error, but the exclusion still ran. Without a failed request, the command works as before, as the first case below shows.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/cmd/snapshotCreate.go#L84-L94">src/go/rdctl/cmd/snapshotCreate.go</a></div>
+      <pre data-start="84" data-line="89"><code class="language-go">	// exclude snapshots directory from time machine backups if on macOS
+	if runtime.GOOS != &quot;darwin&quot; {
+		return nil
+	}
+	//nolint:gosec // manager.Snapshots is not a user input
+	execCmd := exec.CommandContext(ctx, &quot;tmutil&quot;, &quot;addexclusion&quot;, manager.Snapshots)
+	output, err := execCmd.CombinedOutput()
+	if err != nil {
+		msg := fmt.Errorf(&quot;`tmutil addexclusion` failed to add exclusion to TimeMachine: %w: %s&quot;, err, output)
+		if outputJSONFormat {
+			return msg</code></pre>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-go">// Save as src/go/rdctl/cmd/restart_fails_test.go; run from src/go/rdctl (macOS):
+//   go test ./cmd -count=1 -run TestCreateSnapshotRestartFails -v
+// It uses a temporary home directory, a fake server and a stub tmutil.
+package cmd
+
+import (
+	&quot;fmt&quot;
+	&quot;net&quot;
+	&quot;net/http&quot;
+	&quot;net/http/httptest&quot;
+	&quot;os&quot;
+	&quot;path/filepath&quot;
+	&quot;strings&quot;
+	&quot;testing&quot;
+
+	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/config&quot;
+	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/snapshot&quot;
+)
+
+func TestCreateSnapshotRestartFails(t *testing.T) {
+	for _, status := range []int{http.StatusAccepted, http.StatusInternalServerError} {
+		t.Run(fmt.Sprintf(&quot;the start request returns %d&quot;, status), func(t *testing.T) {
+			home := t.TempDir()
+			t.Setenv(&quot;HOME&quot;, home)
+			t.Setenv(&quot;PATH&quot;, home) // only the stub tmutil is there
+			called := filepath.Join(home, &quot;tmutil-was-called&quot;)
+			writeProbeFile(t, filepath.Join(home, &quot;tmutil&quot;), &quot;#!/bin/sh\necho &gt; &#39;&quot;+called+&quot;&#39;\n&quot;)
+			manager, err := snapshot.NewManager()
+			if err != nil || !strings.HasPrefix(manager.Snapshots, home) {
+				t.Fatalf(&quot;not using the temporary home: %v&quot;, err)
+			}
+			writeProbeFile(t, filepath.Join(manager.Config, &quot;settings.json&quot;), &quot;{}&quot;)
+			for _, name := range []string{&quot;0/iso&quot;, &quot;0/disk&quot;, &quot;0/lima.yaml&quot;, &quot;_config/user&quot;, &quot;_config/user.pub&quot;} {
+				writeProbeFile(t, filepath.Join(manager.Lima, name), &quot;x&quot;)
+			}
+			state := &quot;STARTED&quot;
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodGet {
+					fmt.Fprintf(w, `{&quot;vmState&quot;:%q}`, state)
+				} else if state == &quot;STARTED&quot; {
+					state = &quot;STOPPED&quot;
+				} else {
+					w.WriteHeader(status)
+				}
+			}))
+			defer server.Close()
+			config.DefaultConfigPath = &quot;rd-engine.json&quot;
+			t.Chdir(home)
+			writeProbeFile(t, filepath.Join(home, config.DefaultConfigPath), fmt.Sprintf(
+				`{&quot;user&quot;:&quot;u&quot;,&quot;password&quot;:&quot;p&quot;,&quot;port&quot;:%d}`, server.Listener.Addr().(*net.TCPAddr).Port))
+
+			err = createSnapshot(t.Context(), []string{&quot;snap&quot;})
+			t.Logf(&quot;first create: %v&quot;, err)
+			_, tmutilErr := os.Stat(called)
+			t.Logf(&quot;tmutil called: %t&quot;, tmutilErr == nil)
+			t.Logf(&quot;second create: %v&quot;, createSnapshot(t.Context(), []string{&quot;snap&quot;}))
+			if tmutilErr != nil {
+				t.Error(&quot;the snapshot exists, but its directory isn&#39;t excluded from Time Machine&quot;)
+			}
+		})
+	}
+}
+
+func writeProbeFile(t *testing.T, path, contents string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(contents), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}</code></pre>
+      <pre><code class="language-text">$ go test ./cmd -count=1 -run TestCreateSnapshotRestartFails -v
+    restart_fails_test.go:53: first create: &lt;nil&gt;
+    restart_fails_test.go:55: tmutil called: true
+    restart_fails_test.go:56: second create: name &quot;snap&quot; already exists
+    restart_fails_test.go:53: first create: failed to create snapshot: failed to restart backend: 500 Internal Server Error: server-side problem: please consult the server logs for more information
+    restart_fails_test.go:55: tmutil called: false
+    restart_fails_test.go:56: second create: name &quot;snap&quot; already exists
+    restart_fails_test.go:58: the snapshot exists, but its directory isn&#39;t excluded from Time Machine
+--- FAIL: TestCreateSnapshotRestartFails (0.13s)
+    --- PASS: TestCreateSnapshotRestartFails/the_start_request_returns_202 (0.11s)
+    --- FAIL: TestCreateSnapshotRestartFails/the_start_request_returns_500 (0.02s)
+FAIL
+FAIL	github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/cmd	0.424s
+FAIL</code></pre>
+      </details>
+    <p>Fix: give this case its own error, finish the Time Machine step, and still exit with 1. The patch extends an existing test for <code>Create</code>. The command itself is only covered by the reproducer.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/src/go/rdctl/cmd/snapshotCreate.go b/src/go/rdctl/cmd/snapshotCreate.go
+index c12bc80e0..efa9088f3 100644
+--- a/src/go/rdctl/cmd/snapshotCreate.go
++++ b/src/go/rdctl/cmd/snapshotCreate.go
+@@ -77,13 +77,16 @@ func createSnapshot(ctx context.Context, args []string) error {
+ 	})
+ 	defer stopAfterFunc()
+ 	_, err = manager.Create(notifyCtx, name, snapshotDescription)
+-	if err != nil &amp;&amp; !errors.Is(err, runner.ErrContextDone) {
++	var restartErr error
++	if errors.Is(err, snapshot.ErrNotRestarted) {
++		restartErr = err
++	} else if err != nil &amp;&amp; !errors.Is(err, runner.ErrContextDone) {
+ 		return fmt.Errorf(&quot;failed to create snapshot: %w&quot;, err)
+ 	}
+ 
+ 	// exclude snapshots directory from time machine backups if on macOS
+ 	if runtime.GOOS != &quot;darwin&quot; {
+-		return nil
++		return restartErr
+ 	}
+ 	//nolint:gosec // manager.Snapshots is not a user input
+ 	execCmd := exec.CommandContext(ctx, &quot;tmutil&quot;, &quot;addexclusion&quot;, manager.Snapshots)
+@@ -91,10 +94,10 @@ func createSnapshot(ctx context.Context, args []string) error {
+ 	if err != nil {
+ 		msg := fmt.Errorf(&quot;`tmutil addexclusion` failed to add exclusion to TimeMachine: %w: %s&quot;, err, output)
+ 		if outputJSONFormat {
+-			return msg
++			return errors.Join(restartErr, msg)
+ 		} else {
+ 			logrus.Errorln(msg)
+ 		}
+ 	}
+-	return nil
++	return restartErr
+ }
+diff --git a/src/go/rdctl/pkg/snapshot/manager.go b/src/go/rdctl/pkg/snapshot/manager.go
+index d4bf0be6b..947b29c25 100644
+--- a/src/go/rdctl/pkg/snapshot/manager.go
++++ b/src/go/rdctl/pkg/snapshot/manager.go
+@@ -118,6 +118,10 @@ func (manager *Manager) writeMetadataFile(snapshot Snapshot) error {
+ 	return nil
+ }
+ 
++// ErrNotRestarted is returned by Create when the snapshot is complete, but
++// Unlock failed.
++var ErrNotRestarted = errors.New(&quot;the snapshot was created, but the backend was not restarted&quot;)
++
+ // Create a new snapshot.
+ func (manager *Manager) Create(ctx context.Context, name, description string) (_ Snapshot, err error) {
+ 	id, err := uuid.NewRandom()
+@@ -138,7 +142,11 @@ func (manager *Manager) Create(ctx context.Context, name, description string) (_
+ 		if err != nil {
+ 			os.RemoveAll(manager.SnapshotDirectory(snapshot))
+ 		}
+-		err = withUnlockError(err, manager.Unlock(ctx, manager.Paths, true))
++		unlockErr := manager.Unlock(ctx, manager.Paths, true)
++		if err == nil &amp;&amp; unlockErr != nil {
++			unlockErr = fmt.Errorf(&quot;%w: %w&quot;, ErrNotRestarted, unlockErr)
++		}
++		err = withUnlockError(err, unlockErr)
+ 	}()
+ 	// (Re)validate the name after acquiring the lock in case another process created a snapshot with the same name
+ 	if err := manager.ValidateName(name); err != nil {
+diff --git a/src/go/rdctl/pkg/snapshot/manager_test.go b/src/go/rdctl/pkg/snapshot/manager_test.go
+index e28315dd8..5b5af9127 100644
+--- a/src/go/rdctl/pkg/snapshot/manager_test.go
++++ b/src/go/rdctl/pkg/snapshot/manager_test.go
+@@ -175,6 +175,8 @@ func TestManager(t *testing.T) {
+ 			}
+ 			if _, err := manager.Create(ctx, &quot;test-snapshot&quot;, &quot;&quot;); !errors.Is(err, unlockErr) {
+ 				t.Errorf(&quot;Create returned error %v (expected %v)&quot;, err, unlockErr)
++			} else if errors.Is(err, ErrNotRestarted) == cancelled {
++				t.Errorf(&quot;Create returned error %v with cancelled = %t&quot;, err, cancelled)
+ 			}
+ 			if err := manager.Restore(ctx, &quot;existing&quot;); !errors.Is(err, unlockErr) {
+ 				t.Errorf(&quot;Restore returned error %v (expected %v)&quot;, err, unlockErr)</code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="src/go/rdctl/pkg/lock/lock.go">
+      <div class="finding-title" id="I2">
+        <span class="finding-num">I2.</span> Killing <code>rdctl</code> during the longer wait leaves the lock file behind <span class="pill pill-claude">Claude Opus 5.6</span><a href="#I2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/lock/lock.go#L69-L84">src/go/rdctl/pkg/lock/lock.go</a></div>
+      <pre data-start="69" data-line="74-79"><code class="language-go">	if err := file.Close(); err != nil {
+		_, _ = fmt.Fprintf(os.Stderr, &quot;failed to close backend lock file descriptor: %s&quot;, err)
+	}
+	// Finish stopping the backend even if the user cancels the operation, because
+	// the app ignores a start request while the backend is stopping.
+	stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), stopTimeout)
+	defer cancel()
+	err = ensureBackendStopped(stopCtx, action)
+	if err != nil {
+		_ = os.Remove(lockPath)
+	}
+	return err
+}
+
+// Unlock the backend by removing the lock file. Restart the VM if the file was deleted and `restart` is true.
+func (lock *BackendLock) Unlock(ctx context.Context, appPaths *paths.Paths, restart bool) error {</code></pre>
+    <p>At the merge-base, a cancellation during the stop ended the wait, and <code>rdctl</code> removed the lock file. Now the file stays until the backend has stopped, which can take two minutes. If something kills <code>rdctl</code> before that, the next start of the app waits in <code>checkForBackendLock</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/background.ts#L295"><code>background.ts:295</code></a>) until someone runs <code>rdctl snapshot unlock</code>.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/background.ts#L290-L300">background.ts</a></div>
+      <pre data-start="290" data-line="295"><code class="language-typescript">    await httpCommandServer.init();
+    await httpCredentialHelperServer.init();
+
+    await initMainI18n();
+    await initUI();
+    await checkForBackendLock();
+    await setPathManager(cfg.application.pathManagementStrategy);
+    await integrationManager.enforce();
+
+    mainEvents.emit(&#39;settings-update&#39;, cfg);
+</code></pre>
+    <p>Closing the console window on Windows can do this. Go turns it into SIGTERM, but Windows still ends the process after a few seconds. A user may well close the window when Ctrl+C doesn&#39;t seem to work. The reproducer shows that the file stays. It passes at the merge-base. I didn&#39;t run the console case on Windows.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-go">// Save as src/go/rdctl/pkg/snapshot/lock_file_test.go; run from src/go/rdctl:
+//   go test ./pkg/snapshot -count=1 -run TestLockFileAfterCancel -v
+package snapshot
+
+import (
+	&quot;context&quot;
+	&quot;os&quot;
+	&quot;path/filepath&quot;
+	&quot;testing&quot;
+	&quot;time&quot;
+
+	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/lock&quot;
+)
+
+func TestLockFileAfterCancel(t *testing.T) {
+	appPaths, _ := populateFiles(t, true)
+	appPaths.AppHome = t.TempDir()
+	manager := newTestManager(appPaths)
+	manager.BackendLocker = &amp;lock.BackendLock{}
+	backend := startFakeBackend(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	backend.onStopping = func() { // the backend needs six seconds to stop
+		cancel()
+		time.Sleep(6 * time.Second)
+	}
+	go func() { _, _ = manager.Create(ctx, &quot;test-snapshot&quot;, &quot;&quot;) }()
+	&lt;-ctx.Done()
+	time.Sleep(5 * time.Second)
+	if _, err := os.Stat(filepath.Join(appPaths.AppHome, &quot;backend.lock&quot;)); err == nil {
+		t.Error(&quot;backend.lock still exists five seconds after the cancellation&quot;)
+	} else {
+		t.Log(&quot;backend.lock is gone&quot;)
+	}
+	time.Sleep(3 * time.Second) // let Create finish
+}</code></pre>
+      <pre><code class="language-text">$ go test ./pkg/snapshot -count=1 -run TestLockFileAfterCancel -v
+=== RUN   TestLockFileAfterCancel
+    lock_file_test.go:30: backend.lock still exists five seconds after the cancellation
+--- FAIL: TestLockFileAfterCancel (8.02s)
+FAIL
+FAIL	github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/snapshot	8.238s
+FAIL</code></pre>
+      </details>
+    <p>Fix: remove the lock file as soon as the user cancels, but keep waiting for the backend to stop, so that <code>rdctl</code> can restart it. The cancelled operation doesn&#39;t touch the VM&#39;s files after that.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/src/go/rdctl/pkg/lock/lock.go b/src/go/rdctl/pkg/lock/lock.go
+index 7fc26b9f1..26de65cbc 100644
+--- a/src/go/rdctl/pkg/lock/lock.go
++++ b/src/go/rdctl/pkg/lock/lock.go
+@@ -69,6 +69,9 @@ func (lock *BackendLock) Lock(ctx context.Context, appPaths *paths.Paths, action
+ 	if err := file.Close(); err != nil {
+ 		_, _ = fmt.Fprintf(os.Stderr, &quot;failed to close backend lock file descriptor: %s&quot;, err)
+ 	}
++	// Remove the lock file as soon as the user cancels. If something kills rdctl
++	// during the wait below, a leftover file would block the next start of the app.
++	defer context.AfterFunc(ctx, func() { _ = os.Remove(lockPath) })()
+ 	// Finish stopping the backend even if the user cancels the operation, because
+ 	// the app ignores a start request while the backend is stopping.
+ 	stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), stopTimeout)
+diff --git a/src/go/rdctl/pkg/snapshot/manager_test.go b/src/go/rdctl/pkg/snapshot/manager_test.go
+index e28315dd8..a457e13bb 100644
+--- a/src/go/rdctl/pkg/snapshot/manager_test.go
++++ b/src/go/rdctl/pkg/snapshot/manager_test.go
+@@ -15,6 +15,7 @@ import (
+ 	&quot;strings&quot;
+ 	&quot;sync&quot;
+ 	&quot;testing&quot;
++	&quot;time&quot;
+ 
+ 	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/client&quot;
+ 	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/config&quot;
+@@ -104,6 +105,31 @@ func startFakeBackend(t *testing.T) *fakeBackend {
+ 	return backend
+ }
+ 
++func TestCancelRemovesLockFile(t *testing.T) {
++	appPaths, _ := populateFiles(t, true)
++	appPaths.AppHome = t.TempDir()
++	manager := newTestManager(appPaths)
++	manager.BackendLocker = &amp;lock.BackendLock{}
++	backend := startFakeBackend(t)
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	// The backend stays in the state STOPPING until this function returns. If the
++	// lock file is still there, the function waits for the full two seconds.
++	backend.onStopping = func() {
++		cancel()
++		for range 200 {
++			if _, err := os.Stat(filepath.Join(appPaths.AppHome, &quot;backend.lock&quot;)); errors.Is(err, os.ErrNotExist) {
++				return
++			}
++			time.Sleep(10 * time.Millisecond)
++		}
++		t.Error(&quot;the lock file exists although the operation was cancelled&quot;)
++	}
++	if _, err := manager.Create(ctx, &quot;test-snapshot&quot;, &quot;&quot;); !errors.Is(err, runner.ErrContextDone) {
++		t.Errorf(&quot;Create returned error %v (expected %v)&quot;, err, runner.ErrContextDone)
++	}
++}
++
+ func TestCreateCancelled(t *testing.T) {
+ 	stopAndRestart := []string{&quot;STOPPED requested while STARTED&quot;, &quot;STARTED requested while STOPPED&quot;}
+ 	for cancelled, expected := range map[string][]string{</code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="src/go/rdctl/pkg/wsl/wsl_windows.go">
+      <div class="finding-title" id="I3">
+        <span class="finding-num">I3.</span> Cancelling during the export on Windows still fails <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#I3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/wsl/wsl_windows.go#L60-L72">src/go/rdctl/pkg/wsl/wsl_windows.go</a></div>
+      <pre data-start="60" data-line="65-67"><code class="language-go">
+func (wsl WSLImpl) ExportDistro(ctx context.Context, distroName, fileName string) error {
+	cmd := exec.CommandContext(ctx, &quot;wsl.exe&quot;, &quot;--export&quot;, distroName, fileName)
+	// Prevents &quot;signals&quot; (think ctrl+C) from affecting called subprocess
+	cmd.SysProcAttr = &amp;windows.SysProcAttr{CreationFlags: windows.CREATE_NO_WINDOW}
+	if output, err := cmd.Output(); err != nil {
+		return fmt.Errorf(&quot;failed to export WSL distro %q: %w&quot;, distroName, wrapWSLError(output, err))
+	}
+	return nil
+}
+
+func (wsl WSLImpl) ImportDistro(ctx context.Context, distroName, installLocation, fileName string) error {
+	cmd := exec.CommandContext(ctx, &quot;wsl.exe&quot;, &quot;--import&quot;, distroName, installLocation, fileName, &quot;--version&quot;, &quot;2&quot;)</code></pre>
+    <p>The first commit message says that <code>rdctl</code> exits with 0, &quot;as it already does when the user cancels at a later point&quot;. On Windows, most of the later work is the export, and there the cancellation kills <code>wsl.exe</code>. The function returns that process error instead of <code>runner.ErrContextDone</code>, so <code>rdctl</code> reports a failure and exits with 1. The merge-base does the same.</p>
+    <p><code>withUnlockError</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L237"><code>src/go/rdctl/pkg/snapshot/manager.go:237</code></a>) doesn&#39;t recognize the cancellation either, so it drops the error from a failed restart. The PR body says that <code>rdctl</code> reports it. The restart itself is still requested.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L232-L242">src/go/rdctl/pkg/snapshot/manager.go</a></div>
+      <pre data-start="232" data-line="237"><code class="language-go">// withUnlockError combines the error from an operation with the error from
+// Unlock. The operation&#39;s error wins, unless the user cancelled the operation.
+// The commands treat a cancelled operation as a success, so returning that
+// error would hide unlockErr.
+func withUnlockError(err, unlockErr error) error {
+	if unlockErr != nil &amp;&amp; (err == nil || errors.Is(err, runner.ErrContextDone)) {
+		return unlockErr
+	}
+	return err
+}
+</code></pre>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as probe-export.sh in the repo root; run on macOS or Linux: bash probe-export.sh
+# It compiles the real wsl_windows.go for this OS, without the Windows-only
+# console flags, and runs it against a stub wsl.exe.
+set -e
+cd src/go/rdctl
+dir=pkg/zz_wslprobe
+trap &#39;rm -r pkg/zz_wslprobe&#39; EXIT
+mkdir &quot;$dir&quot;
+sed -e &#39;/SysProcAttr/d&#39; -e &#39;/x\/sys\/windows/d&#39; pkg/wsl/wsl_windows.go &gt; &quot;$dir/wsl.go&quot;
+cp pkg/wsl/names.go &quot;$dir/&quot;
+cat &gt; &quot;$dir/probe_test.go&quot; &lt;&lt;&#39;GO&#39;
+package wsl
+
+import (
+	&quot;context&quot;
+	&quot;errors&quot;
+	&quot;os&quot;
+	&quot;path/filepath&quot;
+	&quot;testing&quot;
+	&quot;time&quot;
+
+	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/runner&quot;
+)
+
+func TestCancel(t *testing.T) {
+	dir := t.TempDir()
+	stub := []byte(&quot;#!/bin/sh\nexec sleep $PROBE_SECONDS\n&quot;)
+	if err := os.WriteFile(filepath.Join(dir, &quot;wsl.exe&quot;), stub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(&quot;PATH&quot;, dir+&quot;:&quot;+os.Getenv(&quot;PATH&quot;))
+	for _, seconds := range []string{&quot;0&quot;, &quot;30&quot;} {
+		t.Setenv(&quot;PROBE_SECONDS&quot;, seconds)
+		ctx, cancel := context.WithCancel(context.Background())
+		time.AfterFunc(time.Second, cancel)
+		err := WSLImpl{}.ExportDistro(ctx, DistributionName, &quot;out.tar&quot;)
+		t.Logf(&quot;wsl.exe runs for %ss, cancel after 1s: %v&quot;, seconds, err)
+		if err != nil &amp;&amp; !errors.Is(err, runner.ErrContextDone) {
+			t.Error(&quot;rdctl doesn&#39;t recognize this as a cancellation, and exits with 1&quot;)
+		}
+		cancel()
+	}
+}
+GO
+go test -count=1 -v &quot;./$dir&quot; || true</code></pre>
+      <pre><code class="language-text">$ bash probe-export.sh
+=== RUN   TestCancel
+    probe_test.go:26: wsl.exe runs for 0s, cancel after 1s: &lt;nil&gt;
+    probe_test.go:26: wsl.exe runs for 30s, cancel after 1s: failed to export WSL distro &quot;rancher-desktop&quot;: signal: killed stdout: &quot;&quot; stderr: &quot;&quot;
+    probe_test.go:28: rdctl doesn&#39;t recognize this as a cancellation, and exits with 1
+--- FAIL: TestCancel (1.12s)
+FAIL
+FAIL	github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/zz_wslprobe	1.278s
+FAIL</code></pre>
+      </details>
+    <p>Fix: return <code>runner.ErrContextDone</code> from <code>ExportDistro</code> when the context has ended. Don&#39;t do the same in <code>ImportDistro</code>, because <code>rdctl</code> would then exit with 0 after a data reset. I only ran the patch with the stub, not on Windows. If you don&#39;t change the code, limit the commit message to macOS and Linux.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/src/go/rdctl/pkg/wsl/wsl_windows.go b/src/go/rdctl/pkg/wsl/wsl_windows.go
+index 9275382e7..69a06086d 100644
+--- a/src/go/rdctl/pkg/wsl/wsl_windows.go
++++ b/src/go/rdctl/pkg/wsl/wsl_windows.go
+@@ -12,6 +12,7 @@ import (
+ 	&quot;golang.org/x/sys/windows&quot;
+ 
+ 	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/lima&quot;
++	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/runner&quot;
+ )
+ 
+ type WSL interface {
+@@ -63,6 +64,9 @@ func (wsl WSLImpl) ExportDistro(ctx context.Context, distroName, fileName string
+ 	// Prevents &quot;signals&quot; (think ctrl+C) from affecting called subprocess
+ 	cmd.SysProcAttr = &amp;windows.SysProcAttr{CreationFlags: windows.CREATE_NO_WINDOW}
+ 	if output, err := cmd.Output(); err != nil {
++		if ctx.Err() != nil {
++			return runner.ErrContextDone
++		}
+ 		return fmt.Errorf(&quot;failed to export WSL distro %q: %w&quot;, distroName, wrapWSLError(output, err))
+ 	}
+ 	return nil</code></pre>
+      </details>
+    </div>
+    <div class="card card-important" data-file="src/go/rdctl/pkg/snapshot/manager.go">
+      <div class="finding-title" id="I4">
+        <span class="finding-num">I4.</span> The tests don&#39;t notice when a restoration makes the wrong restart decision <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#I4" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L212-L222">src/go/rdctl/pkg/snapshot/manager.go</a></div>
+      <pre data-start="212" data-line="217"><code class="language-go">	if err := manager.Lock(ctx, manager.Paths, action); err != nil {
+		return err
+	}
+	defer func() {
+		// Restart the backend unless the data was reset
+		err = withUnlockError(err, manager.Unlock(ctx, manager.Paths, !errors.Is(err, ErrDataReset)))
+	}()
+	// If the context is marked done (i.e. the user cancelled the
+	// operation) we can avoid running RestoreFiles() and thus avoid
+	// an unnecessary data reset.
+	if contextIsDone(ctx) {</code></pre>
+    <p>The PR also fixes the restart after a cancelled restoration, and the PR body says that the tests don&#39;t check it. The gap is wider than that. The suite passes when <code>Restore</code> never restarts the backend, and also when it restarts it after a data reset. The new mock ignores the <code>restart</code> argument (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager_test.go#L37"><code>src/go/rdctl/pkg/snapshot/manager_test.go:37</code></a>).</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager_test.go#L32-L42">src/go/rdctl/pkg/snapshot/manager_test.go</a></div>
+      <pre data-start="32" data-line="37"><code class="language-go">type failingUnlock struct {
+	lock.MockBackendLock
+	err error
+}
+
+func (l *failingUnlock) Unlock(context.Context, *paths.Paths, bool) error {
+	return l.err
+}
+
+// cancellingSnapshotter cancels the operation while it creates the snapshot files.
+type cancellingSnapshotter struct {</code></pre>
+    <p>If <code>Restore</code> stopped requesting the restart, <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/7950" class="gh-ref" data-title="Cancelling snapshot does not restart backend" data-state="open" data-type="issue">#7950</a> would be back for restorations, without an error message, so this test is required. The fake backend from this PR already has what it needs.</p>
+      <details class="fold">
+        <summary>Reproducer</summary>
+      <pre><code class="language-bash"># Save as probe-restore.sh in the repo root; run on a clean tree: bash probe-restore.sh
+# It hardcodes the restart argument that Restore passes, then runs the package&#39;s tests.
+cd src/go/rdctl || exit
+file=pkg/snapshot/manager.go
+trap &#39;git checkout --quiet -- pkg/snapshot/manager.go&#39; EXIT
+for restart in &#39;!errors.Is(err, ErrDataReset)&#39; false true; do
+  git checkout --quiet -- &quot;$file&quot;
+  sed &quot;s/manager.Paths, !errors.Is(err, ErrDataReset)/manager.Paths, $restart/&quot; &quot;$file&quot; &gt; &quot;$file.new&quot;
+  mv &quot;$file.new&quot; &quot;$file&quot;
+  echo &quot;Restore passes restart = $restart&quot;
+  go test -count=1 ./pkg/snapshot | grep -e &#39;^ok&#39; -e &#39;--- FAIL&#39; -e &#39;_test.go&#39;
+done</code></pre>
+      <pre><code class="language-text">$ bash probe-restore.sh
+Restore passes restart = !errors.Is(err, ErrDataReset)
+ok  	github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/snapshot	3.357s
+Restore passes restart = false
+ok  	github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/snapshot	3.369s
+Restore passes restart = true
+ok  	github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/snapshot	3.407s</code></pre>
+      </details>
+    <p>Fix: check the requests for a completed, a cancelled and a failed restoration. With this test, both wrong values fail the suite.</p>
+      <details class="fold">
+        <summary>Patch</summary>
+      <pre><code class="language-diff">diff --git a/src/go/rdctl/pkg/snapshot/manager_test.go b/src/go/rdctl/pkg/snapshot/manager_test.go
+index e28315dd8..42a67246f 100644
+--- a/src/go/rdctl/pkg/snapshot/manager_test.go
++++ b/src/go/rdctl/pkg/snapshot/manager_test.go
+@@ -147,6 +147,50 @@ func TestCreateCancelled(t *testing.T) {
+ 	}
+ }
+ 
++func TestRestoreRestartsBackendUnlessDataWasReset(t *testing.T) {
++	stop, start := &quot;STOPPED requested while STARTED&quot;, &quot;STARTED requested while STOPPED&quot;
++	for _, test := range []struct {
++		name        string
++		cancel      bool
++		expectedErr error
++		requests    []string
++	}{
++		{&quot;completed&quot;, false, nil, []string{stop, start}},
++		{&quot;cancelled while the backend stops&quot;, true, runner.ErrContextDone, []string{stop, start}},
++		{&quot;failed after a data reset&quot;, false, ErrDataReset, []string{stop}},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			appPaths, _ := populateFiles(t, true)
++			appPaths.AppHome = t.TempDir()
++			manager := newTestManager(appPaths)
++			snapshot, err := manager.Create(context.Background(), &quot;test-snapshot&quot;, &quot;&quot;)
++			if err != nil {
++				t.Fatalf(&quot;failed to create snapshot: %s&quot;, err)
++			}
++			if errors.Is(test.expectedErr, ErrDataReset) {
++				if err := os.Remove(filepath.Join(manager.SnapshotDirectory(snapshot), &quot;settings.json&quot;)); err != nil {
++					t.Fatalf(&quot;failed to remove settings.json: %s&quot;, err)
++				}
++			}
++			manager.BackendLocker = &amp;lock.BackendLock{}
++			backend := startFakeBackend(t)
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			if test.cancel {
++				backend.onStopping = cancel
++			}
++			if err := manager.Restore(ctx, &quot;test-snapshot&quot;); !errors.Is(err, test.expectedErr) {
++				t.Errorf(&quot;Restore returned error %v (expected %v)&quot;, err, test.expectedErr)
++			}
++			backend.mu.Lock()
++			defer backend.mu.Unlock()
++			if !slices.Equal(backend.requests, test.requests) {
++				t.Errorf(&quot;unexpected backend requests %q (expected %q)&quot;, backend.requests, test.requests)
++			}
++		})
++	}
++}
++
+ func TestCreateBackendFailsToStop(t *testing.T) {
+ 	appPaths, _ := populateFiles(t, true)
+ 	manager := newTestManager(appPaths)</code></pre>
+      </details>
+    </div>
+    <hr>
+    <h2 id="suggestions" class="section-suggestion">Suggestions <a href="#suggestions" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-suggestion" data-file="src/go/rdctl/pkg/snapshot/manager_test.go">
+      <div class="finding-title" id="S1">
+        <span class="finding-num">S1.</span> <code>TestCreateBackendFailsToStop</code> can&#39;t pass on Windows <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span><a href="#S1" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager_test.go#L146-L159">src/go/rdctl/pkg/snapshot/manager_test.go</a></div>
+      <pre data-start="146" data-line="151-154"><code class="language-go">		})
+	}
+}
+
+func TestCreateBackendFailsToStop(t *testing.T) {
+	appPaths, _ := populateFiles(t, true)
+	manager := newTestManager(appPaths)
+	manager.BackendLocker = &amp;lock.BackendLock{}
+	startFakeBackend(t).stopped = &quot;ERROR&quot;
+	_, err := manager.Create(context.Background(), &quot;test-snapshot&quot;, &quot;&quot;)
+	if err == nil || !strings.Contains(err.Error(), &quot;the backend reported an error&quot;) {
+		t.Errorf(&quot;unexpected error: %v&quot;, err)
+	}
+}</code></pre>
+    <p>The Windows version of <code>populateFiles</code> doesn&#39;t set <code>AppHome</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager_windows_test.go#L17"><code>manager_windows_test.go:17</code></a>), so <code>Lock</code> fails before it contacts the fake backend. I removed <code>AppHome</code> from the Unix version, and the test failed with <code>failed to create backend lock parent directory &quot;&quot;</code>. CI only runs the Go tests on Linux, so only a developer on Windows would see this.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager_windows_test.go#L12-L22">src/go/rdctl/pkg/snapshot/manager_windows_test.go</a></div>
+      <pre data-start="12" data-line="17"><code class="language-go">	&quot;github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/wsl&quot;
+)
+
+func populateFiles(t *testing.T, _ bool) (*paths.Paths, map[string]TestFile) {
+	baseDir := t.TempDir()
+	appPaths := paths.Paths{
+		Config:        filepath.Join(baseDir, &quot;config&quot;),
+		Snapshots:     filepath.Join(baseDir, &quot;snapshots&quot;),
+		WslDistro:     filepath.Join(baseDir, &quot;wslDistro&quot;),
+		WslDistroData: filepath.Join(baseDir, &quot;wslDistroData&quot;),
+	}</code></pre>
+    <p>Fix: set <code>appPaths.AppHome = t.TempDir()</code>, as <code>TestCreateCancelled</code> does.</p>
+    </div>
+    <div class="card card-suggestion" data-file="src/go/rdctl/pkg/snapshot/manager.go">
+      <div class="finding-title" id="S2">
+        <span class="finding-num">S2.</span> <code>withUnlockError</code> drops one of two errors <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-claude">Claude Opus 5.6</span><a href="#S2" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L232-L245">src/go/rdctl/pkg/snapshot/manager.go</a></div>
+      <pre data-start="232" data-line="237-240"><code class="language-go">// withUnlockError combines the error from an operation with the error from
+// Unlock. The operation&#39;s error wins, unless the user cancelled the operation.
+// The commands treat a cancelled operation as a success, so returning that
+// error would hide unlockErr.
+func withUnlockError(err, unlockErr error) error {
+	if unlockErr != nil &amp;&amp; (err == nil || errors.Is(err, runner.ErrContextDone)) {
+		return unlockErr
+	}
+	return err
+}
+
+func checkForInvalidCharacter(name string) error {
+	for idx, c := range name {
+		if !unicode.IsPrint(c) {</code></pre>
+    <p>If a copy fails and the restart fails too, the user isn&#39;t told that the backend is still stopped. The comment above the function documents that choice, but the user could see both errors.</p>
+    <p>If a cancelled restoration has reset the data and <code>rdctl</code> can&#39;t remove the lock file, the error no longer contains <code>ErrDataReset</code>. The JSON output then lacks <code>dataReset</code>. That takes a cancellation and a failed removal in the same run, and the app only reads the message.</p>
+    <p>Fix: return <code>errors.Join(err, unlockErr)</code> when the operation failed without a cancellation, and <code>errors.Join(ErrDataReset, unlockErr)</code> when a cancelled restoration has reset the data. Don&#39;t join the original error after a cancellation, because it contains <code>ErrContextDone</code>, and the command would report success.</p>
+    </div>
+    <div class="card card-suggestion" data-file="src/go/rdctl/pkg/lock/lock.go">
+      <div class="finding-title" id="S3">
+        <span class="finding-num">S3.</span> A failed stop still leaves the backend down <span class="pill pill-consolidator">Consolidator</span><a href="#S3" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/lock/lock.go#L72-L84">src/go/rdctl/pkg/lock/lock.go</a></div>
+      <pre data-start="72" data-line="77-79"><code class="language-go">	// Finish stopping the backend even if the user cancels the operation, because
+	// the app ignores a start request while the backend is stopping.
+	stopCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), stopTimeout)
+	defer cancel()
+	err = ensureBackendStopped(stopCtx, action)
+	if err != nil {
+		_ = os.Remove(lockPath)
+	}
+	return err
+}
+
+// Unlock the backend by removing the lock file. Restart the VM if the file was deleted and `restart` is true.
+func (lock *BackendLock) Unlock(ctx context.Context, appPaths *paths.Paths, restart bool) error {</code></pre>
+    <p>When the backend goes to the state <code>ERROR</code> while stopping, <code>Lock</code> removes the lock file and returns an error, but doesn&#39;t request a restart. This also happens after a cancellation. The app would accept the request, because <code>startBackend</code> allows a start from <code>ERROR</code> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/background.ts#L564"><code>background.ts:564</code></a>). The merge-base has the same gap after its two-minute wait.</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/background.ts#L559-L569">background.ts</a></div>
+      <pre data-start="559" data-line="564"><code class="language-typescript">  const ignoreReason = {
+    [K8s.State.STOPPED]:  undefined, // Normal start is accepted.
+    [K8s.State.STARTING]: &#39;Ignoring duplicate attempt to start backend while starting backend.&#39;,
+    [K8s.State.STARTED]:  &#39;Ignoring attempt to start already-started backend.&#39;,
+    [K8s.State.STOPPING]: &#39;Ignoring attempt to start backend while stopping.&#39;,
+    [K8s.State.ERROR]:    undefined, // Attempting start from error state is fine.
+    [K8s.State.DISABLED]: &#39;Ignoring attempt to start already-started backend (Kubernetes disabled).&#39;,
+  }[k8smanager.state];
+
+  if (ignoreReason) {
+    console.debug(ignoreReason);</code></pre>
+    <p>Fix: request the restart when the stop ended in <code>ERROR</code>. Don&#39;t do it for every error, since <code>ensureBackendStopped</code> also refuses to run while the backend is starting, and <code>rdctl</code> hasn&#39;t stopped anything then.</p>
+    </div>
+    <div class="card card-suggestion" data-file="pkg/rancher-desktop/pages/snapshots/create.vue">
+      <div class="finding-title" id="S4">
+        <span class="finding-num">S4.</span> After a cancellation, the app can jump back to the Snapshots page <span class="pill pill-claude">Claude Opus 5.6</span><a href="#S4" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/pkg/rancher-desktop/pages/snapshots/create.vue#L82-L92">pkg/rancher-desktop/pages/snapshots/create.vue</a></div>
+      <pre data-start="82" data-line="87"><code class="language-ts">        if (error) {
+          ipcRenderer.send(&#39;dialog/error&#39;, { dialog: &#39;SnapshotsDialog&#39;, error });
+        } else {
+          ipcRenderer.send(&#39;dialog/close&#39;, { dialog: &#39;SnapshotsDialog&#39;, snapshotEventType: &#39;create&#39; });
+
+          this.goBack({
+            type:         &#39;create&#39;,
+            result:       snapshotCancelled ? &#39;cancel&#39; : &#39;success&#39;,
+            snapshotName: name,
+            eventTime:    currentTime(),
+          });</code></pre>
+    <p>Cancelling closes the dialog and opens the Snapshots page. When <code>rdctl</code> exits with 0 later, the page calls <code>goBack</code> again, even if the user has moved on to another page. A cancellation while the backend stops used to end in an error, which doesn&#39;t navigate. With this PR it ends with 0, after a wait that gives the user time to move on. This comes from reading the code.</p>
+    <p>Fix: merge <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a> first or together with this PR. It returns early after a cancellation and has a test for this case.</p>
+    </div>
+    <div class="card card-suggestion" data-file="src/go/rdctl/pkg/snapshot/manager.go">
+      <div class="finding-title" id="S5">
+        <span class="finding-num">S5.</span> <code>Create</code> writes files after a cancellation <span class="pill pill-gemini">Gemini 3.5 Flash</span><a href="#S5" class="pilcrow">&#182;</a>
+      </div>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L138-L154">src/go/rdctl/pkg/snapshot/manager.go</a></div>
+      <pre data-start="138" data-line="143-149"><code class="language-go">		if err != nil {
+			os.RemoveAll(manager.SnapshotDirectory(snapshot))
+		}
+		err = withUnlockError(err, manager.Unlock(ctx, manager.Paths, true))
+	}()
+	// (Re)validate the name after acquiring the lock in case another process created a snapshot with the same name
+	if err := manager.ValidateName(name); err != nil {
+		return snapshot, err
+	}
+	if err = manager.writeMetadataFile(snapshot); err == nil {
+		err = manager.CreateFiles(ctx, manager.Paths, manager.SnapshotDirectory(snapshot))
+	}
+	return snapshot, err
+}
+
+// List snapshots that are present on the system. If includeIncomplete is
+// true, includes snapshots that are currently being created, are currently</code></pre>
+    <p><code>Lock</code> now succeeds when the user cancels during the stop. <code>Create</code> then writes the metadata file and removes it again. If that write fails, the user sees its error instead of a cancellation. <code>Restore</code> checks for the cancellation first (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L222"><code>manager.go:222</code></a>).</p>
+      <div class="code-file-header"><a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/manager.go#L217-L227">src/go/rdctl/pkg/snapshot/manager.go</a></div>
+      <pre data-start="217" data-line="222"><code class="language-go">		err = withUnlockError(err, manager.Unlock(ctx, manager.Paths, !errors.Is(err, ErrDataReset)))
+	}()
+	// If the context is marked done (i.e. the user cancelled the
+	// operation) we can avoid running RestoreFiles() and thus avoid
+	// an unnecessary data reset.
+	if contextIsDone(ctx) {
+		return runner.ErrContextDone
+	}
+	if err = manager.RestoreFiles(ctx, manager.Paths, manager.SnapshotDirectory(snapshot)); err != nil {
+		return fmt.Errorf(&quot;failed to restore files: %w&quot;, err)
+	}</code></pre>
+    <p>Fix: add the same <code>contextIsDone</code> check before the name is validated.</p>
+    </div>
+    <hr>
+    <h2 id="design-observations" class="section-design">Design Observations <a href="#design-observations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-design">
+    <h3 id="concerns">Concerns <a href="#concerns" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><strong>The app could remember the start request</strong> <code>(future)</code>. <code>rdctl</code> only has to wait because <code>startBackend</code> ignores a start request while the backend is stopping. If the app started the backend once it had stopped, <code>rdctl</code> could exit right after the cancellation, and I2 and S4 would go away. <span class="pill pill-claude">Claude Opus 5.6</span></li>
+      <li><strong>A cancelled restoration on Windows may not finish its reset</strong> <code>(future)</code>. <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/snapshot/snapshotter_windows.go#L144"><code>snapshotter_windows.go:144</code></a> passes the cancelled context to <code>UnregisterDistros</code>, and Go doesn&#39;t start a process with a context that has already ended. A distro that was already imported then stays registered, although the PR body says that such a cancellation ends in a factory reset. This predates the PR and has the same cause as <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/7950" class="gh-ref" data-title="Cancelling snapshot does not restart backend" data-state="open" data-type="issue">#7950</a>. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><strong>A cancelled restoration can reset the data and still exit with 0</strong> <code>(future)</code>. The error contains both <code>ErrDataReset</code> and <code>ErrContextDone</code>, and <a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/cmd/snapshotRestore.go#L49"><code>cmd/snapshotRestore.go:49</code></a> ignores anything with the latter. This predates the PR. <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li><strong>The app doesn&#39;t show a restart failure after a cancellation</strong> <code>(future)</code>. The dialog has already closed when <code>create.vue</code> sends the error to it. With <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a>, the page returns before it looks at the error. Only a user of the command line sees the new message in that case. <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+    </ul>
+    <h3 id="strengths">Strengths <a href="#strengths" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><code>context.WithoutCancel</code> with a separate timeout keeps the stop and the restart independent of the user&#39;s cancellation, and still limits both. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span> <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+      <li>The fake backend records its state with each request, so the tests can check the order of the stop and the restart. <span class="pill pill-claude">Claude Opus 5.6</span> <span class="pill pill-codex">Codex GPT 6.3 Astra</span></li>
+      <li><code>waitForVMState</code> now ends as soon as the backend reports an error. <span class="pill pill-gemini">Gemini 3.1 Pro</span> <span class="pill pill-gemini">Gemini 3.5 Flash</span></li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="testing-assessment">Testing Assessment <a href="#testing-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>I ran all rdctl tests on the reviewed commit on macOS, and <code>pkg/snapshot</code> three times with the race detector. Everything passed. <code>go vet</code> passes for macOS, Linux and Windows. The two commits that main has gained since the merge-base only change <code>yarn.lock</code>, and the merged tree builds.</p>
+    <p>With all four patches applied together, the <code>cmd</code> and <code>pkg/snapshot</code> tests pass with the race detector, and golangci-lint reports 0 issues for macOS and Windows.</p>
+    <ul>
+      <li><strong>I4</strong> is a required test, and its patch adds it. The patches for I1 and I2 also add tests.</li>
+      <li>The new cancellation tests fail on the merge-base sources, so they do cover the bug.</li>
+      <li>The PR body quotes its CI runs correctly. Their <code>rdctl</code> differs from this commit in four files, including <code>wsl_windows.go</code>. They don&#39;t show how a cancellation during the export ends (I3).</li>
+      <li>When this report was written, the unit test, lint and package jobs had passed on this commit, and so had &quot;e2e tests on Windows&quot;. &quot;e2e tests on Linux&quot; was still pending.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="documentation-assessment">Documentation Assessment <a href="#documentation-assessment" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <p>The first commit message needs the change in I3, unless the code changes. The new code comments match the code. The fix for S2 has to update the comment on <code>withUnlockError</code>.</p>
+    </div>
+    <hr>
+    <h2 id="acknowledged-limitations">Acknowledged Limitations <a href="#acknowledged-limitations" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <ul>
+      <li><em></em>The restart request ignores a refused connection and a missing <code>rd-engine.json</code><em></em> (<a href="https://github.com/rancher-sandbox/rancher-desktop/blob/f7b0230c5bc09fced0097082c0ddafed1e161bdd/src/go/rdctl/pkg/lock/lock.go#L107"><code>src/go/rdctl/pkg/lock/lock.go:107</code></a> and <code>:98</code>). A refused connection means that the app has quit or is quitting, and it starts the backend the next time it opens. Snapshots also have to work while the app is closed. Do not re-suggest reporting an error here.</li>
+      <li><em></em><code>startFakeBackend</code> doesn&#39;t restore <code>config.DefaultConfigPath</code>.<em></em> The config package keeps the path from its first use, so restoring the variable wouldn&#39;t bring back the old path. The comment in the test says so. Do not re-suggest a cleanup.</li>
+      <li><strong>Ctrl+C doesn&#39;t shorten the wait.</strong> The first commit message says so. I2 is only about the lock file.</li>
+    </ul>
+    </div>
+    <hr>
+    <h2 id="agent-performance-retro">Agent Performance Retro <a href="#agent-performance-retro" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="claude-opus-5-6"><span class="pill pill-claude">Claude Opus 5.6</span> <a href="#claude-opus-5-6" class="pilcrow">&#182;</a></h3>
+    <p>Claude found the lock file problem (I2) and the late navigation (S4), and nobody else did. It read Go&#39;s Windows console handler to support I2. It measured the missing restore test by editing the code, but filed it under limitations instead of as a finding. It missed that a finished snapshot is reported as failed.</p>
+    <h3 id="codex-gpt-6-3-astra"><span class="pill pill-codex">Codex GPT 6.3 Astra</span> <a href="#codex-gpt-6-3-astra" class="pilcrow">&#182;</a></h3>
+    <p>Codex found the most important regression (I1) and traced it to the Time Machine step. It rated all five of its main findings Important, which was too high for the lost reset marker (S2). It also wanted an error when the app has gone away, but the backend starts with the app anyway. Its fix for S2 is the one that works.</p>
+    <h3 id="gemini-3-1-pro"><span class="pill pill-gemini">Gemini 3.1 Pro</span> <a href="#gemini-3-1-pro" class="pilcrow">&#182;</a></h3>
+    <p>Gemini Pro only read code and didn&#39;t run a test. It raised two suggestions. One is part of S2, and the other proposed a cleanup that wouldn&#39;t have an effect. It called <code>lock.go</code> free of issues and praised the tests without asking what <code>Restore</code> passes to <code>Unlock</code>.</p>
+    <h3 id="gemini-3-5-flash"><span class="pill pill-gemini">Gemini 3.5 Flash</span> <a href="#gemini-3-5-flash" class="pilcrow">&#182;</a></h3>
+    <p>Flash ran the tests and small probes. It was the only agent to report as a problem that a cancelled restoration can reset the data and exit with 0. Its fix for S2 would have hidden the unlock error, because the joined error still counts as a cancellation. It rated the restore test optional, and its suggestion to replace a map in a test was a matter of style.</p>
+    <h3 id="summary">Summary <a href="#summary" class="pilcrow">&#182;</a></h3>
+    <table class="retro-table">
+      <thead><tr><th></th><th><span class="pill pill-claude">Claude Opus 5.6</span></th><th><span class="pill pill-codex">Codex GPT 6.3 Astra</span></th><th><span class="pill pill-gemini">Gemini 3.1 Pro</span></th><th><span class="pill pill-gemini">Gemini 3.5 Flash</span></th></tr></thead>
+      <tbody>
+        <tr><td>Duration</td><td>6m 54s</td><td>7m 29s</td><td>7m 37s</td><td>13m 38s</td></tr>
+        <tr><td>Findings</td><td>3I 3S</td><td>3I 2S</td><td>1S</td><td>1I 2S</td></tr>
+        <tr><td>Tool calls</td><td>16 (Bash 14, Read 2)</td><td>35 (shell 28, stdin 7)</td><td>61 (run<em>shell</em>command 59, grep_search 2)</td><td>58 (run<em>shell</em>command 18, grep<em>search 17, read</em>file 16)</td></tr>
+        <tr><td>Design observations</td><td>4</td><td>4</td><td>2</td><td>3</td></tr>
+        <tr><td>False positives</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td>Unique insights</td><td>2</td><td>2</td><td>0</td><td>2</td></tr>
+        <tr><td>Files reviewed</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+        <tr><td>Coverage misses</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td><strong>Totals</strong></td><td><strong>3I 3S</strong></td><td><strong>3I 2S</strong></td><td><strong>1S</strong></td><td><strong>1I 2S</strong></td></tr>
+        <tr><td>Downgraded</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+        <tr><td>Dropped</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p>Claude and Codex provided most of the value, and each found one Important issue that the other missed. The two Gemini models share a family, so their agreement on S2 counts as one opinion.</p>
+    <p><strong>Reconciliation</strong>: Codex&#39;s lost reset marker went from important to suggestion S2, and so did Flash&#39;s finding about <code>withUnlockError</code>. Flash&#39;s missing restore test went from suggestion to important I4, where it joined a finding from Codex and a note from Claude. I dropped Codex&#39;s finding about a lost connection, Gemini Pro&#39;s config cleanup and Flash&#39;s map ordering.</p>
+    </div>
+    <hr>
+    <h2 id="review-process-notes">Review Process Notes <a href="#review-process-notes" class="pilcrow">&#182;</a></h2>
+
+    <div class="card card-neutral">
+    <h3 id="skill-improvements">Skill improvements <a href="#skill-improvements" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li>When a change starts to return an error that was dropped before, list what each caller does after the call on success, and check whether the new error skips any of those steps. Also check whether the caller&#39;s message is still true, because the operation itself may have succeeded.</li>
+      <li>When a change makes a process ignore a cancellation or a signal for longer, list what the process holds during that time (lock files, temporary files, child processes), and ask what is left if the system kills it before it finishes.</li>
+    </ul>
+    <h3 id="repo-context-updates">Repo context updates <a href="#repo-context-updates" class="pilcrow">&#182;</a></h3>
+    <ul>
+      <li><code>rdctl snapshot</code> treats every error that contains <code>runner.ErrContextDone</code> as a success. When a change joins or wraps errors in <code>src/go/rdctl/pkg/snapshot</code>, check that a real failure doesn&#39;t contain it, because the command would then exit with 0 and hide the failure.</li>
+      <li>The app runs and cancels <code>rdctl snapshot</code> as a child process, and it closes the snapshot dialog at once after a cancellation. For a change to the exit code, the error or the duration of a cancelled <code>rdctl snapshot</code> command, also check <code>pages/snapshots/create.vue</code> and <code>components/SnapshotCard.vue</code>, which act on the result after the dialog has closed.</li>
+    </ul>
+    </div>
+  </main>
+  <script>window.Prism = window.Prism || {}; Prism.manual = true;</script>
+  <script>
+/**
+ * Minified by jsDelivr using Terser v5.39.0.
+ * Original file: /npm/prismjs@1.29.0/prism.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var _self="undefined"!=typeof window?window:"undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?self:{},Prism=function(e){var t=/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/i,n=0,a={},r={manual:e.Prism&&e.Prism.manual,disableWorkerMessageHandler:e.Prism&&e.Prism.disableWorkerMessageHandler,util:{encode:function e(t){return t instanceof s?new s(t.type,e(t.content),t.alias):Array.isArray(t)?t.map(e):t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\u00a0/g," ")},type:function(e){return Object.prototype.toString.call(e).slice(8,-1)},objId:function(e){return e.__id||Object.defineProperty(e,"__id",{value:++n}),e.__id},clone:function e(t,n){var a,s;switch(n=n||{},r.util.type(t)){case"Object":if(s=r.util.objId(t),n[s])return n[s];for(var i in a={},n[s]=a,t)t.hasOwnProperty(i)&&(a[i]=e(t[i],n));return a;case"Array":return s=r.util.objId(t),n[s]?n[s]:(a=[],n[s]=a,t.forEach((function(t,r){a[r]=e(t,n)})),a);default:return t}},getLanguage:function(e){for(;e;){var n=t.exec(e.className);if(n)return n[1].toLowerCase();e=e.parentElement}return"none"},setLanguage:function(e,n){e.className=e.className.replace(RegExp(t,"gi"),""),e.classList.add("language-"+n)},currentScript:function(){if("undefined"==typeof document)return null;if("currentScript"in document)return document.currentScript;try{throw new Error}catch(a){var e=(/at [^(\r\n]*\((.*):[^:]+:[^:]+\)$/i.exec(a.stack)||[])[1];if(e){var t=document.getElementsByTagName("script");for(var n in t)if(t[n].src==e)return t[n]}return null}},isActive:function(e,t,n){for(var a="no-"+t;e;){var r=e.classList;if(r.contains(t))return!0;if(r.contains(a))return!1;e=e.parentElement}return!!n}},languages:{plain:a,plaintext:a,text:a,txt:a,extend:function(e,t){var n=r.util.clone(r.languages[e]);for(var a in t)n[a]=t[a];return n},insertBefore:function(e,t,n,a){var s=(a=a||r.languages)[e],i={};for(var o in s)if(s.hasOwnProperty(o)){if(o==t)for(var l in n)n.hasOwnProperty(l)&&(i[l]=n[l]);n.hasOwnProperty(o)||(i[o]=s[o])}var u=a[e];return a[e]=i,r.languages.DFS(r.languages,(function(t,n){n===u&&t!=e&&(this[t]=i)})),i},DFS:function e(t,n,a,s){s=s||{};var i=r.util.objId;for(var o in t)if(t.hasOwnProperty(o)){n.call(t,o,t[o],a||o);var l=t[o],u=r.util.type(l);"Object"!==u||s[i(l)]?"Array"!==u||s[i(l)]||(s[i(l)]=!0,e(l,n,o,s)):(s[i(l)]=!0,e(l,n,null,s))}}},plugins:{},highlightAll:function(e,t){r.highlightAllUnder(document,e,t)},highlightAllUnder:function(e,t,n){var a={callback:n,container:e,selector:'code[class*="language-"], [class*="language-"] code, code[class*="lang-"], [class*="lang-"] code'};r.hooks.run("before-highlightall",a),a.elements=Array.prototype.slice.apply(a.container.querySelectorAll(a.selector)),r.hooks.run("before-all-elements-highlight",a);for(var s,i=0;s=a.elements[i++];)r.highlightElement(s,!0===t,a.callback)},highlightElement:function(t,n,a){var s=r.util.getLanguage(t),i=r.languages[s];r.util.setLanguage(t,s);var o=t.parentElement;o&&"pre"===o.nodeName.toLowerCase()&&r.util.setLanguage(o,s);var l={element:t,language:s,grammar:i,code:t.textContent};function u(e){l.highlightedCode=e,r.hooks.run("before-insert",l),l.element.innerHTML=l.highlightedCode,r.hooks.run("after-highlight",l),r.hooks.run("complete",l),a&&a.call(l.element)}if(r.hooks.run("before-sanity-check",l),(o=l.element.parentElement)&&"pre"===o.nodeName.toLowerCase()&&!o.hasAttribute("tabindex")&&o.setAttribute("tabindex","0"),!l.code)return r.hooks.run("complete",l),void(a&&a.call(l.element));if(r.hooks.run("before-highlight",l),l.grammar)if(n&&e.Worker){var g=new Worker(r.filename);g.onmessage=function(e){u(e.data)},g.postMessage(JSON.stringify({language:l.language,code:l.code,immediateClose:!0}))}else u(r.highlight(l.code,l.grammar,l.language));else u(r.util.encode(l.code))},highlight:function(e,t,n){var a={code:e,grammar:t,language:n};if(r.hooks.run("before-tokenize",a),!a.grammar)throw new Error('The language "'+a.language+'" has no grammar.');return a.tokens=r.tokenize(a.code,a.grammar),r.hooks.run("after-tokenize",a),s.stringify(r.util.encode(a.tokens),a.language)},tokenize:function(e,t){var n=t.rest;if(n){for(var a in n)t[a]=n[a];delete t.rest}var r=new l;return u(r,r.head,e),o(e,r,t,r.head,0),function(e){var t=[],n=e.head.next;for(;n!==e.tail;)t.push(n.value),n=n.next;return t}(r)},hooks:{all:{},add:function(e,t){var n=r.hooks.all;n[e]=n[e]||[],n[e].push(t)},run:function(e,t){var n=r.hooks.all[e];if(n&&n.length)for(var a,s=0;a=n[s++];)a(t)}},Token:s};function s(e,t,n,a){this.type=e,this.content=t,this.alias=n,this.length=0|(a||"").length}function i(e,t,n,a){e.lastIndex=t;var r=e.exec(n);if(r&&a&&r[1]){var s=r[1].length;r.index+=s,r[0]=r[0].slice(s)}return r}function o(e,t,n,a,l,c){for(var d in n)if(n.hasOwnProperty(d)&&n[d]){var p=n[d];p=Array.isArray(p)?p:[p];for(var m=0;m<p.length;++m){if(c&&c.cause==d+","+m)return;var h=p[m],f=h.inside,v=!!h.lookbehind,b=!!h.greedy,y=h.alias;if(b&&!h.pattern.global){var F=h.pattern.toString().match(/[imsuy]*$/)[0];h.pattern=RegExp(h.pattern.source,F+"g")}for(var x=h.pattern||h,k=a.next,w=l;k!==t.tail&&!(c&&w>=c.reach);w+=k.value.length,k=k.next){var A=k.value;if(t.length>e.length)return;if(!(A instanceof s)){var P,$=1;if(b){if(!(P=i(x,w,e,v))||P.index>=e.length)break;var S=P.index,E=P.index+P[0].length,_=w;for(_+=k.value.length;S>=_;)_+=(k=k.next).value.length;if(w=_-=k.value.length,k.value instanceof s)continue;for(var j=k;j!==t.tail&&(_<E||"string"==typeof j.value);j=j.next)$++,_+=j.value.length;$--,A=e.slice(w,_),P.index-=w}else if(!(P=i(x,0,A,v)))continue;S=P.index;var C=P[0],L=A.slice(0,S),z=A.slice(S+C.length),O=w+A.length;c&&O>c.reach&&(c.reach=O);var T=k.prev;if(L&&(T=u(t,T,L),w+=L.length),g(t,T,$),k=u(t,T,new s(d,f?r.tokenize(C,f):C,y,C)),z&&u(t,k,z),$>1){var M={cause:d+","+m,reach:O};o(e,t,n,k.prev,w,M),c&&M.reach>c.reach&&(c.reach=M.reach)}}}}}}function l(){var e={value:null,prev:null,next:null},t={value:null,prev:e,next:null};e.next=t,this.head=e,this.tail=t,this.length=0}function u(e,t,n){var a=t.next,r={value:n,prev:t,next:a};return t.next=r,a.prev=r,e.length++,r}function g(e,t,n){for(var a=t.next,r=0;r<n&&a!==e.tail;r++)a=a.next;t.next=a,a.prev=t,e.length-=r}if(e.Prism=r,s.stringify=function e(t,n){if("string"==typeof t)return t;if(Array.isArray(t)){var a="";return t.forEach((function(t){a+=e(t,n)})),a}var s={type:t.type,content:e(t.content,n),tag:"span",classes:["token",t.type],attributes:{},language:n},i=t.alias;i&&(Array.isArray(i)?Array.prototype.push.apply(s.classes,i):s.classes.push(i)),r.hooks.run("wrap",s);var o="";for(var l in s.attributes)o+=" "+l+'="'+(s.attributes[l]||"").replace(/"/g,"&quot;")+'"';return"<"+s.tag+' class="'+s.classes.join(" ")+'"'+o+">"+s.content+"</"+s.tag+">"},!e.document)return e.addEventListener?(r.disableWorkerMessageHandler||e.addEventListener("message",(function(t){var n=JSON.parse(t.data),a=n.language,s=n.code,i=n.immediateClose;e.postMessage(r.highlight(s,r.languages[a],a)),i&&e.close()}),!1),r):r;var c=r.util.currentScript();function d(){r.manual||r.highlightAll()}if(c&&(r.filename=c.src,c.hasAttribute("data-manual")&&(r.manual=!0)),!r.manual){var p=document.readyState;"loading"===p||"interactive"===p&&c&&c.defer?document.addEventListener("DOMContentLoaded",d):window.requestAnimationFrame?window.requestAnimationFrame(d):window.setTimeout(d,16)}return r}(_self);
+/**
+ * Prism: Lightweight, robust, elegant syntax highlighting
+ *
+ * @license MIT <https://opensource.org/licenses/MIT>
+ * @author Lea Verou <https://lea.verou.me>
+ * @namespace
+ * @public
+ */"undefined"!=typeof module&&module.exports&&(module.exports=Prism),"undefined"!=typeof global&&(global.Prism=Prism),Prism.languages.markup={comment:{pattern:/<!--(?:(?!<!--)[\s\S])*?-->/,greedy:!0},prolog:{pattern:/<\?[\s\S]+?\?>/,greedy:!0},doctype:{pattern:/<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/i,greedy:!0,inside:{"internal-subset":{pattern:/(^[^\[]*\[)[\s\S]+(?=\]>$)/,lookbehind:!0,greedy:!0,inside:null},string:{pattern:/"[^"]*"|'[^']*'/,greedy:!0},punctuation:/^<!|>$|[[\]]/,"doctype-tag":/^DOCTYPE/i,name:/[^\s<>'"]+/}},cdata:{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,greedy:!0},tag:{pattern:/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))|(?=[\s/>])))+)?\s*\/?>/,greedy:!0,inside:{tag:{pattern:/^<\/?[^\s>\/]+/,inside:{punctuation:/^<\/?/,namespace:/^[^\s>\/:]+:/}},"special-attr":[],"attr-value":{pattern:/=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/,inside:{punctuation:[{pattern:/^=/,alias:"attr-equals"},{pattern:/^(\s*)["']|["']$/,lookbehind:!0}]}},punctuation:/\/?>/,"attr-name":{pattern:/[^\s>\/]+/,inside:{namespace:/^[^\s>\/:]+:/}}}},entity:[{pattern:/&[\da-z]{1,8};/i,alias:"named-entity"},/&#x?[\da-f]{1,8};/i]},Prism.languages.markup.tag.inside["attr-value"].inside.entity=Prism.languages.markup.entity,Prism.languages.markup.doctype.inside["internal-subset"].inside=Prism.languages.markup,Prism.hooks.add("wrap",(function(e){"entity"===e.type&&(e.attributes.title=e.content.replace(/&amp;/,"&"))})),Object.defineProperty(Prism.languages.markup.tag,"addInlined",{value:function(e,t){var n={};n["language-"+t]={pattern:/(^<!\[CDATA\[)[\s\S]+?(?=\]\]>$)/i,lookbehind:!0,inside:Prism.languages[t]},n.cdata=/^<!\[CDATA\[|\]\]>$/i;var a={"included-cdata":{pattern:/<!\[CDATA\[[\s\S]*?\]\]>/i,inside:n}};a["language-"+t]={pattern:/[\s\S]+/,inside:Prism.languages[t]};var r={};r[e]={pattern:RegExp(/(<__[^>]*>)(?:<!\[CDATA\[(?:[^\]]|\](?!\]>))*\]\]>|(?!<!\[CDATA\[)[\s\S])*?(?=<\/__>)/.source.replace(/__/g,(function(){return e})),"i"),lookbehind:!0,greedy:!0,inside:a},Prism.languages.insertBefore("markup","cdata",r)}}),Object.defineProperty(Prism.languages.markup.tag,"addAttribute",{value:function(e,t){Prism.languages.markup.tag.inside["special-attr"].push({pattern:RegExp(/(^|["'\s])/.source+"(?:"+e+")"+/\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>]))/.source,"i"),lookbehind:!0,inside:{"attr-name":/^[^\s=]+/,"attr-value":{pattern:/=[\s\S]+/,inside:{value:{pattern:/(^=\s*(["']|(?!["'])))\S[\s\S]*(?=\2$)/,lookbehind:!0,alias:[t,"language-"+t],inside:Prism.languages[t]},punctuation:[{pattern:/^=/,alias:"attr-equals"},/"|'/]}}}})}}),Prism.languages.html=Prism.languages.markup,Prism.languages.mathml=Prism.languages.markup,Prism.languages.svg=Prism.languages.markup,Prism.languages.xml=Prism.languages.extend("markup",{}),Prism.languages.ssml=Prism.languages.xml,Prism.languages.atom=Prism.languages.xml,Prism.languages.rss=Prism.languages.xml,function(e){var t=/(?:"(?:\\(?:\r\n|[\s\S])|[^"\\\r\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\r\n])*')/;e.languages.css={comment:/\/\*[\s\S]*?\*\//,atrule:{pattern:RegExp("@[\\w-](?:"+/[^;{\s"']|\s+(?!\s)/.source+"|"+t.source+")*?"+/(?:;|(?=\s*\{))/.source),inside:{rule:/^@[\w-]+/,"selector-function-argument":{pattern:/(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^()]*\))*\))+(?=\s*\))/,lookbehind:!0,alias:"selector"},keyword:{pattern:/(^|[^\w-])(?:and|not|only|or)(?![\w-])/,lookbehind:!0}}},url:{pattern:RegExp("\\burl\\((?:"+t.source+"|"+/(?:[^\\\r\n()"']|\\[\s\S])*/.source+")\\)","i"),greedy:!0,inside:{function:/^url/i,punctuation:/^\(|\)$/,string:{pattern:RegExp("^"+t.source+"$"),alias:"url"}}},selector:{pattern:RegExp("(^|[{}\\s])[^{}\\s](?:[^{};\"'\\s]|\\s+(?![\\s{])|"+t.source+")*(?=\\s*\\{)"),lookbehind:!0},string:{pattern:t,greedy:!0},property:{pattern:/(^|[^-\w\xA0-\uFFFF])(?!\s)[-_a-z\xA0-\uFFFF](?:(?!\s)[-\w\xA0-\uFFFF])*(?=\s*:)/i,lookbehind:!0},important:/!important\b/i,function:{pattern:/(^|[^-a-z0-9])[-a-z0-9]+(?=\()/i,lookbehind:!0},punctuation:/[(){};:,]/},e.languages.css.atrule.inside.rest=e.languages.css;var n=e.languages.markup;n&&(n.tag.addInlined("style","css"),n.tag.addAttribute("style","css"))}(Prism),Prism.languages.clike={comment:[{pattern:/(^|[^\\])\/\*[\s\S]*?(?:\*\/|$)/,lookbehind:!0,greedy:!0},{pattern:/(^|[^\\:])\/\/.*/,lookbehind:!0,greedy:!0}],string:{pattern:/(["'])(?:\\(?:\r\n|[\s\S])|(?!\1)[^\\\r\n])*\1/,greedy:!0},"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|trait)\s+|\bcatch\s+\()[\w.\\]+/i,lookbehind:!0,inside:{punctuation:/[.\\]/}},keyword:/\b(?:break|catch|continue|do|else|finally|for|function|if|in|instanceof|new|null|return|throw|try|while)\b/,boolean:/\b(?:false|true)\b/,function:/\b\w+(?=\()/,number:/\b0x[\da-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i,operator:/[<>]=?|[!=]=?=?|--?|\+\+?|&&?|\|\|?|[?*/~^%]/,punctuation:/[{}[\];(),.:]/},Prism.languages.javascript=Prism.languages.extend("clike",{"class-name":[Prism.languages.clike["class-name"],{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$A-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\.(?:constructor|prototype))/,lookbehind:!0}],keyword:[{pattern:/((?:^|\})\s*)catch\b/,lookbehind:!0},{pattern:/(^|[^.]|\.\.\.\s*)\b(?:as|assert(?=\s*\{)|async(?=\s*(?:function\b|\(|[$\w\xA0-\uFFFF]|$))|await|break|case|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally(?=\s*(?:\{|$))|for|from(?=\s*(?:['"]|$))|function|(?:get|set)(?=\s*(?:[#\[$\w\xA0-\uFFFF]|$))|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)\b/,lookbehind:!0}],function:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,number:{pattern:RegExp(/(^|[^\w$])/.source+"(?:"+/NaN|Infinity/.source+"|"+/0[bB][01]+(?:_[01]+)*n?/.source+"|"+/0[oO][0-7]+(?:_[0-7]+)*n?/.source+"|"+/0[xX][\dA-Fa-f]+(?:_[\dA-Fa-f]+)*n?/.source+"|"+/\d+(?:_\d+)*n/.source+"|"+/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?/.source+")"+/(?![\w$])/.source),lookbehind:!0},operator:/--|\+\+|\*\*=?|=>|&&=?|\|\|=?|[!=]==|<<=?|>>>?=?|[-+*/%&|^!=<>]=?|\.{3}|\?\?=?|\?\.?|[~:]/}),Prism.languages.javascript["class-name"][0].pattern=/(\b(?:class|extends|implements|instanceof|interface|new)\s+)[\w.\\]+/,Prism.languages.insertBefore("javascript","keyword",{regex:{pattern:RegExp(/((?:^|[^$\w\xA0-\uFFFF."'\])\s]|\b(?:return|yield))\s*)/.source+/\//.source+"(?:"+/(?:\[(?:[^\]\\\r\n]|\\.)*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}/.source+"|"+/(?:\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.|\[(?:[^[\]\\\r\n]|\\.)*\])*\])*\]|\\.|[^/\\\[\r\n])+\/[dgimyus]{0,7}v[dgimyus]{0,7}/.source+")"+/(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?:$|[\r\n,.;:})\]]|\/\/))/.source),lookbehind:!0,greedy:!0,inside:{"regex-source":{pattern:/^(\/)[\s\S]+(?=\/[a-z]*$)/,lookbehind:!0,alias:"language-regex",inside:Prism.languages.regex},"regex-delimiter":/^\/|\/$/,"regex-flags":/^[a-z]+$/}},"function-variable":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*[=:]\s*(?:async\s*)?(?:\bfunction\b|(?:\((?:[^()]|\([^()]*\))*\)|(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)\s*=>))/,alias:"function"},parameter:[{pattern:/(function(?:\s+(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(^|[^$\w\xA0-\uFFFF])(?!\s)[_$a-z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*=>)/i,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,lookbehind:!0,inside:Prism.languages.javascript},{pattern:/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|class|const|continue|debugger|default|delete|do|else|enum|export|extends|finally|for|from|function|get|if|implements|import|in|instanceof|interface|let|new|null|of|package|private|protected|public|return|set|static|super|switch|this|throw|try|typeof|undefined|var|void|while|with|yield)(?![$\w\xA0-\uFFFF]))(?:(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/,lookbehind:!0,inside:Prism.languages.javascript}],constant:/\b[A-Z](?:[A-Z_]|\dx?)*\b/}),Prism.languages.insertBefore("javascript","string",{hashbang:{pattern:/^#!.*/,greedy:!0,alias:"comment"},"template-string":{pattern:/`(?:\\[\s\S]|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}|(?!\$\{)[^\\`])*`/,greedy:!0,inside:{"template-punctuation":{pattern:/^`|`$/,alias:"string"},interpolation:{pattern:/((?:^|[^\\])(?:\\{2})*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/,lookbehind:!0,inside:{"interpolation-punctuation":{pattern:/^\$\{|\}$/,alias:"punctuation"},rest:Prism.languages.javascript}},string:/[\s\S]+/}},"string-property":{pattern:/((?:^|[,{])[ \t]*)(["'])(?:\\(?:\r\n|[\s\S])|(?!\2)[^\\\r\n])*\2(?=\s*:)/m,lookbehind:!0,greedy:!0,alias:"property"}}),Prism.languages.insertBefore("javascript","operator",{"literal-property":{pattern:/((?:^|[,{])[ \t]*)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?=\s*:)/m,lookbehind:!0,alias:"property"}}),Prism.languages.markup&&(Prism.languages.markup.tag.addInlined("script","javascript"),Prism.languages.markup.tag.addAttribute(/on(?:abort|blur|change|click|composition(?:end|start|update)|dblclick|error|focus(?:in|out)?|key(?:down|up)|load|mouse(?:down|enter|leave|move|out|over|up)|reset|resize|scroll|select|slotchange|submit|unload|wheel)/.source,"javascript")),Prism.languages.js=Prism.languages.javascript,function(){if(void 0!==Prism&&"undefined"!=typeof document){Element.prototype.matches||(Element.prototype.matches=Element.prototype.msMatchesSelector||Element.prototype.webkitMatchesSelector);var e={js:"javascript",py:"python",rb:"ruby",ps1:"powershell",psm1:"powershell",sh:"bash",bat:"batch",h:"c",tex:"latex"},t="data-src-status",n="loading",a="loaded",r="pre[data-src]:not(["+t+'="'+a+'"]):not(['+t+'="'+n+'"])';Prism.hooks.add("before-highlightall",(function(e){e.selector+=", "+r})),Prism.hooks.add("before-sanity-check",(function(s){var i=s.element;if(i.matches(r)){s.code="",i.setAttribute(t,n);var o=i.appendChild(document.createElement("CODE"));o.textContent="Loading…";var l=i.getAttribute("data-src"),u=s.language;if("none"===u){var g=(/\.(\w+)$/.exec(l)||[,"none"])[1];u=e[g]||g}Prism.util.setLanguage(o,u),Prism.util.setLanguage(i,u);var c=Prism.plugins.autoloader;c&&c.loadLanguages(u),function(e,t,n){var a=new XMLHttpRequest;a.open("GET",e,!0),a.onreadystatechange=function(){4==a.readyState&&(a.status<400&&a.responseText?t(a.responseText):a.status>=400?n("✖ Error "+a.status+" while fetching file: "+a.statusText):n("✖ Error: File does not exist or is empty"))},a.send(null)}(l,(function(e){i.setAttribute(t,a);var n=function(e){var t=/^\s*(\d+)\s*(?:(,)\s*(?:(\d+)\s*)?)?$/.exec(e||"");if(t){var n=Number(t[1]),a=t[2],r=t[3];return a?r?[n,Number(r)]:[n,void 0]:[n,n]}}(i.getAttribute("data-range"));if(n){var r=e.split(/\r\n?|\n/g),s=n[0],l=null==n[1]?r.length:n[1];s<0&&(s+=r.length),s=Math.max(0,Math.min(s-1,r.length)),l<0&&(l+=r.length),l=Math.max(0,Math.min(l,r.length)),e=r.slice(s,l).join("\n"),i.hasAttribute("data-start")||i.setAttribute("data-start",String(s+1))}o.textContent=e,Prism.highlightElement(o)}),(function(e){i.setAttribute(t,"failed"),o.textContent=e}))}})),Prism.plugins.fileHighlight={highlight:function(e){for(var t,n=(e||document).querySelectorAll(r),a=0;t=n[a++];)Prism.highlightElement(t)}};var s=!1;Prism.fileHighlight=function(){s||(console.warn("Prism.fileHighlight is deprecated. Use `Prism.plugins.fileHighlight.highlight` instead."),s=!0),Prism.plugins.fileHighlight.highlight.apply(this,arguments)}}}();
+//# sourceMappingURL=/sm/1f55244a569fc0911044b5e4725a97872b6d85b0662a3429a809bb62f713c381.map
+Prism.languages.go=Prism.languages.extend("clike",{string:{pattern:/(^|[^\\])"(?:\\.|[^"\\\r\n])*"|`[^`]*`/,lookbehind:!0,greedy:!0},keyword:/\b(?:break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go(?:to)?|if|import|interface|map|package|range|return|select|struct|switch|type|var)\b/,boolean:/\b(?:_|false|iota|nil|true)\b/,number:[/\b0(?:b[01_]+|o[0-7_]+)i?\b/i,/\b0x(?:[a-f\d_]+(?:\.[a-f\d_]*)?|\.[a-f\d_]+)(?:p[+-]?\d+(?:_\d+)*)?i?(?!\w)/i,/(?:\b\d[\d_]*(?:\.[\d_]*)?|\B\.\d[\d_]*)(?:e[+-]?[\d_]+)?i?(?!\w)/i],operator:/[*\/%^!=]=?|\+[=+]?|-[=-]?|\|[=|]?|&(?:=|&|\^=?)?|>(?:>=?|=)?|<(?:<=?|=|-)?|:=|\.\.\./,builtin:/\b(?:append|bool|byte|cap|close|complex|complex(?:64|128)|copy|delete|error|float(?:32|64)|u?int(?:8|16|32|64)?|imag|len|make|new|panic|print(?:ln)?|real|recover|rune|string|uintptr)\b/}),Prism.languages.insertBefore("go","string",{char:{pattern:/'(?:\\.|[^'\\\r\n]){0,10}'/,greedy:!0}}),delete Prism.languages.go["class-name"];
+!function(e){var t="\\b(?:BASH|BASHOPTS|BASH_ALIASES|BASH_ARGC|BASH_ARGV|BASH_CMDS|BASH_COMPLETION_COMPAT_DIR|BASH_LINENO|BASH_REMATCH|BASH_SOURCE|BASH_VERSINFO|BASH_VERSION|COLORTERM|COLUMNS|COMP_WORDBREAKS|DBUS_SESSION_BUS_ADDRESS|DEFAULTS_PATH|DESKTOP_SESSION|DIRSTACK|DISPLAY|EUID|GDMSESSION|GDM_LANG|GNOME_KEYRING_CONTROL|GNOME_KEYRING_PID|GPG_AGENT_INFO|GROUPS|HISTCONTROL|HISTFILE|HISTFILESIZE|HISTSIZE|HOME|HOSTNAME|HOSTTYPE|IFS|INSTANCE|JOB|LANG|LANGUAGE|LC_ADDRESS|LC_ALL|LC_IDENTIFICATION|LC_MEASUREMENT|LC_MONETARY|LC_NAME|LC_NUMERIC|LC_PAPER|LC_TELEPHONE|LC_TIME|LESSCLOSE|LESSOPEN|LINES|LOGNAME|LS_COLORS|MACHTYPE|MAILCHECK|MANDATORY_PATH|NO_AT_BRIDGE|OLDPWD|OPTERR|OPTIND|ORBIT_SOCKETDIR|OSTYPE|PAPERSIZE|PATH|PIPESTATUS|PPID|PS1|PS2|PS3|PS4|PWD|RANDOM|REPLY|SECONDS|SELINUX_INIT|SESSION|SESSIONTYPE|SESSION_MANAGER|SHELL|SHELLOPTS|SHLVL|SSH_AUTH_SOCK|TERM|UID|UPSTART_EVENTS|UPSTART_INSTANCE|UPSTART_JOB|UPSTART_SESSION|USER|WINDOWID|XAUTHORITY|XDG_CONFIG_DIRS|XDG_CURRENT_DESKTOP|XDG_DATA_DIRS|XDG_GREETER_DATA_DIR|XDG_MENU_PREFIX|XDG_RUNTIME_DIR|XDG_SEAT|XDG_SEAT_PATH|XDG_SESSION_DESKTOP|XDG_SESSION_ID|XDG_SESSION_PATH|XDG_SESSION_TYPE|XDG_VTNR|XMODIFIERS)\\b",a={pattern:/(^(["']?)\w+\2)[ \t]+\S.*/,lookbehind:!0,alias:"punctuation",inside:null},n={bash:a,environment:{pattern:RegExp("\\$"+t),alias:"constant"},variable:[{pattern:/\$?\(\([\s\S]+?\)\)/,greedy:!0,inside:{variable:[{pattern:/(^\$\(\([\s\S]+)\)\)/,lookbehind:!0},/^\$\(\(/],number:/\b0x[\dA-Fa-f]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee]-?\d+)?/,operator:/--|\+\+|\*\*=?|<<=?|>>=?|&&|\|\||[=!+\-*/%<>^&|]=?|[?~:]/,punctuation:/\(\(?|\)\)?|,|;/}},{pattern:/\$\((?:\([^)]+\)|[^()])+\)|`[^`]+`/,greedy:!0,inside:{variable:/^\$\(|^`|\)$|`$/}},{pattern:/\$\{[^}]+\}/,greedy:!0,inside:{operator:/:[-=?+]?|[!\/]|##?|%%?|\^\^?|,,?/,punctuation:/[\[\]]/,environment:{pattern:RegExp("(\\{)"+t),lookbehind:!0,alias:"constant"}}},/\$(?:\w+|[#?*!@$])/],entity:/\\(?:[abceEfnrtv\\"]|O?[0-7]{1,3}|U[0-9a-fA-F]{8}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{1,2})/};e.languages.bash={shebang:{pattern:/^#!\s*\/.*/,alias:"important"},comment:{pattern:/(^|[^"{\\$])#.*/,lookbehind:!0},"function-name":[{pattern:/(\bfunction\s+)[\w-]+(?=(?:\s*\(?:\s*\))?\s*\{)/,lookbehind:!0,alias:"function"},{pattern:/\b[\w-]+(?=\s*\(\s*\)\s*\{)/,alias:"function"}],"for-or-select":{pattern:/(\b(?:for|select)\s+)\w+(?=\s+in\s)/,alias:"variable",lookbehind:!0},"assign-left":{pattern:/(^|[\s;|&]|[<>]\()\w+(?:\.\w+)*(?=\+?=)/,inside:{environment:{pattern:RegExp("(^|[\\s;|&]|[<>]\\()"+t),lookbehind:!0,alias:"constant"}},alias:"variable",lookbehind:!0},parameter:{pattern:/(^|\s)-{1,2}(?:\w+:[+-]?)?\w+(?:\.\w+)*(?=[=\s]|$)/,alias:"variable",lookbehind:!0},string:[{pattern:/((?:^|[^<])<<-?\s*)(\w+)\s[\s\S]*?(?:\r?\n|\r)\2/,lookbehind:!0,greedy:!0,inside:n},{pattern:/((?:^|[^<])<<-?\s*)(["'])(\w+)\2\s[\s\S]*?(?:\r?\n|\r)\3/,lookbehind:!0,greedy:!0,inside:{bash:a}},{pattern:/(^|[^\\](?:\\\\)*)"(?:\\[\s\S]|\$\([^)]+\)|\$(?!\()|`[^`]+`|[^"\\`$])*"/,lookbehind:!0,greedy:!0,inside:n},{pattern:/(^|[^$\\])'[^']*'/,lookbehind:!0,greedy:!0},{pattern:/\$'(?:[^'\\]|\\[\s\S])*'/,greedy:!0,inside:{entity:n.entity}}],environment:{pattern:RegExp("\\$?"+t),alias:"constant"},variable:n.variable,function:{pattern:/(^|[\s;|&]|[<>]\()(?:add|apropos|apt|apt-cache|apt-get|aptitude|aspell|automysqlbackup|awk|basename|bash|bc|bconsole|bg|bzip2|cal|cargo|cat|cfdisk|chgrp|chkconfig|chmod|chown|chroot|cksum|clear|cmp|column|comm|composer|cp|cron|crontab|csplit|curl|cut|date|dc|dd|ddrescue|debootstrap|df|diff|diff3|dig|dir|dircolors|dirname|dirs|dmesg|docker|docker-compose|du|egrep|eject|env|ethtool|expand|expect|expr|fdformat|fdisk|fg|fgrep|file|find|fmt|fold|format|free|fsck|ftp|fuser|gawk|git|gparted|grep|groupadd|groupdel|groupmod|groups|grub-mkconfig|gzip|halt|head|hg|history|host|hostname|htop|iconv|id|ifconfig|ifdown|ifup|import|install|ip|java|jobs|join|kill|killall|less|link|ln|locate|logname|logrotate|look|lpc|lpr|lprint|lprintd|lprintq|lprm|ls|lsof|lynx|make|man|mc|mdadm|mkconfig|mkdir|mke2fs|mkfifo|mkfs|mkisofs|mknod|mkswap|mmv|more|most|mount|mtools|mtr|mutt|mv|nano|nc|netstat|nice|nl|node|nohup|notify-send|npm|nslookup|op|open|parted|passwd|paste|pathchk|ping|pkill|pnpm|podman|podman-compose|popd|pr|printcap|printenv|ps|pushd|pv|quota|quotacheck|quotactl|ram|rar|rcp|reboot|remsync|rename|renice|rev|rm|rmdir|rpm|rsync|scp|screen|sdiff|sed|sendmail|seq|service|sftp|sh|shellcheck|shuf|shutdown|sleep|slocate|sort|split|ssh|stat|strace|su|sudo|sum|suspend|swapon|sync|sysctl|tac|tail|tar|tee|time|timeout|top|touch|tr|traceroute|tsort|tty|umount|uname|unexpand|uniq|units|unrar|unshar|unzip|update-grub|uptime|useradd|userdel|usermod|users|uudecode|uuencode|v|vcpkg|vdir|vi|vim|virsh|vmstat|wait|watch|wc|wget|whereis|which|who|whoami|write|xargs|xdg-open|yarn|yes|zenity|zip|zsh|zypper)(?=$|[)\s;|&])/,lookbehind:!0},keyword:{pattern:/(^|[\s;|&]|[<>]\()(?:case|do|done|elif|else|esac|fi|for|function|if|in|select|then|until|while)(?=$|[)\s;|&])/,lookbehind:!0},builtin:{pattern:/(^|[\s;|&]|[<>]\()(?:\.|:|alias|bind|break|builtin|caller|cd|command|continue|declare|echo|enable|eval|exec|exit|export|getopts|hash|help|let|local|logout|mapfile|printf|pwd|read|readarray|readonly|return|set|shift|shopt|source|test|times|trap|type|typeset|ulimit|umask|unalias|unset)(?=$|[)\s;|&])/,lookbehind:!0,alias:"class-name"},boolean:{pattern:/(^|[\s;|&]|[<>]\()(?:false|true)(?=$|[)\s;|&])/,lookbehind:!0},"file-descriptor":{pattern:/\B&\d\b/,alias:"important"},operator:{pattern:/\d?<>|>\||\+=|=[=~]?|!=?|<<[<-]?|[&\d]?>>|\d[<>]&?|[<>][&=]?|&[>&]?|\|[&|]?/,inside:{"file-descriptor":{pattern:/^\d/,alias:"important"}}},punctuation:/\$?\(\(?|\)\)?|\.\.|[{}[\];\\]/,number:{pattern:/(^|\s)(?:[1-9]\d*|0)(?:[.,]\d+)?\b/,lookbehind:!0}},a.inside=e.languages.bash;for(var s=["comment","function-name","for-or-select","assign-left","parameter","string","environment","function","keyword","builtin","boolean","file-descriptor","operator","punctuation","number"],o=n.variable[1].inside,i=0;i<s.length;i++)o[s[i]]=e.languages.bash[s[i]];e.languages.sh=e.languages.bash,e.languages.shell=e.languages.bash}(Prism);
+!function(e){e.languages.diff={coord:[/^(?:\*{3}|-{3}|\+{3}).*$/m,/^@@.*@@$/m,/^\d.*$/m]};var n={"deleted-sign":"-","deleted-arrow":"<","inserted-sign":"+","inserted-arrow":">",unchanged:" ",diff:"!"};Object.keys(n).forEach((function(a){var i=n[a],r=[];/^\w+$/.test(a)||r.push(/\w+/.exec(a)[0]),"diff"===a&&r.push("bold"),e.languages.diff[a]={pattern:RegExp("^(?:["+i+"].*(?:\r\n?|\n|(?![\\s\\S])))+","m"),alias:r,inside:{line:{pattern:/(.)(?=[\s\S]).*(?:\r\n?|\n)?/,lookbehind:!0},prefix:{pattern:/[\s\S]/,alias:/\w+/.exec(a)[0]}}}})),Object.defineProperty(e.languages.diff,"PREFIXES",{value:n})}(Prism);
+!function(e){e.languages.typescript=e.languages.extend("javascript",{"class-name":{pattern:/(\b(?:class|extends|implements|instanceof|interface|new|type)\s+)(?!keyof\b)(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*(?:\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?/,lookbehind:!0,greedy:!0,inside:null},builtin:/\b(?:Array|Function|Promise|any|boolean|console|never|number|string|symbol|unknown)\b/}),e.languages.typescript.keyword.push(/\b(?:abstract|declare|is|keyof|readonly|require)\b/,/\b(?:asserts|infer|interface|module|namespace|type)\b(?=\s*(?:[{_$a-zA-Z\xA0-\uFFFF]|$))/,/\btype\b(?=\s*(?:[\{*]|$))/),delete e.languages.typescript.parameter,delete e.languages.typescript["literal-property"];var s=e.languages.extend("typescript",{});delete s["class-name"],e.languages.typescript["class-name"].inside=s,e.languages.insertBefore("typescript","function",{decorator:{pattern:/@[$\w\xA0-\uFFFF]+/,inside:{at:{pattern:/^@/,alias:"operator"},function:/^[\s\S]+/}},"generic-function":{pattern:/#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>(?=\s*\()/,greedy:!0,inside:{function:/^#?(?!\s)[_$a-zA-Z\xA0-\uFFFF](?:(?!\s)[$\w\xA0-\uFFFF])*/,generic:{pattern:/<[\s\S]+/,alias:"class-name",inside:s}}}}),e.languages.ts=e.languages.typescript}(Prism);
+  </script>
+  <script>
+/* Deep Review — Prism initialization and line-number wrapping.
+ * Inlined into each generated HTML file by the beautify-review skill.
+ * Runs synchronously at the end of <body> — no event listeners.
+ *
+ * Prerequisite: a preceding <script> must set Prism.manual = true
+ * before the Prism core <script> loads.
+ */
+
+Prism.highlightAll();
+
+document.querySelectorAll('pre[data-start]').forEach(function(pre) {
+  var startLine = parseInt(pre.getAttribute('data-start'), 10) || 1;
+  var hlAttr = pre.getAttribute('data-line') || '';
+
+  /* Parse data-line into a Set of line numbers to highlight.
+   * Accepts comma-separated values: "75,76,77" or ranges: "75-84". */
+  var hlLines = new Set();
+  hlAttr.split(',').forEach(function(part) {
+    part = part.trim();
+    if (!part) return;
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      for (var i = parseInt(m[1], 10); i <= parseInt(m[2], 10); i++) hlLines.add(i);
+    } else {
+      hlLines.add(parseInt(part, 10));
+    }
+  });
+
+  var code = pre.querySelector('code');
+  if (!code) return;
+
+  var html = code.innerHTML;
+  var lines = html.split('\n');
+  /* Strip a trailing empty line that Prism sometimes leaves. */
+  if (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
+
+  var wrapped = lines.map(function(line, idx) {
+    var lineNum = startLine + idx;
+    var cls = 'code-line' + (hlLines.has(lineNum) ? ' line-hl' : '');
+    return '<span class="' + cls + '">' + line + '</span>';
+  });
+
+  /* Join with '' (empty string) — NOT '\n'.
+   * Inside <pre>, newlines are literal whitespace. Since .code-line uses
+   * display: block, joining with '\n' produces double line spacing. */
+  code.innerHTML = wrapped.join('');
+  pre.style.counterReset = 'line ' + (startLine - 1);
+});
+
+/* GitHub reference tooltips — show title and state on hover for #N links.
+ * Links must have class="gh-ref" and data-title set by the generator. */
+document.querySelectorAll('a.gh-ref[data-title]').forEach(function(link) {
+  var tip = null;
+
+  link.addEventListener('mouseenter', function() {
+    if (tip) return;
+    tip = document.createElement('div');
+    tip.className = 'gh-tooltip';
+
+    var state = link.getAttribute('data-state') || '';
+    var type = link.getAttribute('data-type') || 'issue';
+    var label = state.charAt(0).toUpperCase() + state.slice(1).toLowerCase();
+
+    var pill = document.createElement('span');
+    pill.className = 'gh-tooltip-state gh-state-' + state;
+    pill.textContent = label + (type === 'pr' ? ' PR' : '');
+
+    var title = document.createElement('span');
+    title.className = 'gh-tooltip-title';
+    title.textContent = link.getAttribute('data-title');
+
+    tip.appendChild(pill);
+    tip.appendChild(title);
+    document.body.appendChild(tip);
+
+    var rect = link.getBoundingClientRect();
+    var tw = tip.offsetWidth;
+    var th = tip.offsetHeight;
+    var left = rect.left + window.scrollX;
+    var top = rect.top + window.scrollY - th - 8;
+
+    if (left + tw > window.innerWidth - 12) left = window.innerWidth - tw - 12;
+    if (left < 4) left = 4;
+    if (top < window.scrollY + 4) top = rect.bottom + window.scrollY + 8;
+
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    tip.style.opacity = '1';
+  });
+
+  link.addEventListener('mouseleave', function() {
+    if (tip) { tip.remove(); tip = null; }
+  });
+});
+
+  </script>
+</body>
+</html>
