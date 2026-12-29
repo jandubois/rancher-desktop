@@ -256,6 +256,6 @@ test.describe.serial('Images and Snapshots pages', () => {
   // rdctl removes the lock file only after the backend has stopped, and an earlier
   // test has waited for that.
   test('the backend restarts after the snapshot was cancelled', async() => {
-    await expect.poll(getBackendState, { timeout: 120_000 }).toBe('DISABLED');
+    await expect.poll(getBackendState, { timeout: operationTimeout }).toBe('DISABLED');
   });
 });
