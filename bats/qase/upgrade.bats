@@ -228,15 +228,6 @@ workload_ids() {
     trace "Alpine version in the VM of the release: $output"
 }
 
-# If the release has started its VM only once, then the VM keeps its old files in
-# /etc after the upgrade. That is a bug in the first provisioning script of
-# lima-config.yaml. Once it is fixed, remove this restart to test that case too.
-@test 'restart the release' {
-    rdctl shutdown
-    launch_the_application
-    wait_for_startup
-}
-
 # https://app.qase.io/case/RD-15
 # https://app.qase.io/case/RD-16
 # https://app.qase.io/case/RD-17
