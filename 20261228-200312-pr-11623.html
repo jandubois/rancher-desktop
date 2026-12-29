@@ -961,7 +961,7 @@ func (lock *BackendLock) Unlock(ctx context.Context, appPaths *paths.Paths, rest
           });</code></pre>
     <p>Cancelling closes the dialog and opens the Snapshots page. When <code>rdctl</code> exits with 0 later, the page calls <code>goBack</code> again, even if the user has moved on to another page. A cancellation while the backend stops used to end in an error, which doesn&#39;t navigate. With this PR it ends with 0, after a wait that gives the user time to move on. This comes from reading the code.</p>
     <p>Fix: merge <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a> first or together with this PR. It returns early after a cancellation and has a test for this case.</p>
-    <p><strong>Outcome:</strong> The PR body will ask to merge <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a> first.</p>
+    <p><strong>Outcome:</strong> The PR body now asks to merge <a href="https://github.com/rancher-sandbox/rancher-desktop/issues/11622" class="gh-ref" data-title="Show whether creating a snapshot succeeded or was cancelled" data-state="open" data-type="pr">#11622</a> first.</p>
     </div>
     <div class="card card-suggestion" data-file="src/go/rdctl/pkg/snapshot/manager.go">
       <div class="finding-title" id="S5">
