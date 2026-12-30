@@ -11,6 +11,7 @@ import * as settingsImpl from '@pkg/config/settingsImpl';
 // t() uses English fallback here because deployment profiles are read during
 // early startup, before initMainI18n() has loaded the user's locale.
 import { t } from '@pkg/main/i18n';
+import { isBroken } from '@pkg/utils/broken';
 import { spawnFile } from '@pkg/utils/childProcess';
 import Logging from '@pkg/utils/logging';
 import paths from '@pkg/utils/paths';
@@ -65,13 +66,29 @@ export async function readDeploymentProfiles(registryProfilePath = REGISTRY_PROF
       [paths.deploymentProfileUser]:      ['rancher-desktop.defaults.json', 'rancher-desktop.locked.json'],
     };
 
-    for (const configDir in linuxPaths) {
+    const configDirs = Object.keys(linuxPaths);
+
+    if (isBroken('user-profile-first')) {
+      configDirs.reverse();
+    }
+    for (const configDir of configDirs) {
       const [defaultPath, lockedPath] = linuxPaths[configDir];
 
       [defaults, locked] = parseJsonFiles(configDir, defaultPath, lockedPath);
       fullDefaultPath = join(configDir, defaultPath);
       fullLockedPath = join(configDir, lockedPath);
       if (typeof defaults !== 'undefined' || typeof locked !== 'undefined') {
+        const isUser = configDir === paths.deploymentProfileUser;
+        const source = isUser ? 'user' : 'system';
+        const hasBoth = !isUser && fs.existsSync(join(paths.deploymentProfileUser, 'rancher-desktop.defaults.json'));
+
+        if (defaults && isBroken(`${ source }-profile-ignored`)) {
+          defaults = { version: defaults.version };
+        }
+        // Locked settings also replace those from an existing settings file.
+        if (isBroken(`${ source }-profile-over-settings`) || (hasBoth && isBroken('both-profiles-over-settings'))) {
+          locked = defaults;
+        }
         break;
       }
     }

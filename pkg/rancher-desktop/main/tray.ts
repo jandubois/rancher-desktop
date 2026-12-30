@@ -16,6 +16,7 @@ import { onLocaleChange, t } from '@pkg/main/i18n';
 import { getIpcMainProxy } from '@pkg/main/ipcMain';
 import mainEvents from '@pkg/main/mainEvents';
 import { checkConnectivity } from '@pkg/main/networking';
+import { isBroken } from '@pkg/utils/broken';
 import Logging from '@pkg/utils/logging';
 import { networkStatus } from '@pkg/utils/networks';
 import paths from '@pkg/utils/paths';
@@ -70,7 +71,9 @@ export class Tray {
       label: t('tray.openMainWindow'),
       type:  'normal',
       click() {
-        openMain();
+        if (!isBroken('tray-main-window')) {
+          openMain();
+        }
       },
     },
     {
@@ -214,7 +217,7 @@ export class Tray {
 
       const { connected } = payload;
 
-      if (this.networkState === connected) {
+      if (this.networkState === connected || (!connected && isBroken('tray-offline'))) {
         return; // network state hasn't changed since last check
       }
 
@@ -224,6 +227,10 @@ export class Tray {
         console.log('Error updating network status: ', err);
       });
     });
+
+    if (isBroken('tray-icon')) {
+      this.trayMenu.destroy();
+    }
   }
 
   private backendStateEvent = (backendIsLocked: string) => {
@@ -337,10 +344,10 @@ export class Tray {
     const labels = {
       [State.STOPPED]:  t('tray.state.stopped'),
       [State.STARTING]: t('tray.state.starting'),
-      [State.STARTED]:  t('tray.state.started'),
+      [State.STARTED]:  isBroken('tray-started') ? t('tray.state.starting') : t('tray.state.started'),
       [State.STOPPING]: t('tray.state.stopping'),
       [State.ERROR]:    t('tray.state.error'),
-      [State.DISABLED]: t('tray.state.disabled'),
+      [State.DISABLED]: isBroken('tray-disabled') ? t('tray.state.stopped') : t('tray.state.disabled'),
     };
 
     let icon = path.join(paths.resources, 'icons', 'kubernetes-icon-black.png');

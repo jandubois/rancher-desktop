@@ -1811,6 +1811,12 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
     }
   }
 
+  protected allowedImagesEnabled(config: BackendSettings): boolean {
+    const { name, allowedImages } = config.containerEngine;
+
+    return allowedImages.enabled || (allowedImages.patterns.length > 0 && isBroken(`${ name }-disable-allowed-images`));
+  }
+
   protected async configureOpenResty(config: BackendSettings) {
     const allowedImagesConf = '/usr/local/openresty/nginx/conf/allowed-images.conf';
     const resolver = `resolver ${ await this.getResolver() } ipv6=off;\n`;
@@ -1818,7 +1824,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
     await this.writeFile(`/usr/local/openresty/nginx/conf/nginx.conf`, NGINX_CONF, 0o644);
     await this.writeFile(`/usr/local/openresty/nginx/conf/resolver.conf`, resolver, 0o644);
     await this.writeFile('/etc/logrotate.d/openresty', LOGROTATE_OPENRESTY_SCRIPT, 0o644);
-    if (config.containerEngine.allowedImages.enabled) {
+    if (this.allowedImagesEnabled(config)) {
       const patterns = BackendHelper.createAllowedImageListConf(config.containerEngine.allowedImages);
 
       await this.writeFile(allowedImagesConf, patterns, 0o644);
@@ -2029,7 +2035,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
           this.progressTracker.action(t('progress.configuringLogrotate'), 50, this.configureLogrotate()),
         ]);
 
-        if (config.containerEngine.allowedImages.enabled) {
+        if (this.allowedImagesEnabled(config)) {
           await this.startService('rd-openresty');
         }
         switch (config.containerEngine.name) {

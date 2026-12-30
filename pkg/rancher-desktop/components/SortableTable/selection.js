@@ -1,4 +1,5 @@
 import { filterBy } from '@pkg/utils/array';
+import { isBroken } from '@pkg/utils/broken';
 import { getParent } from '@pkg/utils/dom';
 import { get } from '@pkg/utils/object';
 import { isMore, isRange, isSelectionClick, suppressContextMenu, isAlternate } from '@pkg/utils/platform';
@@ -516,7 +517,7 @@ export default {
       const executableSelection = this.selectedRows.filter((row) => {
         const matchingResourceAction = row.availableActions.find((a) => a.action === action.action);
 
-        return matchingResourceAction?.enabled;
+        return matchingResourceAction?.enabled || isBroken('bulk-action-filter');
       });
 
       _execute(executableSelection, action, args, opts, this);

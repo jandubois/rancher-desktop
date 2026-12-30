@@ -142,6 +142,7 @@ import { mapGetters } from 'vuex';
 import SortableTable from '@pkg/components/SortableTable';
 import { mapTypedGetters, mapTypedState } from '@pkg/entry/store';
 import { STANDALONE_CONTAINERS_GROUP } from '@pkg/store/container-engine';
+import { isBroken } from '@pkg/utils/broken';
 import { showDeleteConfirmation } from '@pkg/utils/deleteConfirmation';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { isSelectionClick } from '@pkg/utils/platform';
@@ -206,6 +207,7 @@ export default defineComponent({
           name:  'imageName',
           label: this.t('containers.manage.table.header.image'),
           sort:  ['imageName', 'containerName', 'imageName'],
+          ...(isBroken('filter-by-image') ? { search: false } : {}),
         },
         {
           name:  'ports',
@@ -259,7 +261,7 @@ export default defineComponent({
           deleteContainer:   async(args) => {
             const targets = this.containerCommandTarget(container, args);
 
-            if (await this.confirmDelete(targets)) {
+            if (isBroken('delete-confirmation') || await this.confirmDelete(targets)) {
               await this.execCommand('rm', targets);
             }
           },
@@ -565,7 +567,12 @@ export default defineComponent({
 
         const { stderr, stdout } = await window.ddClient.docker.cli.exec(command, [...ids], options);
 
-        if (stderr) {
+        if (isBroken('exit-event')) {
+          // Only containers that exit on their own should keep the wrong state.
+          await this.$store.dispatch('container-engine/fetchContainers');
+        }
+
+        if (stderr && !isBroken('nerdctl-message')) {
           throw new Error(stderr);
         }
 
@@ -618,7 +625,7 @@ export default defineComponent({
         return { content: undefined };
       }
 
-      return { content: sha };
+      return { content: isBroken('full-image-name') ? this.shortSha(sha) : sha };
     },
     /**
      * @param container {Container}

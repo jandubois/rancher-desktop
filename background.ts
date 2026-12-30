@@ -180,6 +180,9 @@ mainEvents.on('settings-update', async(newSettings) => {
 
   if (newSettings.application.hideNotificationIcon) {
     Tray.getInstance(cfg).hide();
+    if (isBroken('hide-icon-stops-backend')) {
+      await k8smanager.stop();
+    }
   } else {
     if (firstRunDialogComplete) {
       Tray.getInstance(cfg).show();

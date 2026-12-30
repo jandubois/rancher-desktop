@@ -13,6 +13,7 @@ import type { ContainerEngineClient } from '@pkg/backend/containerClient';
 import type { WritableReadableProcess } from '@pkg/backend/containerClient/types';
 import { getIpcMainProxy } from '@pkg/main/ipcMain';
 import type { IpcRendererEvents } from '@pkg/typings/electron-ipc';
+import { isBroken } from '@pkg/utils/broken';
 import Logging from '@pkg/utils/logging';
 import { makeSendToFrame } from '@pkg/window';
 
@@ -75,7 +76,7 @@ export class ContainerExecHandler {
       // Reconnect path: an existing session for this container is alive.
       const session = this.sessions.get(containerId);
 
-      if (session) {
+      if (session && !isBroken('shell-session')) {
         console.debug(`[ContainerExec] reconnecting existing session for ${ containerId }`);
         session.sender = event.sender;
         session.detached = false;
@@ -107,7 +108,7 @@ export class ContainerExecHandler {
         const newSession: ExecSession = {
           process:   proc,
           sender:    event.sender,
-          outputBuf: '',
+          outputBuf: session?.outputBuf ?? '',
           detached:  false,
         };
 
@@ -121,7 +122,7 @@ export class ContainerExecHandler {
           }
         };
 
-        sendToSession('container-exec/ready', containerId, '');
+        sendToSession('container-exec/ready', containerId, newSession.outputBuf);
 
         proc.stdout.on('data', (data: Buffer) => {
           const text = data.toString('utf-8');

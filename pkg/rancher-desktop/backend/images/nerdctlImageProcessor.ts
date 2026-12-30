@@ -4,6 +4,7 @@ import { VMBackend } from '@pkg/backend/backend';
 import * as imageProcessor from '@pkg/backend/images/imageProcessor';
 import * as K8s from '@pkg/backend/k8s';
 import mainEvents from '@pkg/main/mainEvents';
+import { isBroken } from '@pkg/utils/broken';
 import * as childProcess from '@pkg/utils/childProcess';
 import Logging from '@pkg/utils/logging';
 import { executable } from '@pkg/utils/resources';
@@ -59,7 +60,9 @@ export default class NerdctlImageProcessor extends imageProcessor.ImageProcessor
   }
 
   async pullImage(taggedImageName: string): Promise<imageProcessor.childResultType> {
-    return await this.runImagesCommand(['pull', taggedImageName]);
+    const result = this.runImagesCommand(['pull', taggedImageName]);
+
+    return await (isBroken('containerd-pull-failure') ? result.catch(() => ({ stdout: '', stderr: '', code: 0 })) : result);
   }
 
   async pushImage(taggedImageName: string): Promise<imageProcessor.childResultType> {

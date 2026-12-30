@@ -11,6 +11,7 @@ import PreferencesHeader from '@pkg/components/Preferences/ModalHeader.vue';
 import PreferencesNav from '@pkg/components/Preferences/ModalNav.vue';
 import type { TransientSettings } from '@pkg/config/transientSettings';
 import type { ServerState } from '@pkg/main/commandServer/httpCommandServer';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { Direction, RecursivePartial } from '@pkg/utils/typeUtils';
 import { preferencesNavItems } from '@pkg/window/preferenceConstants';
@@ -92,8 +93,11 @@ export default defineComponent({
     async proposePreferences() {
       const { reset } = await this.$store.dispatch('preferences/proposePreferences');
 
-      if (!reset) {
+      if (!reset && !isBroken('upgrade-warning')) {
         return true;
+      }
+      if (reset && isBroken('no-downgrade-warning')) {
+        return false;
       }
 
       const cancelPosition = 1;
@@ -110,7 +114,7 @@ export default defineComponent({
         ],
       });
 
-      return result.response !== cancelPosition;
+      return !reset || result.response !== cancelPosition;
     },
     reloadPreferences() {
       window.location.reload();

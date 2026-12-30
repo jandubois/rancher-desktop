@@ -16,6 +16,7 @@ import {
   SettingsError,
 } from '@pkg/config/settings';
 import { PathManagementStrategy } from '@pkg/integrations/pathManager';
+import { isBroken } from '@pkg/utils/broken';
 import clone from '@pkg/utils/clone';
 import { splitImageReference } from '@pkg/utils/dockerUtils';
 import Logging from '@pkg/utils/logging';
@@ -98,6 +99,9 @@ export function createSettings(deploymentProfiles: DeploymentProfileType): Setti
   // If there's no deployment profile, put up the first-run dialog box.
   if (!Object.keys(deploymentProfiles.defaults).length && !Object.keys(deploymentProfiles.locked).length) {
     _isFirstRun = true;
+    if (isBroken('first-run-pattern')) {
+      cfg.containerEngine.allowedImages.patterns = ['docker.io'];
+    }
   }
 
   return finishConfiguringSettings(cfg, deploymentProfiles);
@@ -116,7 +120,13 @@ export function clearSettings() {
  */
 export function load(deploymentProfiles: DeploymentProfileType): Settings {
   try {
-    return finishConfiguringSettings(loadFromDisk(), deploymentProfiles);
+    const cfg = loadFromDisk();
+
+    if (isBroken('settings-file-pattern')) {
+      cfg.containerEngine.allowedImages.patterns = ['docker.io'];
+    }
+
+    return finishConfiguringSettings(cfg, deploymentProfiles);
   } catch (err: any) {
     if (err.code === 'ENOENT') {
       // See the migrateSettingsLocationOnWindows code to understand how it's impossible to

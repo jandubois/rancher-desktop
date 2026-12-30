@@ -5,6 +5,7 @@ import { ActionTree, MutationsType } from './ts-helpers';
 
 import { ContainerEngine } from '@pkg/config/settings';
 import type { RDXClient } from '@pkg/preload/extensions';
+import { isBroken } from '@pkg/utils/broken';
 
 type ValidContainerEngine = Exclude<ContainerEngine, ContainerEngine.NONE>;
 type SubscriberType = 'containers' | 'volumes';
@@ -148,7 +149,7 @@ class MobyContainerSubscriber extends Subscriber {
       {
         filters: {
           type:  ['container'],
-          event: ['create', 'start', 'restart', 'stop', 'die', 'kill', 'pause', 'unpause', 'rename', 'update', 'destroy', 'remove'],
+          event: ['create', 'start', 'restart', 'stop', ...(isBroken('exit-event') ? [] : ['die']), 'kill', 'pause', 'unpause', 'rename', 'update', 'destroy', 'remove'],
         },
       });
   }
@@ -179,7 +180,7 @@ class NerdctlContainerSubscriber extends Subscriber {
         // probes. Ignore those, because each fetch runs several nerdctl commands.
         // The end of an exec is a /tasks/exit event with the ID of the exec.
         const stateChanged = topic === '/tasks/start' ||
-          (topic === '/tasks/exit' && JSON.parse(details).id === containerId);
+          (topic === '/tasks/exit' && JSON.parse(details).id === containerId && !isBroken('exit-event'));
 
         if (topic.startsWith('/containers/') || stateChanged) {
           dispatch('fetchContainers');

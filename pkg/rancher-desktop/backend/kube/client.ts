@@ -7,6 +7,7 @@ import util from 'util';
 
 import * as k8s from '@kubernetes/client-node';
 
+import { isBroken } from '@pkg/utils/broken';
 import Logging from '@pkg/utils/logging';
 import { defined } from '@pkg/utils/typeUtils';
 
@@ -485,6 +486,12 @@ export class KubeClient extends events.EventEmitter {
 
       // add socket to this.sockets so it can be cleaned up
       this.sockets.set(targetName, [...this.sockets.get(targetName) || [], socket]);
+
+      if (isBroken('port-forward-traffic')) {
+        socket.destroy();
+
+        return;
+      }
 
       // get the details of the pod we are forwarding to
       const endpoints = await this.getEndpointSubsets(namespace, endpoint) ?? [];

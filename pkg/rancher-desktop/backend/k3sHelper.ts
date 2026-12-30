@@ -25,6 +25,7 @@ import { ContainerEngine } from '@pkg/config/settings';
 import { t } from '@pkg/main/i18n';
 import mainEvents from '@pkg/main/mainEvents';
 import DownloadProgressListener from '@pkg/utils/DownloadProgressListener';
+import { isBroken } from '@pkg/utils/broken';
 import * as childProcess from '@pkg/utils/childProcess';
 import { SemanticVersionEntry } from '@pkg/utils/kubeVersions';
 import Latch from '@pkg/utils/latch';
@@ -608,7 +609,7 @@ export default class K3sHelper extends events.EventEmitter {
     return (async() => {
       await this.initialize();
       const wrappedVersions = Object.values(this.versions);
-      const finalOptions = isOnline ? wrappedVersions : await K3sHelper.filterVersionsAgainstCache(wrappedVersions);
+      const finalOptions = isOnline || isBroken('offline-versions') ? wrappedVersions : await K3sHelper.filterVersionsAgainstCache(wrappedVersions);
 
       return finalOptions.sort((a, b) => b.version.compare(a.version));
     })();

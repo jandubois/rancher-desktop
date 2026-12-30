@@ -117,7 +117,7 @@
           :namespace="namespace"
         />
         <container-shell
-          v-if="shellEverActivated && containerId"
+          v-if="shellEverActivated && containerId && (activeTab === 'tab-shell' || !isBroken('shell-session'))"
           v-show="activeTab === 'tab-shell'"
           ref="containerShell"
           :container-id="containerId"
@@ -142,6 +142,7 @@ import RdTabbed from '@pkg/components/Tabbed/RdTabbed.vue';
 import Tab from '@pkg/components/Tabbed/Tab.vue';
 import type { Settings } from '@pkg/config/settings';
 import type { Container } from '@pkg/store/container-engine';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
 // Router and Store

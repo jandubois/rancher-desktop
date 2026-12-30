@@ -25,6 +25,7 @@ import { defineComponent } from 'vue';
 import type { ServiceEntry } from '@pkg/backend/k8s';
 import PortForwarding from '@pkg/components/PortForwarding.vue';
 import { defaultSettings, Settings } from '@pkg/config/settings';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
 export default defineComponent({
@@ -86,7 +87,7 @@ export default defineComponent({
 
   methods: {
     handleUpdatePort(newPort: number): void {
-      if (this.serviceBeingEdited) {
+      if (this.serviceBeingEdited && !isBroken('chosen-port')) {
         this.serviceBeingEdited.listenPort = newPort;
       }
     },

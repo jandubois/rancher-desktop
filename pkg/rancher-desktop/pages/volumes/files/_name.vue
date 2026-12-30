@@ -101,6 +101,7 @@ import LoadingIndicator from '@pkg/components/LoadingIndicator.vue';
 import SortableTable from '@pkg/components/SortableTable';
 import { ContainerEngine } from '@pkg/config/settings';
 import { mapTypedState } from '@pkg/entry/store';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import Latch from '@pkg/utils/latch';
 
@@ -374,7 +375,7 @@ export default defineComponent({
       }
 
       // Use router to create history entry for directory navigation
-      this.$router.push({
+      this.$router[isBroken('directory-history') ? 'replace' : 'push']({
         name:   'volumes-files-name',
         params: { name: this.volumeName },
         query:  { path },

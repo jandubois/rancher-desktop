@@ -223,6 +223,9 @@ export default {
       // Images with '<none>' or empty name are not allowed at the moment.
       const filteredImages = this.keyedImages.filter(this.isNotNoneImage);
 
+      if (this.supportsShowAll && isBroken('pod-images')) {
+        return filteredImages.filter(image => !this.isDeletable(image));
+      }
       if (!this.supportsShowAll || this.showAll) {
         return filteredImages;
       }
