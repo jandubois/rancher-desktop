@@ -120,6 +120,21 @@ export async function closeWindow(window: Page, buttonName: string) {
   await clickAndWait(window.getByRole('button', { name: buttonName, exact: true }), window.waitForEvent('close'));
 }
 
+/** Find the visible element of a checkbox, since its input element is transparent. */
+export function checkbox(parent: Page | Locator, label: string): Locator {
+  return parent.locator('.checkbox-container').filter({ hasText: label }).locator('[role="checkbox"]');
+}
+
+/** Find the visible element of a radio button, since its input element is hidden. */
+export function radio(fieldset: Locator, label: string): Locator {
+  return fieldset.locator(`[role="radio"][aria-label="${ label }"]`);
+}
+
+export async function selectRadio(button: Locator) {
+  await button.click();
+  await expect(button).toBeChecked();
+}
+
 /** Check that a dialog blocks its parent window. */
 export async function expectModal(electronApp: ElectronApplication, dialog: Page) {
   const window = await electronApp.browserWindow(dialog);

@@ -3,8 +3,9 @@ load '../tests/helpers/load'
 # Replaces the parts of the manual QASE cases RD-3 (install for the current
 # user) and RD-4 (install for all users) that check what the MSI installed.
 # RD_LOCATION tells which kind of installation to expect. Both cases also start
-# the application with Kubernetes, and windows-ports.bats does that. The
-# installer's pages, the first-run dialog and the tray icon don't have a test.
+# the application with Kubernetes, and windows-ports.bats does that.
+# qase/first-run-window.e2e.spec.ts checks the first-run dialog. The installer's
+# pages and the tray icon don't have a test.
 
 local_setup() {
     skip_on_unix
