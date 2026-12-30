@@ -6,6 +6,7 @@ import { DiagnosticsCategory, DiagnosticsChecker } from './types';
 
 import { ContainerEngine } from '@pkg/config/settings';
 import mainEvents from '@pkg/main/mainEvents';
+import { isBroken } from '@pkg/utils/broken';
 import Logging from '@pkg/utils/logging';
 import paths from '@pkg/utils/paths';
 
@@ -64,7 +65,7 @@ export class CheckerDockerCLISymlink implements DiagnosticsChecker {
 
       console.debug(`${ this.id }: first-level symlink ${ displayableStartingPath }: points to: ${ link } (expect ${ displayableRDBinPath })`);
 
-      if (link !== rdBinPath) {
+      if (link !== rdBinPath && !isBroken('foreign-plugin-link')) {
         return {
           description: `${ description } should be a symlink to \`${ displayableRDBinPath }\`, but points to \`${ replaceHome(link) }\`.`,
           passed:      false,

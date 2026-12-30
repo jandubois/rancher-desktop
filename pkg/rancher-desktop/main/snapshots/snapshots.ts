@@ -2,6 +2,7 @@ import { exec } from 'child_process';
 import util from 'util';
 
 import { Snapshot, SpawnResult } from '@pkg/main/snapshots/types';
+import { isBroken } from '@pkg/utils/broken';
 import { spawnFile } from '@pkg/utils/childProcess';
 import Logging from '@pkg/utils/logging';
 import { getRdctlPath } from '@pkg/utils/paths';
@@ -52,7 +53,7 @@ class SnapshotsImpl {
   async list(): Promise<Snapshot[]> {
     const response = await this.rdctl(['snapshot', 'list', '--json']);
 
-    if (response.error) {
+    if (response.error || isBroken('snapshot-not-listed')) {
       return [];
     }
 
@@ -99,6 +100,9 @@ class SnapshotsImpl {
   }
 
   async cancel() {
+    if (isBroken('snapshot-create-cancel')) {
+      return;
+    }
     const name = 'rdctl';
     const keyword = 'snapshot';
     const command = `${ name } ${ keyword }`;

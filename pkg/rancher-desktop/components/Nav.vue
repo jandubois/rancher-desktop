@@ -71,6 +71,7 @@ import DashboardButton from '@pkg/components/DashboardOpen.vue';
 import PreferencesButton from '@pkg/components/Preferences/ButtonOpen.vue';
 import router from '@pkg/entry/router';
 import type { ExtensionState } from '@pkg/store/extensions';
+import { isBroken } from '@pkg/utils/broken';
 import { hexEncode } from '@pkg/utils/string-encode';
 
 type ExtensionWithUI = ExtensionState & {
@@ -139,7 +140,7 @@ export default defineComponent({
         return !!ext.metadata.ui?.['dashboard-tab']?.title;
       }
 
-      return this.extensions.filter<ExtensionWithUI>(hasUI);
+      return this.extensions.filter<ExtensionWithUI>(hasUI).slice(0, isBroken('sidebar-new-extension') ? 1 : undefined);
     },
   },
   methods: {

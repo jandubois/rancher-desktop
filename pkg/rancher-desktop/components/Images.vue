@@ -99,6 +99,7 @@ import ImagesOutputWindow from '@pkg/components/ImagesOutputWindow.vue';
 import SortableTable from '@pkg/components/SortableTable';
 import { mapTypedState } from '@pkg/entry/store';
 import type { IpcRendererEvents } from '@pkg/typings/electron-ipc';
+import { isBroken } from '@pkg/utils/broken';
 import getImageOutputCuller, { ImageOutputCuller } from '@pkg/utils/imageOutputCuller';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { parseSi } from '@pkg/utils/units';
@@ -230,7 +231,7 @@ export default {
         .filter(this.isDeletable);
     },
     imagesToDelete() {
-      return this.selected.filter(image => this.isDeletable(image));
+      return this.selected.filter(image => this.isDeletable(image) || isBroken('bulk-delete-protected'));
     },
     imageIdsToDelete() {
       return this.imagesToDelete
@@ -340,7 +341,7 @@ export default {
 
       const result = await ipcRenderer.invoke('show-message-box', options);
 
-      if (result.response === 1) {
+      if (result.response === 1 && !isBroken('bulk-delete-cancel')) {
         return;
       }
 

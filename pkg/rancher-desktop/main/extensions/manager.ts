@@ -18,6 +18,7 @@ import { ContainerEngine, Settings } from '@pkg/config/settings';
 import { getIpcMainProxy } from '@pkg/main/ipcMain';
 import mainEvents from '@pkg/main/mainEvents';
 import type { IpcMainEvents, IpcMainInvokeEvents, IpcRendererEvents } from '@pkg/typings/electron-ipc';
+import { isBroken } from '@pkg/utils/broken';
 import { parseImageReference } from '@pkg/utils/dockerUtils';
 import { openExternal } from '@pkg/utils/externalUrl';
 import Logging from '@pkg/utils/logging';
@@ -145,7 +146,9 @@ export class ExtensionManagerImpl implements ExtensionManager {
 
     // Handle events from the renderer process.
     this.setMainListener('extensions/open-external', (...[, url]) => {
-      openExternal(url);
+      if (!isBroken('extension-open-url')) {
+        openExternal(url);
+      }
     });
 
     this.setMainListener('extensions/spawn/kill', (event, execId) => {
@@ -178,6 +181,10 @@ export class ExtensionManagerImpl implements ExtensionManager {
     this.setMainHandler('extensions/ui/show-open', (event, options) => {
       const window = Electron.BrowserWindow.fromWebContents(event.sender);
 
+      if (isBroken('extension-chosen-files')) {
+        return Electron.dialog.showOpenDialog(options).then(result => ({ ...result, filePaths: [] }));
+      }
+
       if (window) {
         return Electron.dialog.showOpenDialog(window, options);
       }
@@ -203,7 +210,9 @@ export class ExtensionManagerImpl implements ExtensionManager {
         urgency,
       });
 
-      notification.show();
+      if (!isBroken('extension-notifications')) {
+        notification.show();
+      }
     });
 
     this.setMainHandler('extensions/vm/http-fetch', async(event, config) => {
@@ -301,7 +310,7 @@ export class ExtensionManagerImpl implements ExtensionManager {
    * extensions.
    */
   protected isSupported(repo: string): boolean {
-    if (!this.containerd) {
+    if (!this.containerd || isBroken('keep-moby-extension')) {
       return true;
     }
 

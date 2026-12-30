@@ -1077,7 +1077,9 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
     const neverAgain = await openSudoPrompt(explanations);
 
     if (neverAgain && this.cfg) {
-      this.writeSetting({ application: { adminAccess: false } });
+      if (!isBroken('sudo-choice-forgotten')) {
+        this.writeSetting({ application: { adminAccess: false } });
+      }
 
       return false;
     }

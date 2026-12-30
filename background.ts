@@ -41,6 +41,7 @@ import { Snapshots } from '@pkg/main/snapshots/snapshots';
 import { Snapshot, SnapshotDialog } from '@pkg/main/snapshots/types';
 import { Tray } from '@pkg/main/tray';
 import setupUpdate from '@pkg/main/update';
+import { isBroken } from '@pkg/utils/broken';
 import { spawnFile } from '@pkg/utils/childProcess';
 import getCommandLineArgs from '@pkg/utils/commandLine';
 import dockerDirManager from '@pkg/utils/dockerDirManager';
@@ -1196,7 +1197,7 @@ ipcMainProxy.handle('show-snapshots-blocking-dialog', async(
   const dialog = window.openDialog(
     dialogId,
     {
-      modal:   true,
+      modal:   !(isBroken('rdctl-snapshot-not-modal') && options.format.snapshotEventType === 'backend-lock'),
       parent:  mainWindow || undefined,
       frame:   false,
       movable: false,
@@ -1286,6 +1287,9 @@ async function handleFailure(payload: any) {
 
     return;
   } else if (payload instanceof DeploymentProfileError) {
+    if (isBroken('profile-error-silent')) {
+      return;
+    }
     showErrorDialog('Failed to load the deployment profile', payload.message, true);
 
     return;
@@ -1726,7 +1730,9 @@ class BackgroundCommandWorker implements CommandWorkerInterface {
     await doesBackendLockExist();
     switch (state.vmState) {
     case State.STARTED:
-      cfg = settingsImpl.load(deploymentProfiles);
+      if (!isBroken('restore-settings')) {
+        cfg = settingsImpl.load(deploymentProfiles);
+      }
       mainEvents.emit('settings-update', cfg);
 
       setImmediate(() => {

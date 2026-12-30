@@ -84,6 +84,7 @@ import { Banner } from '@rancher/components';
 
 import LoadingIndicator from '@pkg/components/LoadingIndicator.vue';
 import type { ExtensionState, MarketplaceData } from '@pkg/store/extensions';
+import { isBroken } from '@pkg/utils/broken';
 
 import type { PropType } from 'vue';
 
@@ -151,7 +152,7 @@ export default {
       try {
         const result = await this.$store.dispatch(`extensions/${ verb }`, { id });
 
-        if (typeof result === 'string') {
+        if (typeof result === 'string' && !isBroken('install-error-hidden')) {
           this.error = result;
           this.currentAction = null;
         } else if (result) {

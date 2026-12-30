@@ -6,6 +6,7 @@ import { defineComponent } from 'vue';
 import { mapGetters } from 'vuex';
 
 import { Snapshot, SnapshotEvent } from '@pkg/main/snapshots/types';
+import { isBroken } from '@pkg/utils/broken';
 import { currentTime } from '@pkg/utils/dateUtils';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { escapeHtml } from '@pkg/utils/string';
@@ -49,6 +50,11 @@ export default defineComponent({
 
   methods: {
     goBack(event: SnapshotEvent | null) {
+      if (!event && isBroken('snapshot-form-cancel')) {
+        this.submit();
+
+        return;
+      }
       this.$router.push({
         name:   'Snapshots',
         params: { ...event },

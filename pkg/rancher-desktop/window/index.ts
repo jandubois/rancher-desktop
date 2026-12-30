@@ -10,6 +10,7 @@ import { getSettings } from '@pkg/config/settingsImpl';
 import { getLocale } from '@pkg/main/i18n';
 import { IpcRendererEvents } from '@pkg/typings/electron-ipc';
 import { removeParenthesizedAccessKey } from '@pkg/utils/accessKeys';
+import { isBroken } from '@pkg/utils/broken';
 import { isDevBuild } from '@pkg/utils/environment';
 import { openExternal } from '@pkg/utils/externalUrl';
 import Logging from '@pkg/utils/logging';
@@ -446,6 +447,10 @@ export function openExtension(id: string, relPath: string) {
   const window = getWindow('main') ?? undefined;
 
   if (!window) {
+    return;
+  }
+
+  if (view && isBroken('extension-switch')) {
     return;
   }
 

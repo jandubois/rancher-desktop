@@ -1,5 +1,7 @@
 import debounce from 'lodash/debounce';
 
+import { isBroken } from '@pkg/utils/broken';
+
 // Use a visible display type to reduce flickering
 const displayType = 'inline-block';
 
@@ -66,7 +68,7 @@ export default {
       }
 
       return this.t('sortableTable.actionAvailability.some', {
-        actionable: runnableTotal,
+        actionable: isBroken('bulk-action-count') ? this.selectedRows.length : runnableTotal,
         total:      this.selectedRows.length,
       });
     },

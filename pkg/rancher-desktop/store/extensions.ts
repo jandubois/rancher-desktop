@@ -6,6 +6,7 @@ import { ActionTree, MutationsType } from './ts-helpers';
 
 import MARKETPLACE_DATA from '@pkg/assets/extension-data.yaml';
 import type { ExtensionMetadata } from '@pkg/main/extensions/types';
+import { isBroken } from '@pkg/utils/broken';
 
 /**
  * BackendExtensionState describes the API response from the API backend.
@@ -111,6 +112,9 @@ export const actions = {
    * @returns Error message, or `true` if extension is uninstall.
    */
   async uninstall({ rootState, dispatch }, { id }: { id: string }) {
+    if (isBroken('uninstall-ignored')) {
+      return true;
+    }
     const r = await fetchAPI(`/v1/extensions/uninstall?id=${ id }`, rootState, { method: 'POST' });
 
     await dispatch('fetch');
