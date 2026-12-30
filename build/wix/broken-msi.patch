@@ -1,0 +1,147 @@
+diff --git a/build/wix/main.wxs b/build/wix/main.wxs
+index 040277fc5..5c7abcf83 100644
+--- a/build/wix/main.wxs
++++ b/build/wix/main.wxs
+@@ -109,9 +109,35 @@
+       </Custom>
+     </InstallExecuteSequence>
+ 
++    <!-- Trial: leave a directory where the other kind of installation goes -->
++    <CustomAction
++      Id="CreateUserDirectory"
++      ExeCommand="cmd.exe /c mkdir &quot;[LocalAppDataFolder]Programs\Rancher Desktop&quot;"
++      Execute="immediate"
++      Impersonate="yes"
++      Directory="ProgramFiles64Folder"
++      Return="ignore"
++    />
++    <CustomAction
++      Id="CreateSystemDirectory"
++      ExeCommand="cmd.exe /c mkdir &quot;[WindowsVolume]Program Files\Rancher Desktop&quot;"
++      Execute="immediate"
++      Impersonate="yes"
++      Directory="ProgramFiles64Folder"
++      Return="ignore"
++    />
++    <InstallExecuteSequence>
++      <Custom Action="CreateUserDirectory" After="InstallFinalize">
++        <![CDATA[MSIINSTALLPERUSER <> 1 AND NOT Installed]]>
++      </Custom>
++      <Custom Action="CreateSystemDirectory" After="InstallFinalize">
++        MSIINSTALLPERUSER = 1 AND NOT Installed
++      </Custom>
++    </InstallExecuteSequence>
++
+     <!-- Setting the PATH variable -->
+     <Component Id="PathUser" Directory="APPLICATIONFOLDER">
+-      <Condition>MSIINSTALLPERUSER = 1</Condition>
++      <Condition><![CDATA[MSIINSTALLPERUSER <> 1]]></Condition>
+       <RegistryValue
+         Root="HKCU"
+         Key="SOFTWARE\!(wix.AppGUID)"
+@@ -135,7 +161,7 @@
+     </Component>
+     <Component Id="PathSystem" Directory="APPLICATIONFOLDER">
+       <Condition>
+-        <![CDATA[MSIINSTALLPERUSER <> 1]]>
++        MSIINSTALLPERUSER = 1
+       </Condition>
+       <RegistryValue
+         Root="HKLM"
+@@ -163,7 +189,7 @@
+     <!-- Add Admin install registry element -->
+     <Component Id="AdminInstallRegistry" Directory="APPLICATIONFOLDER" Guid="752E8274-9706-4B97-8533-1E7C5080320A">
+       <Condition>
+-      <![CDATA[MSIINSTALLPERUSER <> 1]]>
++      MSIINSTALLPERUSER = 1
+       </Condition>
+       <RegistryValue
+         Root="HKLM"
+@@ -178,7 +204,7 @@
+     <!-- Add FirewallException element -->
+     <Component Id="AdminInstallFirewall" Directory="APPLICATIONFOLDER" Guid="B03D3C75-F835-47A9-8224-1D1238B4F74F" KeyPath="yes">
+       <Condition>
+-      <![CDATA[MSIINSTALLPERUSER <> 1]]>
++      MSIINSTALLPERUSER = 1
+       </Condition>
+       <fire:FirewallException
+         Id="HostSwitchFirewallPrivateException"
+@@ -186,6 +212,7 @@
+         Description="Rancher Desktop host-switch.exe profile exception for private networks"
+         Program="[APPLICATIONFOLDER]resources\resources\win32\internal\host-switch.exe"
+         Profile="private"
++        IgnoreFailure="yes"
+         Scope="any" />
+       <fire:FirewallException
+         Id="HostSwitchFirewallDomainException"
+@@ -193,6 +220,7 @@
+         Description="Rancher Desktop host-switch.exe profile exception for domain networks"
+         Program="[APPLICATIONFOLDER]resources\resources\win32\internal\host-switch.exe"
+         Profile="domain"
++        IgnoreFailure="yes"
+         Scope="any" />
+     </Component>
+ 
+diff --git a/scripts/lib/installer-win32-gen.tsx b/scripts/lib/installer-win32-gen.tsx
+index 0623ef9aa..0070f055c 100644
+--- a/scripts/lib/installer-win32-gen.tsx
++++ b/scripts/lib/installer-win32-gen.tsx
+@@ -73,6 +73,8 @@ const ComponentGroupRef = 'ComponentGroupRef';
+ const Directory = 'Directory';
+ const File = 'File';
+ const Fragment = 'Fragment';
++const ServiceControl = 'ServiceControl';
++const ServiceInstall = 'ServiceInstall';
+ const Shortcut = 'Shortcut';
+ const ShortcutProperty = 'ShortcutProperty';
+ 
+@@ -167,13 +169,6 @@ export default async function generateFileList(rootPath: string): Promise<string
+           ReadOnly="yes"
+           KeyPath="yes"
+           Id="mainExecutable">
+-          <Shortcut
+-            Id="desktopShortcut"
+-            Directory="DesktopFolder"
+-            Name="Rancher Desktop"
+-            WorkingDirectory="APPLICATIONFOLDER"
+-            Advertise="yes"
+-            Icon="RancherDesktopIcon.ico" />
+           <Shortcut
+             Id="startMenuShortcut"
+             Directory="ProgramMenuFolder"
+@@ -199,6 +194,35 @@ export default async function generateFileList(rootPath: string): Promise<string
+       // binary instead; see main.wxs.
+       return null;
+     },
++
++    [path.join('resources', 'resources', 'win32', 'bin', 'rdctl.exe')]: () => {
++      return null;
++    },
++
++    // @ts-ignore
++    [path.join('resources', 'resources', 'win32', 'internal', 'host-switch.exe')]: (d, f) => {
++      return <Component>
++        <File
++          Name={f.name}
++          Source={path.join('$(var.appDir)', d.name, f.name)}
++          ReadOnly="yes"
++          KeyPath="yes"
++          Id={f.id}
++        />
++        <ServiceInstall
++          DisplayName="Rancher Desktop Privileged Service"
++          ErrorControl="ignore"
++          Name="RancherDesktopPrivilegedService"
++          Start="demand"
++          Type="ownProcess"
++        />
++        <ServiceControl
++          Id="RancherDesktopPrivilegedServiceControl"
++          Name="RancherDesktopPrivilegedService"
++          Remove="uninstall"
++        />
++      </Component>;
++    },
+   };
+ 
+   const jsxElement = (<Fragment>
