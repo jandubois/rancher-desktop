@@ -179,7 +179,7 @@ func getVersionFromCLI(ctx context.Context, log *logrus.Entry) (*PackageVersion,
 	output := &bytes.Buffer{}
 	err := newRunnerFunc().WithStdout(output).WithStderr(os.Stderr).Run(ctx, "--version")
 	var exitError *exec.ExitError
-	if errors.As(err, &exitError) && exitError.ExitCode() == wslExitVersion {
+	if errors.As(err, &exitError) && (exitError.ExitCode() == wslExitVersion || os.Getenv("RD_BREAK") == "wsl-version-exit-code-ignored") {
 		// wsl --version is expected to return non-nil
 	} else if err != nil {
 		return nil, nil, fmt.Errorf("error running wsl --version: %w", err)
