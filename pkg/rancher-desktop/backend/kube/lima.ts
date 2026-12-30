@@ -400,6 +400,7 @@ export default class LimaKubernetesBackend extends events.EventEmitter implement
     if (isBroken('no-volume-provisioner')) {
       config.ADDITIONAL_ARGS += ' --disable local-storage';
     }
+    config.ADDITIONAL_ARGS += BackendHelper.failedRestoreK3sArgs();
     if (cfg.application.debug) {
       config.ADDITIONAL_ARGS += ' --debug';
     }

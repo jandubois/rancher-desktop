@@ -18,6 +18,7 @@ import {
 import { NavItemName, navItemNames, TransientSettings } from '@pkg/config/transientSettings';
 import { PathManagementStrategy } from '@pkg/integrations/pathManager';
 import { availableLocales, t } from '@pkg/main/i18n';
+import { isBroken } from '@pkg/utils/broken';
 import { parseImageReference, validateImageName, validateImageTag } from '@pkg/utils/dockerUtils';
 import { stripNoproxyPrefix } from '@pkg/utils/networks';
 import { getMacOsVersion } from '@pkg/utils/osVersion';
@@ -101,7 +102,7 @@ export default class SettingsValidator {
         autoStart:              this.checkBoolean,
         startInBackground:      this.checkBoolean,
         hideNotificationIcon:   this.checkBoolean,
-        locale:                 this.checkEnum(...availableLocales),
+        locale:                 this.checkEnum(...availableLocales.filter(locale => locale !== defaultSettings.application.locale || !isBroken('default-locale-refused'))),
         window:                 { quitOnClose: this.checkBoolean },
         theme:                  this.checkEnum('system', 'light', 'dark'),
       },

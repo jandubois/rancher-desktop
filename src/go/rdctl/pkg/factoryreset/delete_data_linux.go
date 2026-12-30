@@ -14,7 +14,9 @@ import (
 )
 
 func DeleteData(ctx context.Context, appPaths *paths.Paths, removeKubernetesCache bool) error {
-	if err := autostart.EnsureAutostart(ctx, false); err != nil {
+	if broken.Is("factory-reset-keeps-autostart") {
+		logrus.Warnln("Keeping the autostart configuration")
+	} else if err := autostart.EnsureAutostart(ctx, false); err != nil {
 		logrus.Errorf("Failed to remove autostart configuration: %s", err)
 	}
 

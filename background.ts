@@ -254,7 +254,10 @@ Electron.app.whenReady().then(async() => {
     try {
       cfg = settingsImpl.load(deploymentProfiles);
       nativeTheme.themeSource = cfg.application.theme;
-      settingsImpl.updateLockedFields(isBroken('locked-fields-editable') ? {} : deploymentProfiles.locked);
+      const locksIgnored = isBroken('locked-fields-editable') ||
+        (isBroken('locks-ignored-without-defaults') && _.isEmpty(deploymentProfiles.defaults));
+
+      settingsImpl.updateLockedFields(locksIgnored ? {} : deploymentProfiles.locked);
     } catch (err: any) {
       const titlePart = err.name || 'Failed to load settings';
       const message = err.message || err.toString();
@@ -1460,6 +1463,7 @@ function validateEarlySettings(cfg: settings.Settings, newSettings: RecursivePar
  */
 class BackgroundCommandWorker implements CommandWorkerInterface {
   protected settingsValidator = new SettingsValidator();
+  protected changesLost = false;
 
   /**
    * Use the settings validator to validate settings after doing any
@@ -1578,6 +1582,9 @@ class BackgroundCommandWorker implements CommandWorkerInterface {
     }
     if (errors.length > 0) {
       return ['', `errors in attempt to update settings:\n${ errors.join('\n') }`];
+    }
+    if (needToUpdate && this.changesLost) {
+      return ['settings updated; no restart required', ''];
     }
     if (needToUpdate) {
       writeSettings(newSettings);
@@ -1742,10 +1749,12 @@ class BackgroundCommandWorker implements CommandWorkerInterface {
   async setBackendState(state: BackendState): Promise<void> {
     await doesBackendLockExist();
     // Only a failed create restarts the backend without a settings file.
-    const keepStopped = isBroken('vm-stopped-after-failed-create') && !fs.existsSync(path.join(paths.config, 'settings.json'));
+    const createFailed = !fs.existsSync(path.join(paths.config, 'settings.json'));
+    const keepStopped = isBroken('vm-stopped-after-failed-create') && createFailed;
 
     switch (state.vmState) {
     case State.STARTED:
+      this.changesLost = isBroken('changes-lost-after-failed-create') && createFailed;
       if (!isBroken('restore-settings')) {
         cfg = settingsImpl.load(isBroken('restore-ignores-locked-profile') ? { ...deploymentProfiles, locked: {} } : deploymentProfiles);
       }
@@ -1806,7 +1815,7 @@ function isRoot(): boolean {
 
 async function runRdctlSetup(newSettings: settings.Settings): Promise<void> {
   // don't do anything with auto-start configuration if running in development
-  if (isDevEnv) {
+  if (isDevEnv || isBroken('auto-start-not-configured')) {
     return;
   }
 

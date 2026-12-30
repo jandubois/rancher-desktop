@@ -95,6 +95,9 @@ export function createSettings(deploymentProfiles: DeploymentProfileType): Setti
 
   cfg.virtualMachine.memoryInGB = getDefaultMemory();
   merge(cfg, deploymentProfiles.defaults);
+  if (isBroken('allow-list-in-defaults-ignored')) {
+    cfg.containerEngine.allowedImages = clone(defaultSettings.containerEngine.allowedImages);
+  }
 
   // If there's no deployment profile, put up the first-run dialog box.
   if (!Object.keys(deploymentProfiles.defaults).length && !Object.keys(deploymentProfiles.locked).length) {
@@ -127,6 +130,9 @@ export function load(deploymentProfiles: DeploymentProfileType): Settings {
     }
     if (isBroken('settings-file-pattern')) {
       cfg.containerEngine.allowedImages = clone(defaultSettings.containerEngine.allowedImages);
+    }
+    if (isBroken('allow-list-in-defaults-over-settings')) {
+      merge(cfg.containerEngine.allowedImages, deploymentProfiles.defaults.containerEngine?.allowedImages ?? {});
     }
 
     return finishConfiguringSettings(cfg, deploymentProfiles);

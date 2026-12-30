@@ -53,6 +53,9 @@ const EXTENSION_APP = '<app>';
  */
 let mainProcessWatcherInitialized = false;
 
+/** Whether an extension that needs moby was uninstalled; only for a break. */
+let uninstalledUnsupported = false;
+
 export class ExtensionManagerImpl implements ExtensionManager {
   /**
    * Known extensions.  Keyed by the image (excluding tag), then the tag.
@@ -280,6 +283,10 @@ export class ExtensionManagerImpl implements ExtensionManager {
       }
 
       if (!this.isSupported(repo)) {
+        if (uninstalledUnsupported && isBroken('only-first-moby-extension-uninstalled')) {
+          continue;
+        }
+        uninstalledUnsupported = true;
         // If this extension is explicitly not supported, don't re-install it.
         console.log(`Uninstalling unsupported extension ${ repo }:${ tag }`);
         mainEvents.emit('settings-write', { application: { extensions: { installed: { [repo]: undefined } } } });

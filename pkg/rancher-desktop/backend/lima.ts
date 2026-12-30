@@ -1912,6 +1912,10 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
     allowRoot &&= await this.progressTracker.action(t('progress.askingPermission'), 100, this.installToolsWithSudo());
 
     if (!allowRoot) {
+      if (os.platform() === 'darwin' && isBroken('run-directory-without-admin-access')) {
+        await childProcess.spawnFile('sudo', ['--non-interactive', 'mkdir', '-p', '/private/var/run/rancher-desktop-lima'],
+          { stdio: ['ignore', 'pipe', 'pipe'] });
+      }
       // sudo access was denied; re-generate the config.
       await this.progressTracker.action(t('progress.regeneratingConfiguration'), 100, Promise.all([
         this.updateConfig(false),

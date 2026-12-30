@@ -28,6 +28,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/broken"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/client"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/config"
 )
@@ -75,7 +76,9 @@ func listExtensions(ctx context.Context) error {
 	for id, info := range extensionList {
 		extensionIDs = append(extensionIDs, fmt.Sprintf("%s:%s", id, info.Version))
 	}
-	sort.Slice(extensionIDs, func(i, j int) bool { return strings.ToLower(extensionIDs[i]) < strings.ToLower(extensionIDs[j]) })
+	if !broken.Is("extension-list-unsorted") {
+		sort.Slice(extensionIDs, func(i, j int) bool { return strings.ToLower(extensionIDs[i]) < strings.ToLower(extensionIDs[j]) })
+	}
 
 	fmt.Print("Extension IDs\n\n")
 	for _, extensionID := range extensionIDs {

@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path from 'path';
 
 import Electron from 'electron';
@@ -475,5 +476,19 @@ export default class BackendHelper {
     await BackendHelper.writeContainerdConfig(vmx, configureWASM);
     await BackendHelper.writeSeccompProfile(vmx);
     await BackendHelper.configureMobyStorage(vmx, mobyStorageDriver, configureWASM);
+  }
+
+  /**
+   * Return a k3s option that keeps pods pending, but only for a break and only
+   * after a failed restore.  A snapshot without settings.json can't be restored.
+   */
+  static failedRestoreK3sArgs(): string {
+    if (!isBroken('pods-pending-after-failed-restore') || !fs.existsSync(paths.snapshots)) {
+      return '';
+    }
+    const restoreFailed = fs.readdirSync(paths.snapshots).map(id => path.join(paths.snapshots, id))
+      .some(dir => fs.existsSync(path.join(dir, 'metadata.json')) && !fs.existsSync(path.join(dir, 'settings.json')));
+
+    return restoreFailed ? ' --node-taint CriticalAddonsOnly=true:NoSchedule' : '';
   }
 }
