@@ -4,10 +4,12 @@ load '../tests/helpers/load'
 # and RD-177 to RD-181 that check containers, images, profiles and the backend
 # lock. The Playwright tests in qase/ check the dialogs and pages.
 # snapshots/create-use-snapshot.bats checks that a restore brings back a setting
-# and a pod. These steps don't have a test:
-# - RD-179: put allowed images in the defaults profile.
-# - RD-180 and RD-181: after the failure, change settings and deploy to
-#   Kubernetes.
+# and a pod. RD-180 and RD-181 also change the Kubernetes version after the
+# failure, and this file doesn't.
+
+# The defaults profile below turns the allow list on, so the snapshot needs to
+# have it off.
+RD_USE_IMAGE_ALLOW_LIST=false
 
 local_setup_file() {
     RD_USE_RAMDISK=false # interferes with deleting $PATH_APP_HOME
@@ -52,6 +54,17 @@ assert_snapshot_operation_refused() { # <operation> <name>
     run rdctl snapshot "$1" "$2"
     assert_failure
     assert_output --partial "backend lock file already exists"
+}
+
+assert_settings_and_kubernetes_work() {
+    run -0 get_setting .application.startInBackground
+    assert_output false
+    rdctl set --application.start-in-background=true
+    run -0 get_setting .application.startInBackground
+    assert_output true
+
+    kubectl create deployment after-failure --image="$IMAGE_BUSYBOX" -- sleep inf
+    try --max 60 --delay 5 assert_kube_deployment_available after-failure
 }
 
 assert_create_without_settings_fails() {
@@ -167,6 +180,9 @@ assert_create_without_settings_fails() {
     create_profile
     add_profile_int version 10
     add_profile_bool application.hideNotificationIcon true
+    add_profile_bool containerEngine.allowedImages.enabled true
+    # A later test pulls an image while this profile applies.
+    add_profile_list containerEngine.allowedImages.patterns docker.io ghcr.io
 
     PROFILE_TYPE=$PROFILE_LOCKED
     create_profile
@@ -211,6 +227,8 @@ assert_create_without_settings_fails() {
     assert_output false
     run -0 get_setting .application.hideNotificationIcon
     assert_output false
+    run -0 get_setting .containerEngine.allowedImages.enabled
+    assert_output false
 }
 
 # https://app.qase.io/case/RD-180
@@ -232,6 +250,13 @@ assert_create_without_settings_fails() {
     # profile, and that the restore test above got false from the snapshot.
     run -0 get_setting .application.hideNotificationIcon
     assert_output true
+    run -0 get_setting .containerEngine.allowedImages.enabled
+    assert_output true
+}
+
+# https://app.qase.io/case/RD-180
+@test 'settings and Kubernetes work after the failed create' {
+    assert_settings_and_kubernetes_work
 }
 
 # https://app.qase.io/case/RD-180
@@ -269,6 +294,11 @@ assert_create_without_settings_fails() {
     ctrctl run --detach --restart=always --name after-reset "$IMAGE_BUSYBOX" sleep inf
     run -0 ctrctl ps --format '{{.Names}}'
     assert_line after-reset
+}
+
+# https://app.qase.io/case/RD-181
+@test 'settings and Kubernetes work after the failed restore' {
+    assert_settings_and_kubernetes_work
 }
 
 @test 'delete the snapshot' {

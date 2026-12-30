@@ -1,14 +1,14 @@
 load '../tests/helpers/load'
 
-# Replaces the parts of the manual QASE cases RD-36, RD-51, RD-75 and RD-76 that
-# don't need the UI. These other steps don't have a test in this file:
-# - RD-36: use Kubernetes, and check on macOS that the app doesn't create
-#   /var/run/rancher-desktop-* files.
-# - RD-75: create the locked profile from the current settings.
+# Replaces the parts of the manual QASE cases RD-36, RD-51, RD-74, RD-75, RD-76,
+# and RD-188 that don't need the UI. Steps without a test in this file:
+# - RD-36: use Kubernetes.
+# - RD-74 and RD-188: log in again, and check that the app starts by itself.
 # - RD-76: `rdctl start` refuses to change a locked setting.
 #   profile/deployment.bats checks that with a user profile.
-# All the cases are checked after a single app start, so the profiles and the
-# docker CLI plugin links are set up before it.
+# Most checks use the first app start, so the profiles and the docker CLI plugin
+# links are set up before it. The app starts again at the end, with a locked
+# profile made from the settings of the first start.
 
 local_setup() {
     # Rancher Desktop ignores the defaults profile when settings.json exists, so
@@ -17,6 +17,7 @@ local_setup() {
 
     DOCKER_SOCKET=/var/run/docker.sock
     UNRELATED_FILE="$BATS_FILE_TMPDIR/unrelated-file"
+    PROFILE_FROM_SETTINGS="$BATS_FILE_TMPDIR/profile-from-settings"
 
     # On Windows the app reads an empty list from the registry as a list with one
     # empty string. It refuses to start when the list of allowed extensions
@@ -54,6 +55,26 @@ assert_locked_list() {
         assert_output '["example/system-extension"]'
     else
         assert_output "[]"
+    fi
+}
+
+assert_autostart_is_configured() {
+    case $OS in
+    darwin)
+        assert_exists "$HOME/Library/LaunchAgents/io.rancherdesktop.autostart.plist"
+        ;;
+    linux)
+        assert_exists "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/rancher-desktop.desktop"
+        ;;
+    windows)
+        reg.exe query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v RancherDesktop
+        ;;
+    esac
+}
+
+skip_in_dev_mode() {
+    if using_dev_mode; then
+        skip "Rancher Desktop doesn't configure the automatic start in dev mode"
     fi
 }
 
@@ -192,6 +213,8 @@ assert_diagnostic() { # <plugin name in uppercase> <passed> <part of description
     if is_macos; then
         assert_not_exists /opt/rancher-desktop
         assert_not_exists /private/etc/sudoers.d/zzzzz-rancher-desktop-lima
+        run -0 find /var/run/ -maxdepth 1 -name 'rancher-desktop-*'
+        refute_output
     fi
 }
 
@@ -216,9 +239,79 @@ assert_diagnostic() { # <plugin name in uppercase> <passed> <part of description
     try --max 10 --delay 3 assert_diagnostic DOCKER-COMPOSE true 'through `~/.rd/bin/docker-compose`'
 }
 
+# https://app.qase.io/case/RD-75
+@test 'create a locked profile from the current settings' {
+    case $OS in
+    darwin)
+        rdctl create-profile --from-settings --output plist
+        ;;
+    linux)
+        rdctl list-settings
+        ;;
+    windows)
+        # The app can start with this profile, because the system profile has put
+        # an entry in the list of allowed extensions; see EMPTY_LIST_BUG.
+        rdctl create-profile --from-settings --output reg --type locked --hive hkcu
+        ;;
+    esac >"$PROFILE_FROM_SETTINGS"
+}
+
+# This has to run after the test above. Otherwise, the locked profile would
+# include this setting, and the last app start would turn the automatic start on
+# again.
+#
+# https://app.qase.io/case/RD-74
+# https://app.qase.io/case/RD-188
+@test 'turn on the automatic start' {
+    skip_in_dev_mode
+    rdctl set --application.auto-start=true
+    try --max 10 --delay 1 assert_autostart_is_configured
+}
+
 # https://app.qase.io/case/RD-76
 @test 'factory reset keeps all the profiles' {
     factory_reset
     export_profiles "$BATS_FILE_TMPDIR/profiles-after"
     diff -r "$BATS_FILE_TMPDIR/profiles-before" "$BATS_FILE_TMPDIR/profiles-after"
+}
+
+# https://app.qase.io/case/RD-74
+# https://app.qase.io/case/RD-188
+@test 'factory reset turns off the automatic start' {
+    skip_in_dev_mode
+    run assert_autostart_is_configured
+    assert_failure
+}
+
+# https://app.qase.io/case/RD-75
+@test 'replace all the profiles with the one from the settings' {
+    foreach_profile delete_profile
+
+    PROFILE_LOCATION=$PROFILE_USER
+    PROFILE_TYPE=$PROFILE_LOCKED
+    if is_windows; then
+        reg.exe import "$(wslpath -w "$PROFILE_FROM_SETTINGS")"
+    else
+        cp "$PROFILE_FROM_SETTINGS" "$(profile_location)"
+    fi
+    assert profile_exists
+}
+
+# https://app.qase.io/case/RD-75
+@test 'Rancher Desktop starts with the profile from the settings' {
+    launch_the_application
+    wait_for_container_engine
+    wait_for_backend
+}
+
+# https://app.qase.io/case/RD-75
+@test 'settings in the profile from the settings are locked' {
+    # The default is 5000, and the factory reset has deleted settings.json, so
+    # 6000 comes from the profile.
+    run -0 get_setting .diagnostics.connectivity.interval
+    assert_output 6000
+
+    run rdctl set --diagnostics.connectivity.interval=8000
+    assert_failure
+    assert_output --partial 'field "diagnostics.connectivity.interval" is locked'
 }
