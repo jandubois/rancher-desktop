@@ -3,12 +3,10 @@
 import { Banner, LabeledInput, TextAreaAutoGrow } from '@rancher/components';
 import dayjs from 'dayjs';
 import { defineComponent } from 'vue';
-import { mapGetters } from 'vuex';
 
-import { Snapshot, SnapshotEvent } from '@pkg/main/snapshots/types';
+import { SnapshotEvent } from '@pkg/main/snapshots/types';
 import { currentTime } from '@pkg/utils/dateUtils';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
-import { escapeHtml } from '@pkg/utils/string';
 
 const defaultName = () => {
   const dateString = dayjs().format('YYYY-MM-DD_HH_mm_ss');
@@ -33,9 +31,9 @@ export default defineComponent({
   },
 
   computed: {
-    ...mapGetters('snapshots', { snapshots: 'list' }),
     valid(): boolean {
-      return !!this.name && !this.snapshots.find((s: Snapshot) => s.name === this.name);
+      // BROKEN: a name that is already in use is accepted.
+      return !!this.name;
     },
   },
 
@@ -114,7 +112,8 @@ export default defineComponent({
           format: {
             header:            this.t('snapshots.dialog.creating.header', { snapshot: name }),
             showProgressBar:   true,
-            message:           this.t('snapshots.dialog.creating.message', { snapshot: escapeHtml(name) }),
+            // BROKEN: HTML in the name is not shown as text, and the quotes around a name are dropped.
+            message:           this.t('snapshots.dialog.creating.message', { snapshot: name.replace(/^"(.*)"$/, '$1') }),
             snapshotEventType: 'create',
           },
         },

@@ -191,7 +191,8 @@ export default {
         'show-snapshots-blocking-dialog',
         {
           window: {
-            buttons:  [],
+            // BROKEN: the user can cancel somebody else's snapshot operation.
+            buttons:  [this.t('snapshots.dialog.creating.actions.cancel')],
             cancelId: 1,
           },
           format: {

@@ -1,8 +1,6 @@
 <script>
 import { defineComponent } from 'vue';
 
-import { ipcRenderer } from '@pkg/utils/ipcRenderer';
-
 export default defineComponent({
   name:  'network-status',
   props: {
@@ -35,9 +33,7 @@ export default defineComponent({
   },
   mounted() {
     this.onNetworkStatusUpdate(window.navigator.onLine);
-    ipcRenderer.on('update-network-status', (event, status) => {
-      this.onNetworkStatusUpdate(status);
-    });
+    // BROKEN: the result of the connectivity check is ignored.
     window.addEventListener('online', () => {
       this.onNetworkStatusUpdate(true);
     });

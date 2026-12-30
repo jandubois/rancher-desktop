@@ -58,6 +58,20 @@ const normalizeWslIntegrations = (integrations: Record<string, boolean>, mode: '
   return Object.fromEntries(normalizeFn(Object.entries(integrations)));
 };
 
+/** BROKEN: Apply does not save these settings. */
+const unsavedPreferences = [
+  'application.autoStart',
+  'application.hideNotificationIcon',
+  'application.startInBackground',
+  'application.window.quitOnClose',
+  'containerEngine.allowedImages',
+  'containerEngine.name',
+  'experimental.virtualMachine.mount.9p',
+  'kubernetes.enabled',
+  'kubernetes.options.traefik',
+  'virtualMachine.mount.type',
+];
+
 /**
  * Normalizes preferences for consistent usage between API and UI
  * @param preferences The preferences object to normalize.
@@ -65,13 +79,15 @@ const normalizeWslIntegrations = (integrations: Record<string, boolean>, mode: '
  * @returns Returns a new object, containing normalized preferences data.
  */
 const normalizePreferences = (preferences: Settings, mode: 'diff' | 'submit') => {
-  return {
+  const normalized = {
     ...preferences,
     WSL: {
       ...preferences.WSL,
       integrations: normalizeWslIntegrations(preferences.WSL.integrations, mode),
     },
   };
+
+  return mode === 'submit' ? _.omit(normalized, unsavedPreferences) : normalized;
 };
 
 export const state: () => PreferencesState = () => (

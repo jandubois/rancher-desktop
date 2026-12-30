@@ -80,7 +80,7 @@ export default defineComponent({
               {
                 dialog:           'SnapshotsDialog',
                 error,
-                errorTitle:       this.t('snapshots.dialog.restore.error.header'),
+                // BROKEN: the title still says that the snapshot is being restored.
                 errorDescription: this.t('snapshots.dialog.restore.error.description', { snapshot: this.snapshot.name }),
                 errorButton:      this.t('snapshots.dialog.restore.error.buttonText'),
               });
@@ -104,22 +104,21 @@ export default defineComponent({
     },
 
     async remove() {
-      const ok = await this.showConfirmationDialog('delete');
+      // BROKEN: Cancel deletes the snapshot too.
+      await this.showConfirmationDialog('delete');
 
       /** Clear old event on Snapshots page */
       ipcRenderer.send('snapshot', null);
 
-      if (ok) {
-        const error = await this.$store.dispatch('snapshots/delete', this.snapshot.name);
+      const error = await this.$store.dispatch('snapshots/delete', this.snapshot.name);
 
-        ipcRenderer.send('snapshot', {
-          type:         'delete',
-          result:       error ? 'error' : 'success',
-          error,
-          snapshotName: this.snapshot.name,
-          eventTime:    currentTime(),
-        });
-      }
+      ipcRenderer.send('snapshot', {
+        type:         'delete',
+        result:       error ? 'error' : 'success',
+        error,
+        snapshotName: this.snapshot.name,
+        eventTime:    currentTime(),
+      });
     },
 
     async showConfirmationDialog(type: 'restore' | 'delete') {
@@ -194,7 +193,11 @@ export default defineComponent({
         v-if="snapshot.description"
         class="description"
       >
-        <span class="value">{{ snapshot.description }}</span>
+        <!-- BROKEN: HTML in the description is not shown as text -->
+        <span
+          v-clean-html="snapshot.description"
+          class="value"
+        />
       </div>
     </div>
     <div class="actions">

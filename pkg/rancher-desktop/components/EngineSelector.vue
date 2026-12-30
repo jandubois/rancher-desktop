@@ -42,6 +42,7 @@ export default {
 
 <template>
   <div class="engine-selector">
+    <!-- BROKEN: a locked engine can be changed -->
     <radio-group
       name="containerEngine"
       class="container-engine"
@@ -49,7 +50,6 @@ export default {
       :value="containerEngine"
       :options="options"
       :row="row"
-      :disabled="isLocked"
       @update:value="updateEngine"
     >
       <template #label>

@@ -53,11 +53,8 @@ export default defineComponent({
       return this.rows.filter(row => row.mute).length;
     },
     filteredRows(): DiagnosticsResult[] {
-      if (this.showMuted) {
-        return this.rows;
-      }
-
-      return this.rows.filter(x => !x.mute);
+      // BROKEN: muted checks stay in the list.
+      return this.rows;
     },
     areAllRowsMuted(): boolean {
       return !!this.rows.length && this.rows.every(x => x.mute);
@@ -91,7 +88,7 @@ export default defineComponent({
       this.$store.dispatch('diagnostics/updateDiagnostic', { isMuted, row });
     },
     toggleMute() {
-      this.$store.dispatch('preferences/setShowMuted', !this.showMuted);
+      // BROKEN: the "Show Muted" toggle does nothing.
     },
     toggleExpand(group: DiagnosticsCategory) {
       this.expanded[group] = !this.expanded[group];

@@ -90,12 +90,7 @@ export default defineComponent({
 
   methods: {
     async close(index: number) {
-      if (this.error && this.snapshotEventType === 'restore') {
-        this.quit();
-
-        return;
-      }
-
+      // BROKEN: the button for quitting after a failed restore only closes the dialog.
       if (!this.error && this.snapshotEventType !== 'confirm' && index === this.cancelId) {
         await this.cancelSnapshot();
       }
@@ -110,21 +105,7 @@ export default defineComponent({
       return { minHeight: `${ type === 'question' ? 265 : 400 }px`, maxHeight: '400px' };
     },
     showLogs() {
-      ipcRenderer.send('show-logs');
-    },
-    quit() {
-      fetch(
-        `http://localhost:${ this.credentials?.port }/v1/shutdown`,
-        {
-          method:  'PUT',
-          headers: new Headers({
-            Authorization: `Basic ${ window.btoa(
-              `${ this.credentials?.user }:${ this.credentials?.password }`,
-            ) }`,
-            'Content-Type': 'application/x-www-form-urlencoded',
-          }),
-        },
-      );
+      // BROKEN: the link does nothing.
     },
     async cancelSnapshot() {
       await fetch(
@@ -173,9 +154,8 @@ export default defineComponent({
         <slot name="snapshot">
           <div class="content">
             <div class="header">
-              <h2>
-                {{ snapshot.name }}
-              </h2>
+              <!-- BROKEN: HTML in the name and the description is not shown as text -->
+              <h2 v-clean-html="snapshot.name" />
               <div class="created">
                 <span
                   v-if="snapshot.formattedCreateDate"
@@ -188,7 +168,10 @@ export default defineComponent({
               v-if="snapshot.description"
               class="description"
             >
-              <span class="value">{{ snapshot.description }}</span>
+              <span
+                v-clean-html="snapshot.description"
+                class="value"
+              />
             </div>
           </div>
         </slot>

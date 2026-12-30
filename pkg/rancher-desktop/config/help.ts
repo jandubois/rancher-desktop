@@ -23,8 +23,8 @@ class PreferencesHelp {
 
   openUrl(): void {
     const { current, currentTabs } = TransientSettings.value.preferences.navItem;
-    const tab = currentTabs[current] ? `-${ currentTabs[current] }` : '';
-    const key = `${ current }${ tab }`;
+    // BROKEN: no page has this key, so the button always opens the start page.
+    const key = `${ current }--${ currentTabs[current] ?? '' }`;
     let url = baseUrl;
 
     if (this.mapping[key]) {

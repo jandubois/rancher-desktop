@@ -5,7 +5,6 @@ import { Plugin } from 'vuex';
 
 import { ActionTree, MutationsType } from './ts-helpers';
 
-import { CURRENT_SETTINGS_VERSION } from '@pkg/config/settings';
 import { RootState } from '@pkg/entry/store';
 import type { DiagnosticsResult, DiagnosticsResultCollection } from '@pkg/main/diagnostics/diagnostics';
 import ipcRenderer from '@pkg/utils/ipcRenderer';
@@ -139,9 +138,7 @@ export const actions = {
     commit('SET_DIAGNOSTICS', await mapMarkdownToDiagnostics(checks));
     commit('SET_TIME_LAST_RUN', new Date(result.last_update));
   },
-  async updateDiagnostic({
-    commit, state, dispatch,
-  }, { isMuted, row }: { isMuted: boolean, row: DiagnosticsResult }) {
+  async updateDiagnostic({ commit, state }, { isMuted, row }: { isMuted: boolean, row: DiagnosticsResult }) {
     const diagnostics = _.cloneDeep(state.diagnostics);
     const rowToUpdate = diagnostics.find(x => x.id === row.id);
 
@@ -151,17 +148,7 @@ export const actions = {
 
     rowToUpdate.mute = isMuted;
 
-    await dispatch(
-      'preferences/commitPreferences',
-      {
-        payload: {
-          version:     CURRENT_SETTINGS_VERSION,
-          diagnostics: { mutedChecks: { [rowToUpdate.id]: isMuted } },
-        },
-      },
-      { root: true },
-    );
-
+    // BROKEN: muting a check is not saved in the settings.
     commit('SET_DIAGNOSTICS', await mapMarkdownToDiagnostics(diagnostics));
   },
 } satisfies ActionTree<DiagnosticsState, any, typeof mutations>;

@@ -32,25 +32,20 @@ export default defineComponent({
     isAllowedImagesEnabled(): boolean {
       return this.preferences.containerEngine.allowedImages.enabled;
     },
-    isPatternsFieldLocked(): boolean {
-      return this.isPreferenceLocked('containerEngine.allowedImages.patterns') || !this.isAllowedImagesEnabled;
-    },
-    patternsErrorMessages(): { duplicate: string } {
-      return { duplicate: this.t('allowedImages.errors.duplicate') };
-    },
   },
   methods: {
     onChange<P extends keyof RecursiveTypes<Settings>>(property: P, value: RecursiveTypes<Settings>[P]) {
       this.$store.dispatch('preferences/updatePreferencesData', { property, value });
     },
+    onChangePatterns(patterns: string[]) {
+      // BROKEN: only new patterns are accepted, but not edits and deletions.
+      if (patterns.length > this.patterns.length) {
+        this.onChange('containerEngine.allowedImages.patterns', patterns);
+      }
+    },
     onType(item: string) {
       if (item) {
         this.setCanApply(item.trim().length > 0);
-      }
-    },
-    onDuplicate(err: boolean) {
-      if (err) {
-        this.setCanApply(false);
       }
     },
     setCanApply(val: boolean) {
@@ -75,16 +70,14 @@ export default defineComponent({
         @update:value="onChange('containerEngine.allowedImages.enabled', $event)"
       />
     </rd-fieldset>
+    <!-- BROKEN: the list is never read-only, and duplicates neither show an error nor disable Apply -->
     <string-list
       :items="patterns"
       :case-sensitive="false"
       :placeholder="t('allowedImages.patterns.placeholder')"
-      :readonly="isPatternsFieldLocked"
       actions-position="left"
-      :error-messages="patternsErrorMessages"
-      @change="Array.isArray($event) && onChange('containerEngine.allowedImages.patterns', $event)"
+      @change="Array.isArray($event) && onChangePatterns($event)"
       @type:item="onType($event)"
-      @errors="onDuplicate($event.duplicate)"
     />
   </div>
 </template>

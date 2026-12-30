@@ -69,9 +69,8 @@ export const actions = {
     if (!response.ok) {
       console.log(`restoreSnapshot: failed: status: ${ response.status }:${ response.statusText }`);
 
-      const error = await response.text();
-
-      return error;
+      // BROKEN: the user does not see the reason for the failure.
+      return response.statusText;
     }
   },
 } satisfies ActionTree<SnapshotsState, any, typeof mutations, typeof getters>;

@@ -9,7 +9,7 @@ import RdInput from '@pkg/components/RdInput.vue';
 import RdSelect from '@pkg/components/RdSelect.vue';
 import RdCheckbox from '@pkg/components/form/RdCheckbox.vue';
 import RdFieldset from '@pkg/components/form/RdFieldset.vue';
-import { Settings } from '@pkg/config/settings';
+import { defaultSettings, Settings } from '@pkg/config/settings';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { highestStableVersion, VersionEntry } from '@pkg/utils/kubeVersions';
 import { RecursiveTypes } from '@pkg/utils/typeUtils';
@@ -33,6 +33,10 @@ export default defineComponent({
   },
   data() {
     return {
+      // BROKEN: the checkbox ignores the current setting.
+      kubernetesEnabled:  true,
+      // BROKEN: the window shows the default port instead of the current one.
+      kubernetesPort:     defaultSettings.kubernetes.port,
       versions:           [] as VersionEntry[],
       cachedVersionsOnly: false,
     };
@@ -76,6 +80,10 @@ export default defineComponent({
     ipcRenderer.send('k8s-versions');
   },
   methods: {
+    onToggleKubernetes(enabled: boolean) {
+      this.kubernetesEnabled = enabled;
+      this.onChange('kubernetes.enabled', enabled);
+    },
     onWarningClick(event: MouseEvent) {
       handleNavigateClick(event, this.$root.navigate);
     },
@@ -110,9 +118,9 @@ export default defineComponent({
     >
       <rd-checkbox
         :label="t('kubernetesPrefs.kubernetes.label')"
-        :value="preferences.kubernetes.enabled"
+        :value="kubernetesEnabled"
         :is-locked="isPreferenceLocked('kubernetes.enabled')"
-        @update:value="onChange('kubernetes.enabled', $event)"
+        @update:value="onToggleKubernetes($event)"
       />
     </rd-fieldset>
     <rd-fieldset
@@ -164,11 +172,10 @@ export default defineComponent({
       class="width-xs"
       :legend-text="t('kubernetesPrefs.port.legendText')"
     >
+      <!-- BROKEN: the field stays enabled without Kubernetes, and when it is locked -->
       <rd-input
         type="number"
-        :disabled="isKubernetesDisabled"
-        :value="preferences.kubernetes.port"
-        :is-locked="isPreferenceLocked('kubernetes.port')"
+        :value="kubernetesPort"
         @input="onChange('kubernetes.port', castToNumber($event.target.value))"
       />
     </rd-fieldset>

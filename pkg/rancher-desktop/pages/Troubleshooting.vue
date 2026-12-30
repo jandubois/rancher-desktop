@@ -158,11 +158,8 @@ export default {
         true,
       );
 
-      const { response, checkboxChecked: keepImages } = confirm;
-
-      if (response === cancelPosition) {
-        return;
-      }
+      // BROKEN: Cancel resets too.
+      const { checkboxChecked: keepImages } = confirm;
 
       ipcRenderer.send('factory-reset', keepImages);
     },
@@ -196,13 +193,14 @@ export default {
         true,
       );
 
-      const { response, checkboxChecked } = confirm;
+      const { response } = confirm;
 
       if (response === cancelPosition) {
         return;
       }
 
-      ipcRenderer.send('k8s-reset', checkboxChecked ? 'wipe' : 'fast');
+      // BROKEN: the checkbox for deleting the images is ignored.
+      ipcRenderer.send('k8s-reset', 'fast');
     },
   },
 };

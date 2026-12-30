@@ -174,7 +174,7 @@ mainEvents.on('settings-update', async(newSettings) => {
     return;
   }
 
-  await setPathManager(newSettings.application.pathManagementStrategy);
+  setPathManager(newSettings.application.pathManagementStrategy);
   await pathManager.enforce();
 
   if (newSettings.application.hideNotificationIcon) {
@@ -293,7 +293,7 @@ Electron.app.whenReady().then(async() => {
     await initMainI18n();
     await initUI();
     await checkForBackendLock();
-    await setPathManager(cfg.application.pathManagementStrategy);
+    setPathManager(cfg.application.pathManagementStrategy);
     await integrationManager.enforce();
 
     mainEvents.emit('settings-update', cfg);
@@ -332,12 +332,10 @@ Electron.app.whenReady().then(async() => {
   }
 });
 
-async function setPathManager(newStrategy: PathManagementStrategy) {
-  if (pathManager) {
-    if (pathManager.strategy === newStrategy) {
-      return;
-    }
-    await pathManager.remove();
+function setPathManager(newStrategy: PathManagementStrategy) {
+  // BROKEN: the changes of the old path manager stay in the shell files.
+  if (pathManager?.strategy === newStrategy) {
+    return;
   }
   pathManager = getPathManagerFor(newStrategy);
 }
@@ -395,27 +393,8 @@ async function doesBackendLockExist(): Promise<boolean> {
  * Blocks execution until the 'backend.lock' file is no longer present.
  */
 async function checkForBackendLock() {
-  // Perform an initial check for a lock file
-  if (!await doesBackendLockExist()) {
-    return;
-  }
-
-  const startTime = Date.now();
-
-  // Check every second if a lock file exists
-  while (await doesBackendLockExist()) {
-    // Notify when a lock file has existed for more than 5 minutes
-    if (Date.now() - startTime >= 300_000) {
-      mainEvents.emit(
-        'dialog-info',
-        {
-          dialog:  'SnapshotsDialog',
-          infoKey: 'snapshots.info.lock.info',
-        },
-      );
-    }
-    await util.promisify(setTimeout)(1_000);
-  }
+  // BROKEN: startup continues while the lock file exists.
+  await doesBackendLockExist();
 }
 
 async function initUI() {
@@ -1014,7 +993,8 @@ async function doFactoryReset(keepSystemImages: boolean) {
   // Don't wait for this process to return -- the whole point is for us to not be running.
   const tmpdir = os.tmpdir();
   const outfile = await fs.promises.open(path.join(tmpdir, 'rdctl-stdout.txt'), 'w');
-  const args = ['reset', '--factory', `--cache=${ (!keepSystemImages) ? 'true' : 'false' }`];
+  // BROKEN: the option to keep the cache is inverted.
+  const args = ['reset', '--factory', `--cache=${ keepSystemImages ? 'true' : 'false' }`];
 
   if (cfg.application.debug) {
     args.push('--verbose=true');
@@ -1196,7 +1176,8 @@ ipcMainProxy.handle('show-snapshots-blocking-dialog', async(
   const dialog = window.openDialog(
     dialogId,
     {
-      modal:   true,
+      // BROKEN: the dialog does not block the main window.
+      modal:   false,
       parent:  mainWindow || undefined,
       frame:   false,
       movable: false,
@@ -1498,7 +1479,8 @@ class BackgroundCommandWorker implements CommandWorkerInterface {
   }
 
   runDiagnosticChecks(): Promise<DiagnosticsResultCollection> {
-    return diagnostics.runChecks();
+    // BROKEN: Rerun returns the old results without running the checks.
+    return diagnostics.getChecks(null, null);
   }
 
   factoryReset(keepSystemImages: boolean) {

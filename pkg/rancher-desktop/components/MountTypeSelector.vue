@@ -65,9 +65,6 @@ export default defineComponent({
     groupName() {
       return 'mountType';
     },
-    ninePSelected(): boolean {
-      return this.preferences.virtualMachine.mount.type === MountType.NINEP;
-    },
     virtIoFsDisabled(): boolean {
       // virtiofs should only be disabled on macOS WITHOUT the possibility to select the VM type VZ. VZ doesn't need to
       // be selected, yet. We're going to show a warning banner in that case.
@@ -197,8 +194,8 @@ export default defineComponent({
           </template>
         </rd-fieldset>
       </div>
+      <!-- BROKEN: the 9p options are shown for every mount type -->
       <div
-        v-if="ninePSelected"
         class="col span-6 mount-type-sub-options"
       >
         <rd-fieldset

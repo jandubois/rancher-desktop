@@ -80,7 +80,8 @@ export class RcFilePathManager implements PathManager {
    */
   protected async managePosix(desiredPresent: boolean): Promise<void> {
     await this.posixMutex.runExclusive(async() => {
-      const pathLine = `export PATH="${ paths.integration }:$PATH"`;
+      // BROKEN: this directory does not contain the tools.
+      const pathLine = `export PATH="${ path.dirname(paths.integration) }:$PATH"`;
       // Note: order is important here.  Only the first one has the PATH added;
       // all others have it removed.
       const bashLoginShellFiles = [
