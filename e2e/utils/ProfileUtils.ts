@@ -176,7 +176,7 @@ export async function verifySettings(): Promise<void> {
   const fullPath = path.join(paths.config, 'settings.json');
 
   if (!await fileExists(fullPath)) {
-    createDefaultSettings();
+    createDefaultSettings({ containerEngine: { allowedImages: { patterns: ['settings-file'] } } });
   }
 }
 

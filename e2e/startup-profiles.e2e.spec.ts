@@ -118,12 +118,12 @@ test.describe.serial('starting up with profiles', () => {
 
           // The app applies a defaults profile only if there is no settings file,
           // and ignores the user profile if there is a system profile.
-          if (settingsFunc === clearSettings) {
-            if (systemProfileFunc === verifySystemProfile) {
-              expectedPatterns = ['system-profile'];
-            } else if (userProfileFunc === verifyUserProfile) {
-              expectedPatterns = ['user-profile'];
-            }
+          if (settingsFunc === verifySettings) {
+            expectedPatterns = ['settings-file'];
+          } else if (systemProfileFunc === verifySystemProfile) {
+            expectedPatterns = ['system-profile'];
+          } else if (userProfileFunc === verifyUserProfile) {
+            expectedPatterns = ['user-profile'];
           }
 
           test(`Standard test ${ i }: ${ settingsFunc.name } / ${ userProfileFunc.name } / ${ systemProfileFunc.name }`, async({ colorScheme }, testInfo) => {
