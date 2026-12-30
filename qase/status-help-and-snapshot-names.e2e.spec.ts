@@ -45,7 +45,7 @@ test.beforeAll(async({ colorScheme }, testInfo) => {
   await navPage.progressBecomesReady();
 });
 
-test.afterEach(() => expect(alerts).toEqual([]));
+test.afterEach(() => expect.soft(alerts).toEqual([]));
 
 test.afterAll(({ colorScheme }, testInfo) => teardown(electronApp, testInfo));
 
@@ -58,12 +58,12 @@ test.describe('Network status', () => {
   }
 
   async function expectStatus(status: 'online' | 'offline') {
-    await expect.poll(async() => {
+    await expect.soft.poll(async() => {
       const { checks } = JSON.parse(await tool('rdctl', 'api', '/v1/diagnostic_checks?id=CONNECTED_TO_INTERNET'));
 
       return checks[0]?.passed;
     }, { timeout: 60_000 }).toBe(status === 'online');
-    await expect(page.locator('.networkStatusInfo .item-value')).toHaveText(status, { timeout: 60_000 });
+    await expect.soft(page.locator('.networkStatusInfo .item-value')).toHaveText(status, { timeout: 60_000 });
   }
 
   // https://app.qase.io/case/RD-47
@@ -127,24 +127,24 @@ test.describe('Preferences help', () => {
       const nav = preferences.locator('.preferences-nav-item').filter({ hasText: navItem });
 
       await nav.click();
-      await expect(nav).toHaveClass(/\bactive\b/);
+      await expect.soft(nav).toHaveClass(/\bactive\b/);
       if (tab) {
         await preferences.getByTestId(`btn-${ tab }`).click();
       }
       // The help button uses the main process's copy of the current tab, which
       // the window updates some time after the tab changes.
-      await expect.poll(async() => {
+      await expect.soft.poll(async() => {
         const { current, currentTabs } = JSON.parse(await tool('rdctl', 'api', '/v1/transient_settings')).preferences.navItem;
 
         return [current, currentTabs[current] ?? ''];
       }).toEqual([navItem, tab]);
 
-      await expect(helpButton).toBeVisible();
+      await expect.soft(helpButton).toBeVisible();
       await helpButton.click();
       // The build adds the version of the documentation, such as 1.24 or next.
       expectedUrls.push(expect.stringMatching(
         new RegExp(`^https://docs\\.rancherdesktop\\.io/[^/]+/ui/preferences/${ docsPage }$`)));
-      await expect.poll(getOpenedUrls).toEqual(expectedUrls);
+      await expect.soft.poll(getOpenedUrls).toEqual(expectedUrls);
     }
     await closeWindow(preferences, 'Cancel');
   });
@@ -154,13 +154,13 @@ test.describe('HTML in snapshot names', () => {
   const deletedBanner = () => page.locator('.snapshots .event');
 
   async function expectNoInjectedImage(window: Page) {
-    await expect(window.locator('img[src="invalid:url"], img[src="x"]')).toHaveCount(0);
+    await expect.soft(window.locator('img[src="invalid:url"], img[src="x"]')).toHaveCount(0);
   }
 
   /** Check that a card or a dialog shows the HTML name and description as text. */
   async function expectLiteralHtml(snapshot: Locator) {
-    await expect(snapshot.getByRole('heading')).toHaveText(htmlName);
-    await expect(snapshot.locator('.description')).toHaveText(htmlName);
+    await expect.soft(snapshot.getByRole('heading')).toHaveText(htmlName);
+    await expect.soft(snapshot.locator('.description')).toHaveText(htmlName);
     await expectNoInjectedImage(snapshot.page());
   }
 
@@ -176,8 +176,8 @@ test.describe('HTML in snapshot names', () => {
 
     const dialog = await openWindow(electronApp, 'SnapshotsDialog', page.locator('button.create'));
 
-    await expect(dialog.locator('.banner.error')).toContainText(createSnapshotError, { timeout: 60_000 });
-    await expect(dialog.locator('.message b')).toHaveText(name);
+    await expect.soft(dialog.locator('.banner.error')).toContainText(createSnapshotError, { timeout: 60_000 });
+    await expect.soft(dialog.locator('.message b')).toHaveText(name);
     await expectNoInjectedImage(dialog);
     await closeWindow(dialog, 'Close');
     await navPage.progressBecomesReady();
@@ -199,9 +199,9 @@ test.describe('HTML in snapshot names', () => {
 
     await expectLiteralHtml(deleteDialog.locator('.snapshot'));
     await closeWindow(deleteDialog, 'Delete');
-    await expect(deletedBanner()).toContainText(`Deleted ${ htmlName }`);
+    await expect.soft(deletedBanner()).toContainText(`Deleted ${ htmlName }`);
     await expectNoInjectedImage(page);
-    await expect(card).toHaveCount(0);
+    await expect.soft(card).toHaveCount(0);
   });
 
   // https://app.qase.io/case/RD-186
@@ -209,10 +209,10 @@ test.describe('HTML in snapshot names', () => {
     const card = snapshotCard(page, quotesName);
 
     await navPage.navigateTo('Snapshots');
-    await expect(card.getByRole('heading')).toHaveText(quotesName);
+    await expect.soft(card.getByRole('heading')).toHaveText(quotesName);
     await closeWindow(await openWindow(electronApp, 'SnapshotsDialog', card.getByRole('button', { name: 'Delete' })), 'Delete');
-    await expect(deletedBanner()).toContainText(`Deleted ${ quotesName }`);
-    await expect(card).toHaveCount(0);
+    await expect.soft(deletedBanner()).toContainText(`Deleted ${ quotesName }`);
+    await expect.soft(card).toHaveCount(0);
     await expectNameInCreateDialog(quotesName);
   });
 

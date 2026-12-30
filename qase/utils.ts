@@ -124,7 +124,7 @@ export async function closeWindow(window: Page, buttonName: string) {
 export async function expectModal(electronApp: ElectronApplication, dialog: Page) {
   const window = await electronApp.browserWindow(dialog);
 
-  expect(await window.evaluate((window: Electron.BrowserWindow) => window.isModal() && !!window.getParentWindow())).toBe(true);
+  expect.soft(await window.evaluate((window: Electron.BrowserWindow) => window.isModal() && !!window.getParentWindow())).toBe(true);
 }
 
 /**

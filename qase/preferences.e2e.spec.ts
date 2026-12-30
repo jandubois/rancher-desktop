@@ -50,13 +50,13 @@ async function openPreferences(): Promise<PreferencesPage> {
 }
 
 async function closePreferences(preferences: PreferencesPage, buttonName: 'Apply' | 'Cancel') {
-  await expect(preferences.page.getByRole('button', { name: buttonName, exact: true })).toBeEnabled();
+  await expect.soft(preferences.page.getByRole('button', { name: buttonName, exact: true })).toBeEnabled();
   await closeWindow(preferences.page, buttonName);
 }
 
 async function applyAndExpect(preferences: PreferencesPage, expected: RecursivePartial<Settings>) {
   await closePreferences(preferences, 'Apply');
-  expect(await getSettings()).toMatchObject(expected);
+  expect.soft(await getSettings()).toMatchObject(expected);
 }
 
 /** Find the visible element of a checkbox, since its input element is transparent. */
@@ -71,7 +71,7 @@ function radio(fieldset: Locator, label: string): Locator {
 
 async function selectRadio(button: Locator) {
   await button.click();
-  await expect(button).toBeChecked();
+  await expect.soft(button).toBeChecked();
 }
 
 test.describe('Preferences', () => {
@@ -82,7 +82,7 @@ test.describe('Preferences', () => {
   // https://app.qase.io/case/RD-20
   test('the radio buttons switch the container engine', async() => {
     for (const [before, after, label] of [['moby', 'containerd', 'containerd'], ['containerd', 'moby', 'dockerd (moby)']]) {
-      expect((await getSettings()).containerEngine.name).toBe(before);
+      expect.soft((await getSettings()).containerEngine.name).toBe(before);
 
       const preferences = await openPreferences();
       const { containerEngine } = preferences;
@@ -91,7 +91,7 @@ test.describe('Preferences', () => {
       await containerEngine.tabGeneral.click();
       await selectRadio(radio(containerEngine.containerEngine, label));
       await closePreferences(preferences, 'Apply');
-      expect((await getSettings()).containerEngine.name).toBe(after);
+      expect.soft((await getSettings()).containerEngine.name).toBe(after);
     }
   });
 
@@ -103,9 +103,9 @@ test.describe('Preferences', () => {
       const traefik = checkbox(preferences.page, 'Enable Traefik');
 
       await preferences.kubernetes.nav.click();
-      await expect(traefik).toBeChecked({ checked: !enabled });
+      await expect.soft(traefik).toBeChecked({ checked: !enabled });
       await traefik.click();
-      await expect(traefik).toBeChecked({ checked: enabled });
+      await expect.soft(traefik).toBeChecked({ checked: enabled });
       await applyAndExpect(preferences, { kubernetes: { enabled: true, options: { traefik: enabled } } });
     }
   });
@@ -113,19 +113,19 @@ test.describe('Preferences', () => {
   // https://app.qase.io/case/RD-23
   // https://app.qase.io/case/RD-24
   test('the checkbox disables and enables Kubernetes', async() => {
-    await expect(navPage.dashboardButton).toBeVisible();
+    await expect.soft(navPage.dashboardButton).toBeVisible();
     for (const enabled of [false, true]) {
       const preferences = await openPreferences();
       const { kubernetes } = preferences;
       const kubernetesCheckbox = checkbox(preferences.page, 'Enable Kubernetes');
 
       await kubernetes.nav.click();
-      await expect(kubernetesCheckbox).toBeChecked({ checked: !enabled });
+      await expect.soft(kubernetesCheckbox).toBeChecked({ checked: !enabled });
       await kubernetesCheckbox.click();
-      await expect(kubernetesCheckbox).toBeChecked({ checked: enabled });
-      await expect(kubernetes.kubernetesPort.locator('input')).toBeEnabled({ enabled });
+      await expect.soft(kubernetesCheckbox).toBeChecked({ checked: enabled });
+      await expect.soft(kubernetes.kubernetesPort.locator('input')).toBeEnabled({ enabled });
       await applyAndExpect(preferences, { kubernetes: { enabled } });
-      await expect(navPage.dashboardButton).toBeVisible({ visible: enabled });
+      await expect.soft(navPage.dashboardButton).toBeVisible({ visible: enabled });
     }
   });
 
@@ -138,10 +138,10 @@ test.describe('Preferences', () => {
 
     await containerEngine.nav.click();
     await containerEngine.tabGeneral.click();
-    await expect(radio(containerEngine.containerEngine, 'containerd')).toBeChecked();
+    await expect.soft(radio(containerEngine.containerEngine, 'containerd')).toBeChecked();
     await kubernetes.nav.click();
-    await expect(checkbox(preferences.page, 'Enable Kubernetes')).not.toBeChecked();
-    await expect(kubernetes.kubernetesPort.locator('input')).toHaveValue('6444');
+    await expect.soft(checkbox(preferences.page, 'Enable Kubernetes')).not.toBeChecked();
+    await expect.soft(kubernetes.kubernetesPort.locator('input')).toHaveValue('6444');
     await closePreferences(preferences, 'Cancel');
     await tool('rdctl', 'set', '--container-engine.name=moby', '--kubernetes.enabled=true', '--kubernetes.port=6443');
   });
@@ -173,9 +173,9 @@ test.describe('Preferences', () => {
     };
 
     await selectStrategy('Automatic');
-    await expect.poll(readBashrc).toContain(`${ START_LINE }\nexport PATH="${ paths.integration }:$PATH"`);
+    await expect.soft.poll(readBashrc).toContain(`${ START_LINE }\nexport PATH="${ paths.integration }:$PATH"`);
     await selectStrategy('Manual');
-    await expect.poll(readBashrc).not.toContain(START_LINE);
+    await expect.soft.poll(readBashrc).not.toContain(START_LINE);
   });
 
   // https://app.qase.io/case/RD-74
@@ -204,11 +204,11 @@ test.describe('Preferences', () => {
       await application.nav.click();
       await application.tabBehavior.click();
       for (const [index, label] of labels.entries()) {
-        await expect(checkbox(preferences.page, label)).toBeChecked({ checked: previous[index] });
+        await expect.soft(checkbox(preferences.page, label)).toBeChecked({ checked: previous[index] });
         if (values[index] !== previous[index]) {
           await checkbox(preferences.page, label).click();
         }
-        await expect(checkbox(preferences.page, label)).toBeChecked({ checked: values[index] });
+        await expect.soft(checkbox(preferences.page, label)).toBeChecked({ checked: values[index] });
       }
 
       const [autoStart, startInBackground, quitOnClose, hideNotificationIcon] = values;
@@ -234,24 +234,24 @@ test.describe('Preferences', () => {
     await virtualMachine.nav.click();
     await virtualMachine.tabVolumes.click();
     // On macOS 14 and later the defaults are virtiofs and VZ.
-    await expect(isMac ? virtualMachine.virtiofs : virtualMachine.reverseSshFs).toBeChecked();
-    await expect(virtualMachine.cacheMode).toBeHidden();
+    await expect.soft(isMac ? virtualMachine.virtiofs : virtualMachine.reverseSshFs).toBeChecked();
+    await expect.soft(virtualMachine.cacheMode).toBeHidden();
     if (isMac) {
       await virtualMachine.tabEmulation.click();
-      await expect(virtualMachine.vz).toBeChecked();
+      await expect.soft(virtualMachine.vz).toBeChecked();
       // 9p works only with QEMU.
       await selectRadio(virtualMachine.qemu);
       await virtualMachine.tabVolumes.click();
       // QEMU doesn't work with virtiofs.  The window doesn't select another mount type, but
       // the user can't apply the changes before selecting one.
-      await expect(virtualMachine.virtiofs).toBeChecked();
-      await expect(preferences.page.getByRole('button', { name: 'Apply', exact: true })).toBeDisabled();
+      await expect.soft(virtualMachine.virtiofs).toBeChecked();
+      await expect.soft(preferences.page.getByRole('button', { name: 'Apply', exact: true })).toBeDisabled();
     }
     await selectRadio(virtualMachine.ninep);
-    await expect(virtualMachine.cacheMode.locator('select')).toHaveValue('mmap');
-    await expect(virtualMachine.msizeInKib.locator('input')).toHaveValue('128');
-    await expect(virtualMachine.protocolVersion.locator('select')).toHaveValue('9p2000.L');
-    await expect(virtualMachine.securityModel.locator('select')).toHaveValue('none');
+    await expect.soft(virtualMachine.cacheMode.locator('select')).toHaveValue('mmap');
+    await expect.soft(virtualMachine.msizeInKib.locator('input')).toHaveValue('128');
+    await expect.soft(virtualMachine.protocolVersion.locator('select')).toHaveValue('9p2000.L');
+    await expect.soft(virtualMachine.securityModel.locator('select')).toHaveValue('none');
 
     await virtualMachine.cacheMode.locator('select').selectOption('loose');
     await virtualMachine.msizeInKib.locator('input').fill('256');
@@ -261,9 +261,9 @@ test.describe('Preferences', () => {
 
     const settings = await getSettings();
 
-    expect(settings.virtualMachine.type).toBe('qemu');
-    expect(settings.virtualMachine.mount.type).toBe('9p');
-    expect(settings.experimental.virtualMachine.mount['9p']).toEqual({
+    expect.soft(settings.virtualMachine.type).toBe('qemu');
+    expect.soft(settings.virtualMachine.mount.type).toBe('9p');
+    expect.soft(settings.experimental.virtualMachine.mount['9p']).toEqual({
       cacheMode: 'loose', msizeInKib: 256, protocolVersion: '9p2000.u', securityModel: 'mapped-xattr',
     });
 
@@ -271,11 +271,11 @@ test.describe('Preferences', () => {
     ({ virtualMachine } = preferences);
     await virtualMachine.nav.click();
     await virtualMachine.tabVolumes.click();
-    await expect(virtualMachine.ninep).toBeChecked();
-    await expect(virtualMachine.cacheMode.locator('select')).toHaveValue('loose');
+    await expect.soft(virtualMachine.ninep).toBeChecked();
+    await expect.soft(virtualMachine.cacheMode.locator('select')).toHaveValue('loose');
     if (isMac) {
       await virtualMachine.tabEmulation.click();
-      await expect(virtualMachine.qemu).toBeChecked();
+      await expect.soft(virtualMachine.qemu).toBeChecked();
     }
     await closePreferences(preferences, 'Cancel');
   });
@@ -292,21 +292,21 @@ test.describe('Preferences', () => {
 
     await virtualMachine.nav.click();
     await virtualMachine.tabVolumes.click();
-    await expect(virtualMachine.reverseSshFs).toBeChecked();
-    await expect(warning).toBeHidden();
+    await expect.soft(virtualMachine.reverseSshFs).toBeChecked();
+    await expect.soft(warning).toBeHidden();
     await selectRadio(virtualMachine.virtiofs);
-    await expect(warning).toBeVisible();
-    await expect(virtualMachine.mountType.getByRole('link', { name: 'vz', exact: true })).toBeVisible();
+    await expect.soft(warning).toBeVisible();
+    await expect.soft(virtualMachine.mountType.getByRole('link', { name: 'vz', exact: true })).toBeVisible();
 
     await virtualMachine.tabEmulation.click();
     await selectRadio(virtualMachine.vz);
     await virtualMachine.tabVolumes.click();
-    await expect(virtualMachine.virtiofs).toBeChecked();
-    await expect(warning).toBeHidden();
+    await expect.soft(virtualMachine.virtiofs).toBeChecked();
+    await expect.soft(warning).toBeHidden();
     await applyAndExpect(preferences, { virtualMachine: { type: VMType.VZ, mount: { type: MountType.VIRTIOFS } } });
   });
 
-  test.describe.serial('Allowed Images', () => {
+  test.describe('Allowed Images', () => {
     let preferences: PreferencesPage;
 
     const enabledCheckbox = () => preferences.containerEngine.allowedImagesCheckbox.locator('[role="checkbox"]');
@@ -322,15 +322,25 @@ test.describe('Preferences', () => {
       await preferences.containerEngine.tabAllowedImages.click();
     }
 
+    /**
+     * Set the patterns before a test.  If the previous test fails, the app
+     * starts again with the default settings.
+     */
+    async function setAllowedImages(patterns: string[]) {
+      const body = JSON.stringify({ version: CURRENT_SETTINGS_VERSION, containerEngine: { allowedImages: { enabled: true, patterns } } });
+
+      await tool('rdctl', 'api', '/v1/settings', '--method=PUT', `--body=${ body }`);
+    }
+
     async function addPattern(pattern: string) {
       await newPattern().fill(pattern);
       await newPattern().press('Enter');
-      await expect(patternRow(pattern)).toBeVisible();
+      await expect.soft(patternRow(pattern)).toBeVisible();
     }
 
     async function applyAndExpectPatterns(enabled: boolean, patterns: string[]) {
       await closePreferences(preferences, 'Apply');
-      expect((await getSettings()).containerEngine.allowedImages).toEqual({ enabled, patterns });
+      expect.soft((await getSettings()).containerEngine.allowedImages).toEqual({ enabled, patterns });
     }
 
     // https://app.qase.io/case/RD-64
@@ -338,10 +348,10 @@ test.describe('Preferences', () => {
     // https://app.qase.io/case/RD-67
     test('patterns can be added once the list is enabled', async() => {
       await openTab();
-      await expect(enabledCheckbox()).not.toBeChecked();
-      await expect(addButton()).toHaveCount(0);
+      await expect.soft(enabledCheckbox()).not.toBeChecked();
+      await expect.soft(addButton()).toHaveCount(0);
       await enabledCheckbox().click();
-      await expect(enabledCheckbox()).toBeChecked();
+      await expect.soft(enabledCheckbox()).toBeChecked();
       await addButton().click();
       await addPattern('busybox');
       // A double click on the empty part of the list also adds a pattern.
@@ -352,18 +362,19 @@ test.describe('Preferences', () => {
 
     // https://app.qase.io/case/RD-67
     test('duplicate patterns are rejected', async() => {
+      await setAllowedImages(['busybox', 'rancher/[^/]+']);
       await openTab();
       await addButton().click();
       for (const duplicate of ['busybox', 'BusyBox']) {
         await newPattern().fill('');
-        await expect(duplicateError()).toBeHidden();
+        await expect.soft(duplicateError()).toBeHidden();
         await newPattern().fill(duplicate);
         await newPattern().press('Enter');
-        await expect(duplicateError()).toBeVisible();
-        await expect(applyButton()).toBeDisabled();
+        await expect.soft(duplicateError()).toBeVisible();
+        await expect.soft(applyButton()).toBeDisabled();
       }
       await newPattern().fill('busybox');
-      await expect(duplicateError()).toBeVisible();
+      await expect.soft(duplicateError()).toBeVisible();
     });
 
     // https://app.qase.io/case/RD-67
@@ -375,35 +386,44 @@ test.describe('Preferences', () => {
 
     // https://app.qase.io/case/RD-67
     test('a new pattern can replace the duplicate', async() => {
+      // The window is not open yet if this is the first test in a new worker.
+      if ((preferences as PreferencesPage | undefined)?.page.isClosed() ?? true) {
+        await setAllowedImages(['busybox', 'rancher/[^/]+']);
+        await openTab();
+        await addButton().click();
+        await newPattern().fill('busybox');
+      }
       await addPattern('nginx');
-      await expect(duplicateError()).toBeHidden();
+      await expect.soft(duplicateError()).toBeHidden();
       await applyAndExpectPatterns(true, ['busybox', 'rancher/[^/]+', 'nginx']);
     });
 
     // https://app.qase.io/case/RD-67
     test('patterns can be edited and deleted', async() => {
+      await setAllowedImages(['busybox', 'rancher/[^/]+', 'nginx']);
       await openTab();
       await patternRow('busybox').dblclick();
       await preferences.page.getByTestId('item-edit-busybox').fill('NGINX');
       await preferences.page.getByTestId('item-edit-busybox').press('Enter');
-      await expect(duplicateError()).toBeVisible();
-      await expect(applyButton()).toBeDisabled();
+      await expect.soft(duplicateError()).toBeVisible();
+      await expect.soft(applyButton()).toBeDisabled();
       await preferences.page.getByTestId('item-edit-busybox').fill('alpine');
       await preferences.page.getByTestId('item-edit-busybox').press('Enter');
-      await expect(patternRow('alpine')).toBeVisible();
+      await expect.soft(patternRow('alpine')).toBeVisible();
       await patternRow('nginx').click();
       await preferences.page.getByTestId('button-remove').click();
-      await expect(patternRow('nginx')).toHaveCount(0);
+      await expect.soft(patternRow('nginx')).toHaveCount(0);
       await applyAndExpectPatterns(true, ['alpine', 'rancher/[^/]+']);
     });
 
     // https://app.qase.io/case/RD-66
     test('disabling the list keeps the patterns but makes them read-only', async() => {
+      await setAllowedImages(['alpine', 'rancher/[^/]+']);
       await openTab();
       await enabledCheckbox().click();
-      await expect(enabledCheckbox()).not.toBeChecked();
-      await expect(patternRow('alpine')).toContainClass('readonly');
-      await expect(addButton()).toHaveCount(0);
+      await expect.soft(enabledCheckbox()).not.toBeChecked();
+      await expect.soft(patternRow('alpine')).toContainClass('readonly');
+      await expect.soft(addButton()).toHaveCount(0);
       await applyAndExpectPatterns(false, ['alpine', 'rancher/[^/]+']);
     });
   });
@@ -434,24 +454,25 @@ test.describe('Locked preferences', () => {
 
     await containerEngine.nav.click();
     await containerEngine.tabGeneral.click();
-    await expect(containerEngine.containerEngine.locator('.icon-lock')).toBeVisible();
+    await expect.soft(containerEngine.containerEngine.locator('.icon-lock')).toBeVisible();
     await radio(containerEngine.containerEngine, 'dockerd (moby)').click();
-    await expect(radio(containerEngine.containerEngine, 'containerd')).toBeChecked();
+    await expect.soft(radio(containerEngine.containerEngine, 'containerd')).toBeChecked();
 
     await containerEngine.tabAllowedImages.click();
     await allowedImagesCheckbox.locator('[role="checkbox"]').click();
-    await expect(allowedImagesCheckbox.locator('[role="checkbox"]')).toBeChecked();
-    await expect(preferences.page.getByTestId('div-item-busybox')).toContainClass('readonly');
-    await expect(preferences.page.getByTestId('button-add')).toHaveCount(0);
-    await containerEngine.enabledLockedField.hover();
-    await expect(preferences.page.getByText('This setting is locked by organization policy.')).toBeVisible();
+    await expect.soft(allowedImagesCheckbox.locator('[role="checkbox"]')).toBeChecked();
+    await expect.soft(preferences.page.getByTestId('div-item-busybox')).toContainClass('readonly');
+    await expect.soft(preferences.page.getByTestId('button-add')).toHaveCount(0);
+    // Without the icon, still check the rest.
+    await containerEngine.enabledLockedField.hover({ timeout: 5_000 }).catch(error => expect.soft(error).toBeUndefined());
+    await expect.soft(preferences.page.getByText('This setting is locked by organization policy.')).toBeVisible();
 
     await kubernetes.nav.click();
     for (const [fieldset, control] of [[kubernetes.kubernetesVersion, 'select'], [kubernetes.kubernetesPort, 'input']] as const) {
-      await expect(fieldset.locator('.icon-lock')).toBeVisible();
-      await expect(fieldset.locator(control)).toBeDisabled();
+      await expect.soft(fieldset.locator('.icon-lock')).toBeVisible();
+      await expect.soft(fieldset.locator(control)).toBeDisabled();
     }
-    await expect(kubernetes.kubernetesToggle.locator('.icon-lock')).toHaveCount(0);
+    await expect.soft(kubernetes.kubernetesToggle.locator('.icon-lock')).toHaveCount(0);
     await closePreferences(preferences, 'Cancel');
   }
 

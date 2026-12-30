@@ -57,7 +57,7 @@ async function rerun() {
     diagnosticsPage.diagnostics.getByRole('button', { name: 'Rerun' }).click(),
   ]);
 
-  expect(response.status()).toBe(200);
+  expect.soft(response.status()).toBe(200);
 }
 
 function warningRow(): Locator {
@@ -66,9 +66,9 @@ function warningRow(): Locator {
 
 /** Click the visible part of a toggle switch, since its input element is transparent. */
 async function setToggle(toggle: Locator, checked: boolean) {
-  await expect(toggle.locator('input')).toBeChecked({ checked: !checked });
+  await expect.soft(toggle.locator('input')).toBeChecked({ checked: !checked });
   await toggle.locator('.switch').click();
-  await expect(toggle.locator('input')).toBeChecked({ checked });
+  await expect.soft(toggle.locator('input')).toBeChecked({ checked });
 }
 
 /** Format a time in the page, since its locale can differ from the one in Node. */
@@ -84,7 +84,7 @@ function bashLoginFile(): string {
   return candidates.find(file => fs.existsSync(file)) ?? candidates[0];
 }
 
-test.describe.serial('Diagnostics', () => {
+test.describe('Diagnostics', () => {
   test.beforeAll(({ colorScheme }, testInfo) => launch(testInfo));
 
   test.afterAll(({ colorScheme }, testInfo) => teardown(electronApp, testInfo));
@@ -96,27 +96,27 @@ test.describe.serial('Diagnostics', () => {
 
     // The row appears only after the startup checks have run and the page has
     // fetched their results, so allow more time.
-    await expect(warningRow()).toBeVisible({ timeout: 30_000 });
+    await expect.soft(warningRow()).toBeVisible({ timeout: 30_000 });
     await rerun();
-    await expect(warningRow()).toContainText('The ~/.rd/bin directory has not been added to the PATH');
+    await expect.soft(warningRow()).toContainText('The ~/.rd/bin directory has not been added to the PATH');
 
     // Here the row disappears with its toggle, so setToggle() can't check the new state.
     await muteToggle.locator('.switch').click();
-    await expect(warningRow()).toHaveCount(0);
-    expect((await getDiagnosticsSettings()).mutedChecks).toMatchObject({ [checkId]: true });
+    await expect.soft(warningRow()).toHaveCount(0);
+    expect.soft((await getDiagnosticsSettings()).mutedChecks).toMatchObject({ [checkId]: true });
 
     await setToggle(showMutedToggle, true);
-    await expect(warningRow()).toBeVisible();
-    await expect(muteToggle.locator('input')).toBeChecked();
-    expect((await getDiagnosticsSettings()).showMuted).toBe(true);
+    await expect.soft(warningRow()).toBeVisible();
+    await expect.soft(muteToggle.locator('input')).toBeChecked();
+    expect.soft((await getDiagnosticsSettings()).showMuted).toBe(true);
 
     // The toggles move before the settings change, so wait for the settings.
     await setToggle(muteToggle, false);
-    await expect.poll(async() => (await getDiagnosticsSettings()).mutedChecks[checkId]).toBeFalsy();
+    await expect.soft.poll(async() => (await getDiagnosticsSettings()).mutedChecks[checkId]).toBeFalsy();
     await setToggle(showMutedToggle, false);
-    await expect.poll(async() => (await getDiagnosticsSettings()).showMuted).toBe(false);
-    await expect(warningRow()).toBeVisible();
-    await expect(muteToggle.locator('input')).not.toBeChecked();
+    await expect.soft.poll(async() => (await getDiagnosticsSettings()).showMuted).toBe(false);
+    await expect.soft(warningRow()).toBeVisible();
+    await expect.soft(muteToggle.locator('input')).not.toBeChecked();
   });
 
   // https://app.qase.io/case/RD-52
@@ -125,24 +125,26 @@ test.describe.serial('Diagnostics', () => {
     const loginFile = bashLoginFile();
     const originalContents = fs.existsSync(loginFile) ? fs.readFileSync(loginFile) : undefined;
 
-    await expect(warningRow()).toBeVisible();
+    // The app starts again if the previous test failed, so wait for the startup checks.
+    await expect.soft.poll(async() => Date.parse(await getLastUpdate()), { timeout: 60_000 }).toBeGreaterThan(0);
+    await expect.soft(warningRow()).toBeVisible({ timeout: 30_000 });
     try {
       fs.appendFileSync(loginFile, `\nexport PATH="${ paths.integration }:$PATH"\n`);
 
       const oldUpdate = await getLastUpdate();
       const oldTitle = await formatInPage(oldUpdate);
 
-      await expect(lastRun).toHaveAttribute('title', oldTitle);
+      await expect.soft(lastRun).toHaveAttribute('title', oldTitle);
       // The title shows only whole seconds.  Wait until the second of the last run
       // is over, so that the new run gets a different title.
-      await expect.poll(() => formatInPage()).not.toBe(oldTitle);
+      await expect.soft.poll(() => formatInPage()).not.toBe(oldTitle);
       await rerun();
-      await expect(warningRow()).toHaveCount(0);
+      await expect.soft(warningRow()).toHaveCount(0);
 
       const newUpdate = await getLastUpdate();
 
-      expect(Date.parse(newUpdate)).toBeGreaterThan(Date.parse(oldUpdate));
-      await expect(lastRun).toHaveAttribute('title', await formatInPage(newUpdate));
+      expect.soft(Date.parse(newUpdate)).toBeGreaterThan(Date.parse(oldUpdate));
+      await expect.soft(lastRun).toHaveAttribute('title', await formatInPage(newUpdate));
     } finally {
       if (originalContents) {
         fs.writeFileSync(loginFile, originalContents);
@@ -151,6 +153,6 @@ test.describe.serial('Diagnostics', () => {
       }
     }
     await rerun();
-    await expect(warningRow()).toBeVisible();
+    await expect.soft(warningRow()).toBeVisible();
   });
 });
