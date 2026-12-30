@@ -60,6 +60,22 @@ test.describe.serial('Tray menu', () => {
 
   const countWindows = () => electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
 
+  /**
+   * Click "Open main window" in the menu until the check passes.  The app can react to
+   * a click a moment after clickTrayItem() has returned, so give it time before clicking
+   * again.  Otherwise, the app could react to an unneeded second click after a later test
+   * has closed the window, and open a new one.
+   */
+  async function openMainWindow(isOpen: () => Promise<boolean>) {
+    // The script fails if the menu doesn't open, so try again.
+    await expect(async() => {
+      if (!await isOpen()) {
+        await clickTrayItem(electronApp, 'Open main window');
+      }
+      await expect.poll(isOpen, { timeout: 15_000 }).toBe(true);
+    }).toPass({ timeout: 120_000 });
+  }
+
   test.beforeAll(async({ colorScheme }, testInfo) => {
     await resetData();
     if (process.platform === 'win32') {
@@ -151,12 +167,7 @@ test.describe.serial('Tray menu', () => {
   test('the menu opens the main window', async() => {
     const [window] = await Promise.all([
       electronApp.waitForEvent('window', { timeout: 120_000 }),
-      // The script fails if the menu doesn't open, so try again.
-      expect(async() => {
-        if (await countWindows() === 0) {
-          await clickTrayItem(electronApp, 'Open main window');
-        }
-      }).toPass({ timeout: 120_000 }),
+      openMainWindow(async() => await countWindows() > 0),
     ]);
 
     await expect(new NavPage(window).preferencesButton).toBeVisible({ timeout: 60_000 });
@@ -175,13 +186,7 @@ test.describe.serial('Tray menu', () => {
 
     await browserWindow.evaluate((window: Electron.BrowserWindow) => window.minimize());
     await expect.poll(isMinimized, { timeout: 30_000 }).toBe(true);
-    // The script fails if the menu doesn't open, so try again.
-    await expect(async() => {
-      if (await isMinimized()) {
-        await clickTrayItem(electronApp, 'Open main window');
-      }
-      expect(await isMinimized()).toBe(false);
-    }).toPass({ timeout: 120_000 });
+    await openMainWindow(async() => !await isMinimized());
     expect(await browserWindow.evaluate((window: Electron.BrowserWindow) => window.isVisible())).toBe(true);
     expect(await countWindows()).toBe(1);
   });
