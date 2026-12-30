@@ -133,7 +133,11 @@ test.describe.serial('Images and Snapshots pages', () => {
     // RD-173 asks for a name with regex characters.
     await createSnapshotNameInput.fill('^Snap.*[1]$');
     await page.locator('button.back').click();
+    await page.waitForTimeout(cancelWaitTime);
     await expect(page.getByText('No snapshots found')).toBeVisible();
+    // The page lists only complete snapshots.  While rdctl is still creating one,
+    // the lock file exists.
+    expect(fs.existsSync(lockFile)).toBe(false);
   });
 
   // https://app.qase.io/case/RD-173
