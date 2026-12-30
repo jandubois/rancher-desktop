@@ -135,7 +135,8 @@ test.describe.serial('Images and Snapshots pages', () => {
     await page.locator('button.back').click();
     await page.waitForTimeout(cancelWaitTime);
     await expect(page.getByText('No snapshots found')).toBeVisible();
-    // The page doesn't list a snapshot until it is complete.
+    // The page lists only complete snapshots.  While rdctl is still creating one,
+    // the lock file exists.
     expect(fs.existsSync(lockFile)).toBe(false);
   });
 
