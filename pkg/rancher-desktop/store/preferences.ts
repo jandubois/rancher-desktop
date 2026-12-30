@@ -4,6 +4,7 @@ import { ActionContext, ActionTree, MutationsType } from './ts-helpers';
 
 import { CURRENT_SETTINGS_VERSION, defaultSettings, Settings, LockedSettingsType } from '@pkg/config/settings';
 import type { ServerState } from '@pkg/main/commandServer/httpCommandServer';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { RecursiveKeys, RecursivePartial, RecursiveTypes } from '@pkg/utils/typeUtils';
 
@@ -58,6 +59,22 @@ const normalizeWslIntegrations = (integrations: Record<string, boolean>, mode: '
   return Object.fromEntries(normalizeFn(Object.entries(integrations)));
 };
 
+/** The settings that Apply doesn't save while the break with this name is on. */
+const unsavedPreferences = {
+  'allowed-patterns-not-saved': ['containerEngine.allowedImages.patterns'],
+  'behavior-not-saved':         [
+    'application.autoStart',
+    'application.hideNotificationIcon',
+    'application.startInBackground',
+    'application.window.quitOnClose',
+  ],
+  'engine-not-saved':            ['containerEngine.name'],
+  'kubernetes-toggle-not-saved': ['kubernetes.enabled'],
+  // Changed 9p options are refused without the 9p mount type, so drop both.
+  'mount-type-not-saved':        ['experimental.virtualMachine.mount.9p', 'virtualMachine.mount.type'],
+  'traefik-not-saved':           ['kubernetes.options.traefik'],
+};
+
 /**
  * Normalizes preferences for consistent usage between API and UI
  * @param preferences The preferences object to normalize.
@@ -65,13 +82,16 @@ const normalizeWslIntegrations = (integrations: Record<string, boolean>, mode: '
  * @returns Returns a new object, containing normalized preferences data.
  */
 const normalizePreferences = (preferences: Settings, mode: 'diff' | 'submit') => {
-  return {
+  const normalized = {
     ...preferences,
     WSL: {
       ...preferences.WSL,
       integrations: normalizeWslIntegrations(preferences.WSL.integrations, mode),
     },
   };
+  const unsaved = Object.entries(unsavedPreferences).filter(([name]) => isBroken(name)).flatMap(([, properties]) => properties);
+
+  return mode === 'submit' && unsaved.length > 0 ? _.omit(normalized, unsaved) : normalized;
 };
 
 export const state: () => PreferencesState = () => (

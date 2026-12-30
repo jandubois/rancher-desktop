@@ -9,7 +9,8 @@ import RdInput from '@pkg/components/RdInput.vue';
 import RdSelect from '@pkg/components/RdSelect.vue';
 import RdCheckbox from '@pkg/components/form/RdCheckbox.vue';
 import RdFieldset from '@pkg/components/form/RdFieldset.vue';
-import { Settings } from '@pkg/config/settings';
+import { defaultSettings, Settings } from '@pkg/config/settings';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { highestStableVersion, VersionEntry } from '@pkg/utils/kubeVersions';
 import { RecursiveTypes } from '@pkg/utils/typeUtils';
@@ -55,6 +56,9 @@ export default defineComponent({
     },
     kubernetesVersion(): string {
       return this.preferences.kubernetes.version;
+    },
+    kubernetesPort(): number {
+      return isBroken('port-field-shows-default') ? defaultSettings.kubernetes.port : this.preferences.kubernetes.port;
     },
     kubernetesVersionLabel(): string {
       return this.cachedVersionsOnly
@@ -167,7 +171,7 @@ export default defineComponent({
       <rd-input
         type="number"
         :disabled="isKubernetesDisabled"
-        :value="preferences.kubernetes.port"
+        :value="kubernetesPort"
         :is-locked="isPreferenceLocked('kubernetes.port')"
         @input="onChange('kubernetes.port', castToNumber($event.target.value))"
       />

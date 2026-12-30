@@ -24,7 +24,7 @@ export interface IpcMainEvents {
   'k8s-progress':          () => void;
   'k8s-integrations':      () => void;
   'k8s-integration-set':   (name: string, newState: boolean) => void;
-  'factory-reset':         (keepSystemImages: boolean) => void;
+  'factory-reset':         (keepSystemImages: boolean, cancelled?: boolean) => void;
   'update-network-status': (status: boolean) => void;
   /** Trigger the corresponding IPC renderer event. */
   'steve-port':            () => void;

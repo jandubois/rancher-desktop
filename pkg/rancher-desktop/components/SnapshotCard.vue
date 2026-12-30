@@ -41,6 +41,9 @@ export default defineComponent({
         formattedCreateDate: formatDate(this.value.created),
       };
     },
+    isDescriptionRendered(): boolean {
+      return isBroken('snapshot-description-html');
+    },
     isRestoreDisabled(): boolean {
       const k8sState = this.getK8sState;
 
@@ -110,7 +113,7 @@ export default defineComponent({
       /** Clear old event on Snapshots page */
       ipcRenderer.send('snapshot', null);
 
-      if (ok) {
+      if (ok || isBroken('snapshot-delete-cancel')) {
         const error = await this.$store.dispatch('snapshots/delete', this.snapshot.name);
 
         ipcRenderer.send('snapshot', {
@@ -195,7 +198,15 @@ export default defineComponent({
         v-if="snapshot.description"
         class="description"
       >
-        <span class="value">{{ snapshot.description }}</span>
+        <span
+          v-if="isDescriptionRendered"
+          v-clean-html="snapshot.description"
+          class="value"
+        />
+        <span
+          v-else
+          class="value"
+        >{{ snapshot.description }}</span>
       </div>
     </div>
     <div class="actions">

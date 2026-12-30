@@ -7,6 +7,7 @@ import { mapGetters } from 'vuex';
 import EmptyState from '@pkg/components/EmptyState.vue';
 import SnapshotCard from '@pkg/components/SnapshotCard.vue';
 import { Snapshot, SnapshotEvent } from '@pkg/main/snapshots/types';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { escapeHtml } from '@pkg/utils/string';
 
@@ -74,7 +75,9 @@ export default defineComponent({
         this.$store.dispatch('snapshots/fetch');
       }, 1500);
     },
-    escapeHtml,
+    escapeName(name?: string) {
+      return escapeHtml(isBroken('snapshot-name-quotes-dropped') ? name?.replace(/^"(.*)"$/, '$1') : name);
+    },
   },
 });
 </script>
@@ -93,7 +96,7 @@ export default defineComponent({
       >
         <span
           v-clean-html="t(`snapshots.info.${snapshotEvent.type}.${snapshotEvent.result}`,
-                          { snapshot: escapeHtml(snapshotEvent.snapshotName), error: snapshotEvent.error })"
+                          { snapshot: escapeName(snapshotEvent.snapshotName), error: snapshotEvent.error })"
           class="event-message"
         />
         <span

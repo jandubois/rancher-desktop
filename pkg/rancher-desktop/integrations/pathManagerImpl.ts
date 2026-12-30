@@ -8,6 +8,7 @@ import which from 'which';
 import manageLinesInFile from '@pkg/integrations/manageLinesInFile';
 import { ManualPathManager, PathManagementStrategy, PathManager } from '@pkg/integrations/pathManager';
 import mainEvents from '@pkg/main/mainEvents';
+import { isBroken } from '@pkg/utils/broken';
 import Logging from '@pkg/utils/logging';
 import paths from '@pkg/utils/paths';
 
@@ -80,7 +81,8 @@ export class RcFilePathManager implements PathManager {
    */
   protected async managePosix(desiredPresent: boolean): Promise<void> {
     await this.posixMutex.runExclusive(async() => {
-      const pathLine = `export PATH="${ paths.integration }:$PATH"`;
+      const integrationDir = isBroken('path-entry-wrong-directory') ? path.dirname(paths.integration) : paths.integration;
+      const pathLine = `export PATH="${ integrationDir }:$PATH"`;
       // Note: order is important here.  Only the first one has the PATH added;
       // all others have it removed.
       const bashLoginShellFiles = [

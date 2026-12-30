@@ -1,6 +1,7 @@
 import { shell } from 'electron';
 
 import { TransientSettings } from '@pkg/config/transientSettings';
+import { isBroken } from '@pkg/utils/broken';
 
 const baseUrl = process.env.RD_DOCS_URL ?? 'https://docs.rancherdesktop.io';
 
@@ -27,7 +28,7 @@ class PreferencesHelp {
     const key = `${ current }${ tab }`;
     let url = baseUrl;
 
-    if (this.mapping[key]) {
+    if (this.mapping[key] && !isBroken('help-opens-start-page')) {
       url += `/${ this.mapping[key] }`;
     }
     shell.openExternal(url);

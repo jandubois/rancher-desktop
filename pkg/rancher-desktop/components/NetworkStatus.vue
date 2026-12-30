@@ -1,6 +1,7 @@
 <script>
 import { defineComponent } from 'vue';
 
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
 export default defineComponent({
@@ -36,7 +37,9 @@ export default defineComponent({
   mounted() {
     this.onNetworkStatusUpdate(window.navigator.onLine);
     ipcRenderer.on('update-network-status', (event, status) => {
-      this.onNetworkStatusUpdate(status);
+      if (!isBroken('network-check-ignored')) {
+        this.onNetworkStatusUpdate(status);
+      }
     });
     window.addEventListener('online', () => {
       this.onNetworkStatusUpdate(true);

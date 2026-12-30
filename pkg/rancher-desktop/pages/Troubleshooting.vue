@@ -90,6 +90,7 @@ import _ from 'lodash';
 import TroubleshootingLineItem from '@pkg/components/TroubleshootingLineItem.vue';
 import RdCheckbox from '@pkg/components/form/RdCheckbox.vue';
 import { defaultSettings } from '@pkg/config/settings';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
 export default {
@@ -161,6 +162,10 @@ export default {
       const { response, checkboxChecked: keepImages } = confirm;
 
       if (response === cancelPosition) {
+        if (isBroken('factory-reset-cancel')) {
+          ipcRenderer.send('factory-reset', keepImages, true);
+        }
+
         return;
       }
 
@@ -202,7 +207,7 @@ export default {
         return;
       }
 
-      ipcRenderer.send('k8s-reset', checkboxChecked ? 'wipe' : 'fast');
+      ipcRenderer.send('k8s-reset', checkboxChecked && !isBroken('wipe-checkbox-ignored') ? 'wipe' : 'fast');
     },
   },
 };

@@ -36,7 +36,7 @@ export default defineComponent({
   computed: {
     ...mapGetters('snapshots', { snapshots: 'list' }),
     valid(): boolean {
-      return !!this.name && !this.snapshots.find((s: Snapshot) => s.name === this.name);
+      return !!this.name && (isBroken('used-snapshot-name-accepted') || !this.snapshots.find((s: Snapshot) => s.name === this.name));
     },
   },
 
@@ -118,7 +118,7 @@ export default defineComponent({
           format: {
             header:            this.t('snapshots.dialog.creating.header', { snapshot: name }),
             showProgressBar:   true,
-            message:           this.t('snapshots.dialog.creating.message', { snapshot: escapeHtml(name) }),
+            message:           this.t('snapshots.dialog.creating.message', { snapshot: isBroken('create-dialog-html') ? name : escapeHtml(name) }),
             snapshotEventType: 'create',
           },
         },

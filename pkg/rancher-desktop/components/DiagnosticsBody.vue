@@ -8,6 +8,7 @@ import EmptyState from '@pkg/components/EmptyState.vue';
 import SortableTable from '@pkg/components/SortableTable/index.vue';
 import type { DiagnosticsResult } from '@pkg/main/diagnostics/diagnostics';
 import { DiagnosticsCategory } from '@pkg/main/diagnostics/types';
+import { isBroken } from '@pkg/utils/broken';
 
 import type { PropType } from 'vue';
 
@@ -53,7 +54,7 @@ export default defineComponent({
       return this.rows.filter(row => row.mute).length;
     },
     filteredRows(): DiagnosticsResult[] {
-      if (this.showMuted) {
+      if (this.showMuted || isBroken('muted-check-listed')) {
         return this.rows;
       }
 

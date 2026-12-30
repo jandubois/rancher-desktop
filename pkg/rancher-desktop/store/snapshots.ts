@@ -4,6 +4,7 @@ import { fetchAPI } from './credentials';
 import { ActionTree, MutationsType } from './ts-helpers';
 
 import { Snapshot } from '@pkg/main/snapshots/types';
+import { isBroken } from '@pkg/utils/broken';
 
 interface SnapshotsState {
   snapshots: Snapshot[]
@@ -69,7 +70,7 @@ export const actions = {
     if (!response.ok) {
       console.log(`restoreSnapshot: failed: status: ${ response.status }:${ response.statusText }`);
 
-      const error = await response.text();
+      const error = isBroken('restore-error-hidden') ? response.statusText : await response.text();
 
       return error;
     }

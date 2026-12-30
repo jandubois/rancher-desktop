@@ -6,7 +6,7 @@ import Electron, {
 } from 'electron';
 
 import * as K8s from '@pkg/backend/k8s';
-import { getSettings } from '@pkg/config/settingsImpl';
+import { getSettings, updateLockedFields } from '@pkg/config/settingsImpl';
 import { getLocale } from '@pkg/main/i18n';
 import { IpcRendererEvents } from '@pkg/typings/electron-ipc';
 import { removeParenthesizedAccessKey } from '@pkg/utils/accessKeys';
@@ -186,6 +186,9 @@ export function openMain() {
   window.on('closed', () => {
     const cfg = getSettings();
 
+    if (isBroken('locks-lost-on-reopen')) {
+      updateLockedFields({});
+    }
     if (cfg.application.window.quitOnClose) {
       BrowserWindow.getAllWindows().forEach((window) => {
         window.close();

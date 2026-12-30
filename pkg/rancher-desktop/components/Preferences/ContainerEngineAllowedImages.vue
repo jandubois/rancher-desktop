@@ -7,6 +7,7 @@ import { mapGetters } from 'vuex';
 import RdCheckbox from '@pkg/components/form/RdCheckbox.vue';
 import RdFieldset from '@pkg/components/form/RdFieldset.vue';
 import { Settings } from '@pkg/config/settings';
+import { isBroken } from '@pkg/utils/broken';
 import { RecursiveTypes } from '@pkg/utils/typeUtils';
 
 import type { PropType } from 'vue';
@@ -24,6 +25,9 @@ export default defineComponent({
       required: true,
     },
   },
+  data() {
+    return { hadDuplicate: false };
+  },
   computed: {
     ...mapGetters('preferences', ['isPreferenceLocked']),
     patterns(): string[] {
@@ -33,15 +37,27 @@ export default defineComponent({
       return this.preferences.containerEngine.allowedImages.enabled;
     },
     isPatternsFieldLocked(): boolean {
-      return this.isPreferenceLocked('containerEngine.allowedImages.patterns') || !this.isAllowedImagesEnabled;
+      // An empty list stays read-only, so that only disabling a list with patterns is broken.
+      const disabled = !this.isAllowedImagesEnabled && !(this.patterns.length > 0 && isBroken('disabled-patterns-editable'));
+
+      return this.isPreferenceLocked('containerEngine.allowedImages.patterns') || disabled;
     },
     patternsErrorMessages(): { duplicate: string } {
-      return { duplicate: this.t('allowedImages.errors.duplicate') };
+      return { duplicate: isBroken('duplicate-pattern-error-hidden') ? '' : this.t('allowedImages.errors.duplicate') };
     },
   },
   methods: {
     onChange<P extends keyof RecursiveTypes<Settings>>(property: P, value: RecursiveTypes<Settings>[P]) {
       this.$store.dispatch('preferences/updatePreferencesData', { property, value });
+    },
+    onChangePatterns(patterns: string[]) {
+      if (this.hadDuplicate && isBroken('pattern-lost-after-duplicate')) {
+        return;
+      }
+      if (patterns.length <= this.patterns.length && isBroken('pattern-edits-ignored')) {
+        return;
+      }
+      this.onChange('containerEngine.allowedImages.patterns', patterns);
     },
     onType(item: string) {
       if (item) {
@@ -50,7 +66,10 @@ export default defineComponent({
     },
     onDuplicate(err: boolean) {
       if (err) {
-        this.setCanApply(false);
+        this.hadDuplicate = true;
+        if (!isBroken('duplicate-pattern-error-hidden')) {
+          this.setCanApply(false);
+        }
       }
     },
     setCanApply(val: boolean) {
@@ -82,7 +101,7 @@ export default defineComponent({
       :readonly="isPatternsFieldLocked"
       actions-position="left"
       :error-messages="patternsErrorMessages"
-      @change="Array.isArray($event) && onChange('containerEngine.allowedImages.patterns', $event)"
+      @change="Array.isArray($event) && onChangePatterns($event)"
       @type:item="onType($event)"
       @errors="onDuplicate($event.duplicate)"
     />
