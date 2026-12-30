@@ -1,11 +1,11 @@
 load '../tests/helpers/load'
 
 # Replaces the manual QASE case RD-42, the login and the engine switch of RD-41,
-# and the parts of RD-171 that check settings and installed extensions. RD-41
-# starts without a docker config file. This file starts with one, and
-# registry/creds.bats checks the case without it. This file also doesn't check
-# that the main window removes the navigation entry of the uninstalled
-# extension. RD-171 has two extensions that need moby, and this file has one.
+# the parts of RD-171 that check settings and installed extensions, and the
+# order of the extension list in RD-92. RD-41 starts without a docker config
+# file. This file starts with one, and registry/creds.bats checks the case
+# without it. This file also doesn't check that the main window removes the
+# navigation entries of the uninstalled extensions.
 
 # This file always switches from moby to containerd, even when CI asks for a
 # different engine. BATS loads the file again for each test, so a test that
@@ -16,9 +16,11 @@ RD_CONTAINER_ENGINE=moby
 RD_USE_IMAGE_ALLOW_LIST=false
 
 local_setup() {
-    # extension-data.yaml marks only the second one as containerd_compatible.
+    # extension-data.yaml marks only the last one as containerd_compatible.
     MOBY_ONLY_EXTENSION=docker/disk-usage-extension
     MOBY_ONLY_EXTENSION_TAG=0.2.8
+    MOBY_ONLY_EXTENSION_2=prakhar1989/dive-in
+    MOBY_ONLY_EXTENSION_2_TAG=0.0.8
     COMPATIBLE_EXTENSION=joycelin79/newman-extension
     COMPATIBLE_EXTENSION_TAG=0.0.7
 
@@ -32,6 +34,11 @@ local_setup() {
 wait_for_extension_setup() {
     wait_for_extension_manager
     try ctrctl image inspect ghcr.io/rancher-sandbox/rancher-desktop/rdx-proxy:latest
+}
+
+# The app names the directory of an extension after its base64url-encoded ID.
+extension_dir() { # <extension without tag>
+    echo "$PATH_EXTENSIONS/$(printf '%s' "$1" | base64 | tr '+/' '-_' | tr -d '=\n')"
 }
 
 assert_only_compatible_extension_in_settings() {
@@ -61,15 +68,32 @@ assert_creds_store() {
 # https://app.qase.io/case/RD-171
 @test 'install extensions' {
     wait_for_extension_setup
-    rdctl extension install "$MOBY_ONLY_EXTENSION:$MOBY_ONLY_EXTENSION_TAG"
+    # Without sorting, `rdctl extension ls` would print the extensions in the
+    # order of their installation, but start at a random one. So install them in
+    # reverse alphabetical order. The next test then fails without the sorting,
+    # wherever the list starts.
+    rdctl extension install "$MOBY_ONLY_EXTENSION_2:$MOBY_ONLY_EXTENSION_2_TAG"
     rdctl extension install "$COMPATIBLE_EXTENSION:$COMPATIBLE_EXTENSION_TAG"
+    rdctl extension install "$MOBY_ONLY_EXTENSION:$MOBY_ONLY_EXTENSION_TAG"
 
-    run -0 rdctl extension ls
-    assert_line "$MOBY_ONLY_EXTENSION:$MOBY_ONLY_EXTENSION_TAG"
-    assert_line "$COMPATIBLE_EXTENSION:$COMPATIBLE_EXTENSION_TAG"
     run -0 get_setting '.application.extensions.installed | keys[]'
     assert_line "$MOBY_ONLY_EXTENSION"
+    assert_line "$MOBY_ONLY_EXTENSION_2"
     assert_line "$COMPATIBLE_EXTENSION"
+    assert_exists "$(extension_dir "$MOBY_ONLY_EXTENSION")"
+    assert_exists "$(extension_dir "$MOBY_ONLY_EXTENSION_2")"
+}
+
+# https://app.qase.io/case/RD-92
+@test 'the extension list is in alphabetical order' {
+    run -0 rdctl extension ls
+    assert_output - <<EOF
+Extension IDs
+
+$MOBY_ONLY_EXTENSION:$MOBY_ONLY_EXTENSION_TAG
+$COMPATIBLE_EXTENSION:$COMPATIBLE_EXTENSION_TAG
+$MOBY_ONLY_EXTENSION_2:$MOBY_ONLY_EXTENSION_2_TAG
+EOF
 }
 
 # https://app.qase.io/case/RD-41
@@ -90,7 +114,7 @@ assert_creds_store() {
 }
 
 # https://app.qase.io/case/RD-171
-@test 'the switch uninstalls only the extension that needs moby' {
+@test 'the switch uninstalls only the extensions that need moby' {
     # wait_for_extension_manager would return too early here, because the API
     # already answers while the extension manager is still setting up for
     # containerd.
@@ -102,6 +126,21 @@ assert_creds_store() {
     run -0 rdctl extension ls
     assert_line "$COMPATIBLE_EXTENSION:$COMPATIBLE_EXTENSION_TAG"
     refute_output --partial "$MOBY_ONLY_EXTENSION"
+    refute_output --partial "$MOBY_ONLY_EXTENSION_2"
+}
+
+# https://app.qase.io/case/RD-171
+@test 'the switch deletes the files of the uninstalled extensions' {
+    assert_exists "$(extension_dir "$COMPATIBLE_EXTENSION")"
+    # Known bug: the switch removes these extensions from the settings, but
+    # doesn't delete their files. When this fails because the bug is fixed, delete
+    # everything from here to the skip.
+    assert_exists "$(extension_dir "$MOBY_ONLY_EXTENSION")"
+    assert_exists "$(extension_dir "$MOBY_ONLY_EXTENSION_2")"
+    skip "the switch leaves the files of the uninstalled extensions behind"
+
+    assert_not_exists "$(extension_dir "$MOBY_ONLY_EXTENSION")"
+    assert_not_exists "$(extension_dir "$MOBY_ONLY_EXTENSION_2")"
 }
 
 # https://app.qase.io/case/RD-41
