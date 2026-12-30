@@ -3,6 +3,7 @@
 # This script determines the tests to be run.
 # Inputs (as environment variables, all are space-separated):
 # TESTS The set of tests to run (e.g. "*", "containers k8s")
+#   "test:break1,break2" breaks these features on purpose; see utils/broken.ts.
 # PLATFORMS The set of platforms (e.g. "linux mac")
 # ENGINES The set of engines (e.g. "containerd moby")
 # KUBERNETES_VERSION The default Kubernetes version to use
@@ -34,8 +35,10 @@ class Result:
     k3sVersion: str
     # A different Kubernetes version, for testing upgrades.
     k3sAltVersion: str
+    # The features to break on purpose, separated by spaces.
+    breaks: str
 
-    key = staticmethod(attrgetter("name", "host", "engine"))
+    key = staticmethod(attrgetter("name", "host", "engine", "breaks"))
 
 # The macOS runners are too slow for these suites to finish in a single job.
 # A job that hits the Run BATS step's two-hour timeout does not report the
@@ -72,6 +75,7 @@ results: List[Result] = list()
 errors: bool = False
 
 for test in (os.environ.get("TESTS", None) or "*").split():
+    test, _, breaks = test.partition(":")
     platforms: List[Platforms] = os.environ.get("PLATFORMS", "").split() or get_args(Platforms)
     engines: List[Engines] = os.environ.get("ENGINES", "").split() or get_args(Engines)
     for platform in platforms:
@@ -104,7 +108,8 @@ for test in (os.environ.get("TESTS", None) or "*").split():
               (k3sAltVersion, k3sVersion) = (k3sVersion, k3sAltVersion)
 
             result = Result(name=name, host=host, engine=engine,
-                            k3sVersion=k3sVersion, k3sAltVersion=k3sAltVersion)
+                            k3sVersion=k3sVersion, k3sAltVersion=k3sAltVersion,
+                            breaks=breaks.replace(",", " "))
             if not skip_test(result):
                 results.append(result)
 

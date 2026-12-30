@@ -12,7 +12,7 @@ on:
         description: Override branch (e.g. main, or PR#)
         type: string
       tests:
-        description: 'Tests (relative to the tests/ directory, e.g. "containers" or "../qase/upgrade")'
+        description: 'Tests (relative to the tests/ directory, e.g. "containers" or "../qase/upgrade"); "test:break1,break2" breaks these features on purpose, see utils/broken.ts'
         default: '*'
         type: string
       platforms:
@@ -33,10 +33,6 @@ on:
         type: string
       package-id:
         description: Package run ID override; leave empty to use latest.
-        default: ''
-        type: string
-      break:
-        description: Features to break on purpose, separated by spaces; see utils/broken.ts
         default: ''
         type: string
       experimental:
@@ -152,6 +148,7 @@ jobs:
       tests: ${{ steps.calculate.outputs.tests }}
 
   bats:
+    name: bats (${{ matrix.name }}, ${{ matrix.host }}, ${{ matrix.engine }}, ${{ matrix.breaks || 'no breaks' }})
     needs: get-tests
     strategy:
       fail-fast: false
@@ -454,7 +451,7 @@ jobs:
         BATS_COMMAND:              ${{ env.BATS_COMMAND }}
         GITHUB_TOKEN:              ${{ github.token }}
         LOGS_DIR:                  ${{ env.LOGS_DIR }}
-        RD_BREAK:                  ${{ inputs.break }}
+        RD_BREAK:                  ${{ matrix.breaks }}
         RD_CAPTURE_LOGS:           "true"
         RD_CONTAINER_ENGINE:       ${{ matrix.engine }}
         RD_KUBERNETES_VERSION:     ${{ matrix.k3sVersion }}
@@ -507,7 +504,7 @@ jobs:
         echo "name=$name" >>"$GITHUB_OUTPUT"
       shell: bash
       env:
-        name: ${{ matrix.host }}-${{ matrix.engine }}-${{ matrix.name }}.logs
+        name: ${{ matrix.host }}-${{ matrix.engine }}-${{ matrix.name }}${{ matrix.breaks && '-' }}${{ matrix.breaks }}.logs
 
     - name: Consolidate logs
       if: ${{ !cancelled() }}
