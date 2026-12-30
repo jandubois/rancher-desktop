@@ -102,7 +102,11 @@ func (snapshotter SnapshotterImpl) CreateFiles(ctx context.Context, appPaths *pa
 	files := snapshotter.Files(appPaths, snapshotDir)
 	for _, file := range files {
 		taskRunner.Add(func() error {
-			err := copyFile(file.SnapshotPath, file.WorkingPath, file.CopyOnWrite, file.FileMode)
+			workingPath := file.WorkingPath
+			if filepath.Base(workingPath) == "disk" && broken.Is("snapshot-uses-old-disk-name") {
+				workingPath = filepath.Join(filepath.Dir(workingPath), "diffdisk")
+			}
+			err := copyFile(file.SnapshotPath, workingPath, file.CopyOnWrite, file.FileMode)
 			if errors.Is(err, os.ErrNotExist) && file.MissingOk {
 				return nil
 			} else if err != nil {

@@ -14,6 +14,7 @@ import TooltipIcon from '@pkg/components/form/TooltipIcon.vue';
 import {
   CacheMode, MountType, ProtocolVersion, SecurityModel, Settings, VMType,
 } from '@pkg/config/settings';
+import { isBroken } from '@pkg/utils/broken';
 import { RecursiveTypes } from '@pkg/utils/typeUtils';
 
 import type { PropType } from 'vue';
@@ -133,7 +134,7 @@ export default defineComponent({
           }
           break;
         case MountType.VIRTIOFS:
-          if (this.preferences.virtualMachine.type === VMType.QEMU) {
+          if (this.preferences.virtualMachine.type === VMType.QEMU && !isBroken('virtiofs-warning-missing')) {
             compatiblePrefs.push( {
               title: VMType.VZ, navItemName: 'Virtual Machine', tabName: 'emulation',
             } );

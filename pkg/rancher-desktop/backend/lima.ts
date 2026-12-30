@@ -636,7 +636,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
     }
 
     for (const location of locations) {
-      const mount: LimaMount = { location, writable: true };
+      const mount: LimaMount = { location, writable: !(isBroken('temp-mounts-read-only') && /^\/(private|var)\//.test(location)) };
 
       if (this.cfg?.virtualMachine.mount.type === MountType.NINEP) {
         const nineP = this.cfg.experimental.virtualMachine.mount['9p'];
@@ -681,7 +681,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
       memory:       (this.cfg?.virtualMachine.memoryInGB || 4) * 1024 * 1024 * 1024,
       disk:         this.cfg?.experimental.virtualMachine.diskSize ?? '100GiB',
       mounts:       this.getMounts(),
-      mountType:    this.cfg?.virtualMachine.mount.type,
+      mountType:    isBroken('mount-type-ignored') ? MountType.REVERSE_SSHFS : this.cfg?.virtualMachine.mount.type,
       ssh:          { localPort: await this.sshPort },
       hostResolver: {
         hosts: {
@@ -1777,7 +1777,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
       }
       console.log(`Neither bridged network rd0 nor shared network rd1 have an IPv4 address`);
     }
-    if (this.cfg?.virtualMachine.type === VMType.VZ) {
+    if (this.cfg?.virtualMachine.type === VMType.VZ && !isBroken('vznat-not-used')) {
       const vznatIP = await this.getInterfaceAddr('vznat');
 
       if (vznatIP) {
