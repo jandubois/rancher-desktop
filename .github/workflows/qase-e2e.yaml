@@ -11,6 +11,10 @@ on:
         description: Runners to use, as a JSON list
         default: '["ubuntu-latest"]'
         type: string
+      break:
+        description: Features to break on purpose, separated by spaces; see utils/broken.ts
+        default: ''
+        type: string
   # GitHub can dispatch a workflow that is not on the default branch only after
   # it has run once. A push to a qase/ branch provides that first run, which
   # skips both jobs.
@@ -93,6 +97,7 @@ jobs:
       run: ${{ env.EXEC_COMMAND }} yarn test:e2e:qase "$TEST.e2e.spec.ts"
       env:
         TEST: ${{ matrix.test }}
+        RD_BREAK: ${{ inputs.break }}
         RD_DEBUG_ENABLED: '1'
     - name: Upload logs and traces
       if: always()

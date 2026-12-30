@@ -51,6 +51,7 @@ import { getServerCredentialsPath, ServerState } from '@pkg/main/credentialServe
 import { t } from '@pkg/main/i18n';
 import mainEvents from '@pkg/main/mainEvents';
 import { exec as sudo } from '@pkg/sudo-prompt';
+import { isBroken } from '@pkg/utils/broken';
 import * as childProcess from '@pkg/utils/childProcess';
 import clone from '@pkg/utils/clone';
 import dockerDirManager from '@pkg/utils/dockerDirManager';
@@ -2221,7 +2222,9 @@ CREDFWD_URL='http://${ SLIRP.HOST_GATEWAY }:${ stateInfo.port }'
           await this.execCommand({ root: true }, '/sbin/rc-service', '--ifstarted', 'docker', 'stop');
           await this.execCommand({ root: true }, '/sbin/rc-service', '--ifstarted', 'containerd', 'stop');
           await this.execCommand({ root: true }, '/sbin/rc-service', '--ifstarted', 'rd-openresty', 'stop');
-          await this.execCommand({ root: true }, '/sbin/fstrim', '/mnt/data');
+          if (!isBroken('shutdown-trim')) {
+            await this.execCommand({ root: true }, '/sbin/fstrim', '/mnt/data');
+          }
 
           // TODO: Remove try/catch once https://github.com/lima-vm/lima/issues/1381 is fixed
           // The first time a new VM running on VZ is stopped, it dies with a "panic".

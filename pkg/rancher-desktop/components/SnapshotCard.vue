@@ -5,6 +5,7 @@ import { mapGetters } from 'vuex';
 
 import { State as EngineStates } from '@pkg/backend/k8s';
 import { Snapshot } from '@pkg/main/snapshots/types';
+import { isBroken } from '@pkg/utils/broken';
 import { currentTime } from '@pkg/utils/dateUtils';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
@@ -69,7 +70,7 @@ export default defineComponent({
         );
       });
 
-      if (ok) {
+      if (ok || isBroken('restore-cancel')) {
         ipcRenderer.send('preferences-close');
         ipcRenderer.on('dialog/mounted', async() => {
           const error = await this.$store.dispatch('snapshots/restore', this.snapshot.name);
