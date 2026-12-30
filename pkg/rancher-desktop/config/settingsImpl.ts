@@ -123,7 +123,7 @@ export function load(deploymentProfiles: DeploymentProfileType): Settings {
     const cfg = loadFromDisk();
 
     if (isBroken('settings-file-pattern')) {
-      cfg.containerEngine.allowedImages.patterns = ['docker.io'];
+      cfg.containerEngine.allowedImages = clone(defaultSettings.containerEngine.allowedImages);
     }
 
     return finishConfiguringSettings(cfg, deploymentProfiles);
