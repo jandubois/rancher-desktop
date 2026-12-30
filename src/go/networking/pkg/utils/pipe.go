@@ -22,6 +22,9 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
+// KeepUpstream breaks Pipe on purpose, to check that a test fails.
+var KeepUpstream bool
+
 func Pipe(ctx context.Context, conn net.Conn, upstreamAddr string) {
 	dialer := net.Dialer{
 		Timeout: 5 * time.Second,
@@ -35,6 +38,10 @@ func Pipe(ctx context.Context, conn net.Conn, upstreamAddr string) {
 	go func() {
 		if err := copyStream(upstream, conn); err != nil {
 			logrus.Debugf("Error copying to upstream: %s", err)
+		}
+		if KeepUpstream {
+			logrus.Infof("keeping the connection to %s open", upstreamAddr)
+			return
 		}
 		if err := upstream.Close(); err != nil {
 			logrus.Debugf("error closing connection while writing to upstream: %s", err)

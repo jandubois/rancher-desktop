@@ -26,6 +26,7 @@ import (
 
 	"github.com/rancher-sandbox/rancher-desktop/src/go/networking/pkg/log"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/networking/pkg/portproxy"
+	"github.com/rancher-sandbox/rancher-desktop/src/go/networking/pkg/utils"
 )
 
 var (
@@ -50,6 +51,7 @@ func main() {
 	flag.StringVar(&socketFile, "socketFile", defaultSocket, "path to the .sock file for UNIX socket")
 	flag.StringVar(&upstreamAddr, "upstreamAddress", bridgeIPAddr, "IP address of the upstream server to forward to")
 	flag.IntVar(&udpBuffer, "udpBuffer", defaultUDPBufferSize, "max buffer size in bytes for UDP socket I/O")
+	flag.BoolVar(&utils.KeepUpstream, "keepUpstream", false, "keep the upstream connection when the client disconnects, to check that a test fails")
 	flag.Parse()
 
 	setupLogging(logFile)

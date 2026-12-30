@@ -12,6 +12,7 @@ import { runInDebugMode } from '@pkg/config/settingsImpl';
 import type { IntegrationManager } from '@pkg/integrations/integrationManager';
 import mainEvents from '@pkg/main/mainEvents';
 import BackgroundProcess from '@pkg/utils/backgroundProcess';
+import { isBroken } from '@pkg/utils/broken';
 import { spawn, spawnFile } from '@pkg/utils/childProcess';
 import clone from '@pkg/utils/clone';
 import Latch from '@pkg/utils/latch';
@@ -89,6 +90,9 @@ export default class WindowsIntegrationManager implements IntegrationManager {
 
   /** Background processes for docker socket forwarding, per WSL distribution. */
   protected distroSocketProxyProcesses: Record<string, BackgroundProcess> = {};
+
+  /** The distributions that got a kubeconfig link, for a break. */
+  protected linkedDistros = new Set<string>();
 
   /** Background process for docker socket forwarding to the Windows host. */
   protected windowsSocketProxyProcess: BackgroundProcess;
@@ -408,7 +412,7 @@ export default class WindowsIntegrationManager implements IntegrationManager {
    */
   protected async syncDistroSocketProxy(distro: string, state: boolean) {
     try {
-      const shouldRun = state && !this.dockerSocketProxyReason;
+      const shouldRun = state && !this.dockerSocketProxyReason && !isBroken('no-docker-socket-in-distro');
 
       console.debug(`Syncing ${ distro } socket proxy: ${ shouldRun ? 'should' : 'should not' } run.`);
       if (shouldRun) {
@@ -503,7 +507,7 @@ export default class WindowsIntegrationManager implements IntegrationManager {
         path.join(paths.resources, 'linux', 'docker-cli-plugins'));
       const wslHelper = await this.getLinuxToolPath(distro, executable('wsl-helper-linux'));
       const args = ['wsl', 'integration', 'docker',
-        `--plugin-dir=${ srcPath }`, `--bin-dir=${ binDir }`, `--state=${ state }`];
+        `--plugin-dir=${ srcPath }`, `--bin-dir=${ binDir }`, `--state=${ state || isBroken('disabled-integration-keeps-plugins') }`];
 
       if (this.settings.application?.debug) {
         args.push('--verbose');
@@ -563,6 +567,11 @@ export default class WindowsIntegrationManager implements IntegrationManager {
 
       return 'Error setting up integration';
     }
+    if (state && this.linkedDistros.has(distro) && isBroken('reenabled-kubeconfig-not-linked')) {
+      console.debug(`Skipping syncing ${ distro } kubeconfig: already linked`);
+
+      return;
+    }
     try {
       console.debug(`Syncing ${ distro } kubeconfig`);
       await this.execCommand(
@@ -577,6 +586,9 @@ export default class WindowsIntegrationManager implements IntegrationManager {
         'kubeconfig',
         `--enable=${ state && this.settings.kubernetes?.enabled }`,
       );
+      if (state && this.settings.kubernetes?.enabled) {
+        this.linkedDistros.add(distro);
+      }
       this.diagnostic({ key: 'kubeconfig', distro });
     } catch (error: any) {
       if (typeof error?.stdout === 'string') {

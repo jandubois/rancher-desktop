@@ -32,6 +32,7 @@ import (
 	"github.com/sirupsen/logrus"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/rancher-sandbox/rancher-desktop/src/go/networking/pkg/broken"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/networking/pkg/config"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/networking/pkg/vsock"
 )
@@ -104,7 +105,13 @@ func runSwitch(subnet config.Subnet, portForwarding map[string]string) error {
 	mux := http.NewServeMux()
 	mux.Handle("/services/forwarder/all", vn.Mux())
 	mux.Handle("/services/forwarder/expose", vn.Mux())
-	mux.Handle("/services/forwarder/unexpose", vn.Mux())
+	if broken.Is("deleted-port-kept") {
+		mux.HandleFunc("/services/forwarder/unexpose", func(http.ResponseWriter, *http.Request) {
+			logrus.Info("ignoring a request to unexpose a port")
+		})
+	} else {
+		mux.Handle("/services/forwarder/unexpose", vn.Mux())
+	}
 	httpServe(ctx, groupErrs, vnLn, mux)
 	logrus.Infof("port forwarding API server is running on: %s", apiServer)
 

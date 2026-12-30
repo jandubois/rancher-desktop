@@ -53,6 +53,7 @@ import { getServerCredentialsPath, ServerState } from '@pkg/main/credentialServe
 import { t } from '@pkg/main/i18n';
 import mainEvents from '@pkg/main/mainEvents';
 import BackgroundProcess from '@pkg/utils/backgroundProcess';
+import { isBroken } from '@pkg/utils/broken';
 import * as childProcess from '@pkg/utils/childProcess';
 import clone from '@pkg/utils/clone';
 import Logging from '@pkg/utils/logging';
@@ -463,9 +464,10 @@ export default class WSLBackend extends events.EventEmitter implements VMBackend
     const debug = this.debug ? 'true' : 'false';
     const logDir = await this.wslify(paths.logs);
     const logfile = path.posix.join(logDir, 'wsl-proxy.log');
+    const breakArgs = isBroken('wsl-proxy-keeps-connections') ? ['-keepUpstream'] : [];
 
     try {
-      await this.execCommand('/usr/local/bin/wsl-proxy', `-debug=${ debug }`, `-logfile=${ logfile }`);
+      await this.execCommand('/usr/local/bin/wsl-proxy', `-debug=${ debug }`, `-logfile=${ logfile }`, ...breakArgs);
     } catch (err: any) {
       console.log('Error trying to start wsl-proxy in default namespace:', err);
     }
@@ -793,7 +795,9 @@ export default class WSLBackend extends events.EventEmitter implements VMBackend
       const ipVersion = net.isIP(entry) || net.isIP(entry.split('/')[0]);
 
       if (ipVersion === 4) {
-        ipv4Entries.push(entry);
+        if (!isBroken('noproxy-address-ignored') || entry.includes('/')) {
+          ipv4Entries.push(entry);
+        }
       } else if (ipVersion === 6) {
         ipv6Entries.push(entry);
       } else {
@@ -828,15 +832,18 @@ export default class WSLBackend extends events.EventEmitter implements VMBackend
   protected async installGuestAgent(kubeVersion: semver.SemVer | undefined, cfg: BackendSettings | undefined) {
     const enableKubernetes = !!kubeVersion;
     const isAdminInstall = await this.getIsAdminInstall();
+    const allNodePortsPublic = isBroken('node-ports-on-all-addresses');
+    // Without a break, this is the opposite of the localhostOnly setting.
+    const nodePortsPublic = cfg?.kubernetes.ingress.localhostOnly ? isBroken('localhost-only-ignored') : !isBroken('node-ports-only-on-localhost');
 
     const guestAgentConfig: Record<string, string> = {
       LOG_DIR:                  await this.wslify(paths.logs),
-      GUESTAGENT_ADMIN_INSTALL: isAdminInstall ? 'true' : 'false',
+      GUESTAGENT_ADMIN_INSTALL: isAdminInstall || allNodePortsPublic || isBroken('container-ports-on-all-addresses') ? 'true' : 'false',
       GUESTAGENT_KUBERNETES:    enableKubernetes ? 'true' : 'false',
       GUESTAGENT_CONTAINERD:    cfg?.containerEngine.name === ContainerEngine.CONTAINERD ? 'true' : 'false',
       GUESTAGENT_DOCKER:        cfg?.containerEngine.name === ContainerEngine.MOBY ? 'true' : 'false',
       GUESTAGENT_DEBUG:         this.debug ? 'true' : 'false',
-      GUESTAGENT_K8S_SVC_ADDR:  isAdminInstall && !cfg?.kubernetes.ingress.localhostOnly ? '0.0.0.0' : '127.0.0.1',
+      GUESTAGENT_K8S_SVC_ADDR:  (isAdminInstall && nodePortsPublic) || allNodePortsPublic ? '0.0.0.0' : '127.0.0.1',
       // An empty value makes the init script omit the flag, so the agent keeps its default.
       GUESTAGENT_K8S_API_PORT:  cfg ? cfg.kubernetes.port.toString() : '',
     };
@@ -1370,7 +1377,9 @@ export default class WSLBackend extends events.EventEmitter implements VMBackend
                     MOPROXY_BINARY: await this.getMoproxyPath(),
                     LOG_DIR:        logPath,
                   });
-                  await this.writeFile('/etc/init.d/moproxy', SERVICE_SCRIPT_MOPROXY, 0o755);
+                  const ports = `${ isBroken('http-not-proxied') ? 8080 : 80 },${ isBroken('https-not-proxied') ? 8443 : 443 }`;
+
+                  await this.writeFile('/etc/init.d/moproxy', SERVICE_SCRIPT_MOPROXY.replace('80,443', ports), 0o755);
                   await this.writeProxySettings(config.experimental.virtualMachine.proxy);
                 }),
                 this.progressTracker.action(t('progress.configuringImageProxy'), 50, async() => {
@@ -1478,6 +1487,17 @@ export default class WSLBackend extends events.EventEmitter implements VMBackend
 
         await this.progressTracker.action(t('progress.runningProvisioningScripts'), 100, this.runProvisioningScripts());
 
+        if (isBroken('large-udp-dns-lost')) {
+          // An answer of more than 512 bytes, plus 28 bytes for the IP and UDP headers.
+          await this.execCommand('/usr/local/bin/wsl-exec', 'iptables', '--insert', 'INPUT',
+            '--protocol', 'udp', '--source-port', '53', '--match', 'length', '--length', '541:65535', '--jump', 'DROP');
+        }
+        if (isBroken('container-tcp-dns-lost')) {
+          // PREROUTING sees the queries of containers, but not those of the VM.
+          await this.execCommand('/usr/local/bin/wsl-exec', 'iptables', '--table', 'mangle', '--insert', 'PREROUTING',
+            '--protocol', 'tcp', '--destination-port', '53', '--jump', 'DROP');
+        }
+
         if (config.experimental.virtualMachine.proxy.enabled && config.experimental.virtualMachine.proxy.address && config.experimental.virtualMachine.proxy.port) {
           await this.progressTracker.action(t('progress.startingProxy'), 100, this.startService('moproxy'));
         }
@@ -1508,7 +1528,7 @@ export default class WSLBackend extends events.EventEmitter implements VMBackend
 
         // Set the kubernetes ingress address to localhost only for
         // a non-admin installation, if it's not already set.
-        if (!config.kubernetes.ingress.localhostOnly && !await this.getIsAdminInstall()) {
+        if (!config.kubernetes.ingress.localhostOnly && !await this.getIsAdminInstall() && !isBroken('localhost-only-not-set')) {
           this.writeSetting({ kubernetes: { ingress: { localhostOnly: true } } });
         }
 

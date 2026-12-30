@@ -62,7 +62,7 @@ function loadFromDisk(): Settings {
 export function save(cfg: Settings) {
   try {
     fs.mkdirSync(paths.config, { recursive: true });
-    const rawdata = JSON.stringify(cfg);
+    const rawdata = JSON.stringify(isBroken('integrations-not-saved') ? { ...cfg, WSL: { ...cfg.WSL, integrations: {} } } : cfg);
 
     fs.writeFileSync(join(paths.config, 'settings.json'), rawdata);
 
