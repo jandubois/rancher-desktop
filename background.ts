@@ -254,7 +254,7 @@ Electron.app.whenReady().then(async() => {
     try {
       cfg = settingsImpl.load(deploymentProfiles);
       nativeTheme.themeSource = cfg.application.theme;
-      settingsImpl.updateLockedFields(deploymentProfiles.locked);
+      settingsImpl.updateLockedFields(isBroken('locked-fields-editable') ? {} : deploymentProfiles.locked);
     } catch (err: any) {
       const titlePart = err.name || 'Failed to load settings';
       const message = err.message || err.toString();
@@ -400,7 +400,7 @@ async function doesBackendLockExist(): Promise<boolean> {
  */
 async function checkForBackendLock() {
   // Perform an initial check for a lock file
-  if (!await doesBackendLockExist()) {
+  if (isBroken('backend-lock-ignored') || !await doesBackendLockExist()) {
     return;
   }
 
@@ -418,7 +418,7 @@ async function checkForBackendLock() {
         },
       );
     }
-    await util.promisify(setTimeout)(1_000);
+    await util.promisify(setTimeout)(isBroken('unlock-not-noticed') ? 3_600_000 : 1_000);
   }
 }
 
@@ -901,6 +901,11 @@ async function doK8sReset(arg: 'fast' | 'wipe' | 'fullRestart', context: Command
     return;
   }
 
+  if (arg === 'fast' && isBroken('k8s-reset-wipes-vm')) {
+    arg = 'wipe';
+  } else if (arg === 'wipe' && isBroken('vm-reset-keeps-data')) {
+    arg = 'fast';
+  }
   try {
     switch (arg) {
     case 'fast':
@@ -1731,12 +1736,18 @@ class BackgroundCommandWorker implements CommandWorkerInterface {
 
   async setBackendState(state: BackendState): Promise<void> {
     await doesBackendLockExist();
+    // Only a failed create restarts the backend without a settings file.
+    const keepStopped = isBroken('vm-stopped-after-failed-create') && !fs.existsSync(path.join(paths.config, 'settings.json'));
+
     switch (state.vmState) {
     case State.STARTED:
       if (!isBroken('restore-settings')) {
-        cfg = settingsImpl.load(deploymentProfiles);
+        cfg = settingsImpl.load(isBroken('restore-ignores-locked-profile') ? { ...deploymentProfiles, locked: {} } : deploymentProfiles);
       }
       mainEvents.emit('settings-update', cfg);
+      if (keepStopped) {
+        return;
+      }
 
       setImmediate(() => {
         startBackend();

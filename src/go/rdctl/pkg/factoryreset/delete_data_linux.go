@@ -8,6 +8,7 @@ import (
 	"github.com/sirupsen/logrus"
 
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/autostart"
+	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/broken"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/paths"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/process"
 )
@@ -41,6 +42,11 @@ func DeleteData(ctx context.Context, appPaths *paths.Paths, removeKubernetesCach
 		logrus.Errorf("Error getting config directory: %s", err)
 	} else {
 		pathList = append(pathList, filepath.Join(configPath, "Rancher Desktop"))
+		if broken.Is("factory-reset-deletes-profiles") {
+			pathList = append(pathList,
+				filepath.Join(configPath, "rancher-desktop.defaults.json"),
+				filepath.Join(configPath, "rancher-desktop.locked.json"))
+		}
 	}
 
 	// Remove a downloaded update so it is not installed after the reset.

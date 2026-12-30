@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/broken"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/lock"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/paths"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/runner"
@@ -135,7 +136,7 @@ func (manager *Manager) Create(ctx context.Context, name, description string) (S
 		return snapshot, err
 	}
 	defer func() {
-		if err != nil {
+		if err != nil && !broken.Is("partial-snapshot-kept") {
 			os.RemoveAll(manager.SnapshotDirectory(snapshot))
 		}
 		unlockErr := manager.Unlock(ctx, manager.Paths, true)

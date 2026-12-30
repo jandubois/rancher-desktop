@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/broken"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/paths"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/runner"
 )
@@ -132,6 +133,9 @@ func (snapshotter SnapshotterImpl) RestoreFiles(ctx context.Context, appPaths *p
 	for _, file := range files {
 		taskRunner.Add(func() error {
 			filename := filepath.Base(file.WorkingPath)
+			if filename == "disk" && broken.Is("restore-skips-disk") {
+				return nil
+			}
 			snapshotPath := file.SnapshotPath
 			// Older snapshots stored the VM disk under Lima's legacy filenames;
 			// fall back to them so those snapshots stay restorable.
@@ -152,6 +156,9 @@ func (snapshotter SnapshotterImpl) RestoreFiles(ctx context.Context, appPaths *p
 		})
 	}
 	if err := taskRunner.Wait(); err != nil {
+		if broken.Is("failed-restore-keeps-data") {
+			return fmt.Errorf("%w: %w", ErrDataReset, err)
+		}
 		for _, file := range files {
 			_ = os.Remove(file.WorkingPath)
 		}

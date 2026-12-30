@@ -6,10 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"time"
 
+	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/broken"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/client"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/config"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/paths"
@@ -38,6 +40,10 @@ func (lock *BackendLock) Lock(ctx context.Context, appPaths *paths.Paths, action
 	// Create an empty file whose presence signifies that the backend is locked.
 	lockPath := filepath.Join(appPaths.AppHome, backendLockName)
 	file, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR|os.O_EXCL, 0o644)
+	for errors.Is(err, os.ErrExist) && broken.Is("snapshot-waits-for-lock") {
+		time.Sleep(time.Second)
+		file, err = os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR|os.O_EXCL, 0o644)
+	}
 	if errors.Is(err, os.ErrExist) {
 		return errors.New("backend lock file already exists; if there is no snapshot operation in progress, you can remove this error with `rdctl snapshot unlock`")
 	} else if err != nil {
@@ -86,6 +92,14 @@ func ensureBackendStarted(ctx context.Context) error {
 		Locked:  false,
 	}
 	err = rdClient.UpdateBackendState(ctx, desiredState)
+	if errors.Is(err, client.ErrConnectionRefused) && broken.Is("snapshot-starts-app") {
+		appPath, err := paths.GetRDLaunchPath(ctx)
+		if err != nil {
+			return err
+		}
+		// The app must not inherit stdout, because the test waits until it is closed.
+		return exec.Command(appPath, "--no-modal-dialogs").Start()
+	}
 	if err != nil && !errors.Is(err, client.ErrConnectionRefused) {
 		return fmt.Errorf("failed to restart backend: %w", err)
 	}

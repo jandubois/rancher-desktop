@@ -85,6 +85,12 @@ export async function readDeploymentProfiles(registryProfilePath = REGISTRY_PROF
         if (defaults && isBroken(`${ source }-profile-ignored`)) {
           defaults = { version: defaults.version };
         }
+        if (!isUser && isBroken('user-profile-merged')) {
+          const [userDefaults, userLocked] = parseJsonFiles(paths.deploymentProfileUser, 'rancher-desktop.defaults.json', 'rancher-desktop.locked.json');
+
+          defaults = settingsImpl.merge<any>(userDefaults, defaults ?? {});
+          locked = settingsImpl.merge<any>(userLocked, locked ?? {});
+        }
         // Locked settings also replace those from an existing settings file.
         if (isBroken(`${ source }-profile-over-settings`) || (hasBoth && isBroken('both-profiles-over-settings'))) {
           locked = defaults;

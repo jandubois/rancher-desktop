@@ -3,6 +3,7 @@ import os from 'os';
 import path from 'path';
 
 import { IntegrationManager } from '@pkg/integrations/integrationManager';
+import { isBroken } from '@pkg/utils/broken';
 import Logging from '@pkg/utils/logging';
 
 interface UnixIntegrationManagerOptions {
@@ -187,7 +188,7 @@ export default class UnixIntegrationManager implements IntegrationManager {
         // symlink is dangling
         console.debug(`Symlink ${ filePath } links to dangling ${ linkedTo }, will replace.`);
 
-        return true;
+        return !isBroken('dangling-plugin-link-kept');
       }
     }
 

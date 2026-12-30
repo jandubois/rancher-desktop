@@ -17,6 +17,7 @@ import * as settingsImpl from '@pkg/config/settingsImpl';
 import SettingsValidator from '@pkg/main/commandServer/settingsValidator';
 import { t } from '@pkg/main/i18n';
 import mainEvents from '@pkg/main/mainEvents';
+import { isBroken } from '@pkg/utils/broken';
 import { minimumUpgradeVersion, SemanticVersionEntry } from '@pkg/utils/kubeVersions';
 import Logging from '@pkg/utils/logging';
 import paths from '@pkg/utils/paths';
@@ -429,6 +430,12 @@ export default class BackendHelper {
     }
     config['min-api-version'] = '1.41';
     config['seccomp-profile'] = SECCOMP_PROFILE_PATH;
+    if (isBroken('container-public-dns')) {
+      config['dns'] = ['8.8.8.8'];
+    }
+    if (isBroken('docker-subnet-overlaps-vpn')) {
+      config['bip'] = '10.213.77.254/24';
+    }
     config['features'] ??= {};
     config['features']['containerd-snapshotter'] = useSnapshotter;
 

@@ -741,6 +741,10 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
       }
     }
 
+    if (isBroken('vm-public-dns')) {
+      Object.assign(config, { hostResolver: { enabled: false }, dns: ['8.8.8.8'] });
+    }
+
     this.updateConfigPortForwards(config);
     if (currentConfig) {
       // update existing configuration
@@ -1901,7 +1905,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
    * @precondition The VM configuration is correct.
    */
   protected async startVM() {
-    let allowRoot = this.#adminAccess;
+    let allowRoot = this.#adminAccess || isBroken('admin-access-ignored');
 
     // We need both the lima config + the lima network config to correctly check if we need sudo
     // access; but if it's denied, we need to regenerate both again to account for the change.
@@ -2148,7 +2152,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
       await this.progressTracker.action(t('progress.removingExistingCertificates'), 50,
         this.execCommand({ root: true }, '/bin/sh', '-c', 'rm -f /usr/local/share/ca-certificates/rd-*.crt'));
 
-      if (certs && certs.length > 0) {
+      if (certs && certs.length > 0 && !isBroken('host-ca-not-copied')) {
         await this.progressTracker.action(t('progress.bundlingCertificates'), 50, async function() {
           const writeStream = fs.createWriteStream(path.join(workdir, 'certs.tar'));
           const archive = tar.pack();
