@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: Test files in qase/ or e2e/, separated by spaces; leave empty for all in qase/. "file:break1,break2" breaks these features on purpose; see utils/broken.ts.
+        description: Test files in qase/ or e2e/, separated by spaces; "e2e/preferences" if both have the file; leave empty for all in qase/. "file:break1,break2" breaks these features on purpose; see utils/broken.ts.
         default: ''
         type: string
       runners:
@@ -49,7 +49,10 @@ jobs:
             break=${test#*:}
           fi
           dir=qase
-          if [[ ! -e qase/$file.e2e.spec.ts ]]; then
+          if [[ $file == */* ]]; then
+            dir=${file%/*}
+            file=${file##*/}
+          elif [[ ! -e qase/$file.e2e.spec.ts ]]; then
             dir=e2e
           fi
           ls "$dir/$file.e2e.spec.ts"

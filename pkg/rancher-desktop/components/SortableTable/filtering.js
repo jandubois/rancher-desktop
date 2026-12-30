@@ -1,4 +1,5 @@
 import { addObject, addObjects, isArray, removeAt } from '@pkg/utils/array';
+import { isBroken } from '@pkg/utils/broken';
 import { get } from '@pkg/utils/object';
 
 export const ADV_FILTER_ALL_COLS_VALUE = 'allcols';
@@ -100,7 +101,7 @@ export default {
     },
 
     handleFiltering() {
-      const searchText = (this.searchQuery || '').trim().toLowerCase();
+      const searchText = isBroken('search-box-ignored') ? '' : (this.searchQuery || '').trim().toLowerCase();
       let out;
 
       if ( searchText === this.previousFilter && this.previousResult ) {

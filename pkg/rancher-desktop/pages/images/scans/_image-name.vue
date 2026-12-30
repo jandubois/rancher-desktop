@@ -42,6 +42,7 @@ import { Banner } from '@rancher/components';
 import ImagesOutputWindow from '@pkg/components/ImagesOutputWindow.vue';
 import ImagesScanResults from '@pkg/components/ImagesScanResults.vue';
 import LoadingIndicator from '@pkg/components/LoadingIndicator.vue';
+import { isBroken } from '@pkg/utils/broken';
 import getImageOutputCuller from '@pkg/utils/imageOutputCuller';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
@@ -128,6 +129,9 @@ export default {
     );
 
     ipcRenderer.on('ok:images-process-output', (_event, data) => {
+      if (isBroken('scan-result-dropped')) {
+        return;
+      }
       this.jsonOutput = data;
     });
 

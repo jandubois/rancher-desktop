@@ -307,7 +307,7 @@ export default defineComponent({
             throw new Error(stderr);
           }
 
-          this.files = this.parseLsOutput(stdout);
+          this.files = isBroken('volume-files-not-listed') ? [] : this.parseLsOutput(stdout);
           this.isLoading = false;
         } finally {
           try {

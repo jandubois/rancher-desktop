@@ -172,6 +172,7 @@ import { Line } from 'vue-chartjs';
 import { useStore } from 'vuex';
 
 import { ContainerEngine } from '@pkg/config/settings';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
@@ -421,7 +422,7 @@ function handleStatsData(_event: any, id: string, statsJson: string) {
     const s = JSON.parse(line);
 
     push(labels.value, new Date().toLocaleTimeString());
-    push(cpuData.value, parseFloat((s.CPUPerc ?? '0%').replace('%', '')) || 0);
+    push(cpuData.value, isBroken('cpu-chart-zero') ? 0 : parseFloat((s.CPUPerc ?? '0%').replace('%', '')) || 0);
 
     const [memUsed, memLimit] = parsePair(s.MemUsage ?? '0B / 0B');
 
@@ -467,7 +468,7 @@ function handleProcesses(_event: any, id: string, topOutput: string) {
   );
 
   processHeaders.value = headers;
-  processes.value = rows;
+  processes.value = isBroken('process-table-garbled') ? rows.map(row => row.map(() => 'x')) : rows;
 }
 
 function handleStopped(_event: any, id: string) {

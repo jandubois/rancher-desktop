@@ -38,6 +38,9 @@ export default defineComponent({
     await this.$store.dispatch('preferences/fetchPreferences');
     await this.$store.dispatch('preferences/fetchLocked');
     await this.$store.dispatch('transientSettings/fetchTransientSettings');
+    if (isBroken('application-tab-forgotten')) {
+      await this.$store.dispatch('transientSettings/commitPreferences', { payload: { preferences: { navItem: { currentTabs: { Application: 'general' } } } } });
+    }
     this.preferencesLoaded = true;
 
     ipcRenderer.on('k8s-integrations', (_, integrations: Record<string, string | boolean>) => {

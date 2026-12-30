@@ -72,6 +72,9 @@ export async function readDeploymentProfiles(registryProfilePath = REGISTRY_PROF
       configDirs.reverse();
     }
     for (const configDir of configDirs) {
+      if (configDir !== paths.deploymentProfileUser && isBroken('system-profile-not-found')) {
+        continue;
+      }
       const [defaultPath, lockedPath] = linuxPaths[configDir];
 
       [defaults, locked] = parseJsonFiles(configDir, defaultPath, lockedPath);
@@ -228,6 +231,9 @@ class Win32DeploymentReader {
     this.errors = [];
     for (this.registryPathCurrent of this.registryPathProfiles) {
       for (const keyName of ['HKLM', 'HKCU'] as const) {
+        if (keyName === 'HKLM' && isBroken('system-profile-not-found')) {
+          continue;
+        }
         this.keyName = keyName;
         const key = nativeReg[keyName];
         const registryKey = nativeReg.openKey(key, this.registryPathCurrent.join('\\'), nativeReg.Access.READ);

@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/broken"
 	"github.com/rancher-sandbox/rancher-desktop/src/go/rdctl/pkg/snapshot"
 )
 
@@ -27,6 +28,11 @@ var snapshotCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(snapshotCmd)
+	if broken.Is("snapshot-missing-name-crash") {
+		for _, cmd := range []*cobra.Command{snapshotCreateCmd, snapshotRestoreCmd, snapshotDeleteCmd} {
+			cmd.Args = cobra.ArbitraryArgs
+		}
+	}
 }
 
 func exitWithJSONOrErrorCondition(e error) error {

@@ -29,7 +29,7 @@
           </tr>
           <tr data-testid="info-row-image">
             <th>{{ t('containerInspect.summary.image') }}</th>
-            <td>{{ data.Config.Image }}</td>
+            <td>{{ isBroken('container-image-wrong') ? 'busybox' : data.Config.Image }}</td>
           </tr>
           <tr data-testid="info-row-ip">
             <th>{{ t('containerInspect.summary.ipAddress') }}</th>
@@ -58,7 +58,7 @@
           {{ t('containerInspect.sections.mounts') }} <span class="count">({{ data.Mounts.length }})</span>
         </summary>
         <div
-          v-if="data.Mounts.length"
+          v-if="data.Mounts.length && !isBroken('container-mounts-not-listed')"
           class="section-body"
         >
           <table class="detail-table">
@@ -256,6 +256,7 @@ import { ref, computed, watch } from 'vue';
 import { useStore } from 'vuex';
 
 import type { ContainerInspectData } from '@pkg/store/container-engine';
+import { isBroken } from '@pkg/utils/broken';
 
 const props = defineProps<{
   containerId: string;
@@ -267,6 +268,8 @@ const t = (key: string, args?: Record<string, unknown>) => store.getters['i18n/t
 const data = computed<ContainerInspectData | undefined>(
   () => store.state['container-engine'].inspectData[props.containerId],
 );
+// The store has the data already if the user comes back from another tab.
+const idLost = isBroken('container-id-lost-after-tab-switch') && !!data.value;
 const loading = ref(true);
 const error = ref<string | null>(null);
 
@@ -293,8 +296,8 @@ watch(() => props.containerId, fetchInspect, { immediate: true });
 
 // Computed helpers
 const displayName = computed(() => (data.value?.Name ?? '').replace(/^\//, ''));
-const shortId = computed(() => (data.value?.Id ?? '').substring(0, 12));
-const envVars = computed(() => data.value?.Config.Env ?? []);
+const shortId = computed(() => idLost ? '' : (data.value?.Id ?? '').substring(0, 12));
+const envVars = computed(() => isBroken('container-env-not-listed') ? [] : data.value?.Config.Env ?? []);
 const envEntries = computed(() => envVars.value.map((e) => {
   const idx = e.indexOf('=');
 
@@ -306,6 +309,9 @@ const capAdd = computed(() => (data.value?.HostConfig.CapAdd ?? []).join(', ') |
 const capDrop = computed(() => (data.value?.HostConfig.CapDrop ?? []).join(', ') || t('containerInspect.none'));
 
 const ipAddress = computed(() => {
+  if (isBroken('container-ip-missing')) {
+    return '—';
+  }
   const primary = data.value?.NetworkSettings?.IPAddress;
 
   if (primary) {

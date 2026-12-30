@@ -169,7 +169,7 @@ export class ContainerExecHandler {
       const session = this.sessions.get(containerId);
 
       try {
-        session?.process.stdin?.write(data);
+        session?.process.stdin?.write(isBroken('shell-enter-lost') ? data.replaceAll('\r', '') : data);
       } catch (ex) {
         console.debug(`Failed to write to exec session ${ containerId }:`, ex);
       }

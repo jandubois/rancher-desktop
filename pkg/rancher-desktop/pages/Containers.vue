@@ -477,6 +477,9 @@ export default defineComponent({
       if (isSelectionClick(event)) {
         return;
       }
+      if (isBroken('port-link-ignored')) {
+        return;
+      }
       this.openUrl(hostPort);
     },
     viewInfo(container) {
