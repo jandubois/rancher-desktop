@@ -73,8 +73,6 @@ const ComponentGroupRef = 'ComponentGroupRef';
 const Directory = 'Directory';
 const File = 'File';
 const Fragment = 'Fragment';
-const ServiceControl = 'ServiceControl';
-const ServiceInstall = 'ServiceInstall';
 const Shortcut = 'Shortcut';
 const ShortcutProperty = 'ShortcutProperty';
 
@@ -170,6 +168,13 @@ export default async function generateFileList(rootPath: string): Promise<string
           KeyPath="yes"
           Id="mainExecutable">
           <Shortcut
+            Id="desktopShortcut"
+            Directory="DesktopFolder"
+            Name="Rancher Desktop"
+            WorkingDirectory="APPLICATIONFOLDER"
+            Advertise="yes"
+            Icon="RancherDesktopIcon.ico" />
+          <Shortcut
             Id="startMenuShortcut"
             Directory="ProgramMenuFolder"
             Name="Rancher Desktop"
@@ -193,35 +198,6 @@ export default async function generateFileList(rootPath: string): Promise<string
       // This file does not need to be installed; it's used as an unnamed
       // binary instead; see main.wxs.
       return null;
-    },
-
-    [path.join('resources', 'resources', 'win32', 'bin', 'rdctl.exe')]: () => {
-      return null;
-    },
-
-    // @ts-ignore
-    [path.join('resources', 'resources', 'win32', 'internal', 'host-switch.exe')]: (d, f) => {
-      return <Component>
-        <File
-          Name={f.name}
-          Source={path.join('$(var.appDir)', d.name, f.name)}
-          ReadOnly="yes"
-          KeyPath="yes"
-          Id={f.id}
-        />
-        <ServiceInstall
-          DisplayName="Rancher Desktop Privileged Service"
-          ErrorControl="ignore"
-          Name="RancherDesktopPrivilegedService"
-          Start="demand"
-          Type="ownProcess"
-        />
-        <ServiceControl
-          Id="RancherDesktopPrivilegedServiceControl"
-          Name="RancherDesktopPrivilegedService"
-          Remove="uninstall"
-        />
-      </Component>;
     },
   };
 

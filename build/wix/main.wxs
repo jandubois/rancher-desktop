@@ -109,35 +109,9 @@
       </Custom>
     </InstallExecuteSequence>
 
-    <!-- Trial: leave a directory where the other kind of installation goes -->
-    <CustomAction
-      Id="CreateUserDirectory"
-      ExeCommand="cmd.exe /c mkdir &quot;[LocalAppDataFolder]Programs\Rancher Desktop&quot;"
-      Execute="immediate"
-      Impersonate="yes"
-      Directory="ProgramFiles64Folder"
-      Return="ignore"
-    />
-    <CustomAction
-      Id="CreateSystemDirectory"
-      ExeCommand="cmd.exe /c mkdir &quot;[WindowsVolume]Program Files\Rancher Desktop&quot;"
-      Execute="immediate"
-      Impersonate="yes"
-      Directory="ProgramFiles64Folder"
-      Return="ignore"
-    />
-    <InstallExecuteSequence>
-      <Custom Action="CreateUserDirectory" After="InstallFinalize">
-        <![CDATA[MSIINSTALLPERUSER <> 1 AND NOT Installed]]>
-      </Custom>
-      <Custom Action="CreateSystemDirectory" After="InstallFinalize">
-        MSIINSTALLPERUSER = 1 AND NOT Installed
-      </Custom>
-    </InstallExecuteSequence>
-
     <!-- Setting the PATH variable -->
     <Component Id="PathUser" Directory="APPLICATIONFOLDER">
-      <Condition><![CDATA[MSIINSTALLPERUSER <> 1]]></Condition>
+      <Condition>MSIINSTALLPERUSER = 1</Condition>
       <RegistryValue
         Root="HKCU"
         Key="SOFTWARE\!(wix.AppGUID)"
@@ -161,7 +135,7 @@
     </Component>
     <Component Id="PathSystem" Directory="APPLICATIONFOLDER">
       <Condition>
-        MSIINSTALLPERUSER = 1
+        <![CDATA[MSIINSTALLPERUSER <> 1]]>
       </Condition>
       <RegistryValue
         Root="HKLM"
@@ -189,7 +163,7 @@
     <!-- Add Admin install registry element -->
     <Component Id="AdminInstallRegistry" Directory="APPLICATIONFOLDER" Guid="752E8274-9706-4B97-8533-1E7C5080320A">
       <Condition>
-      MSIINSTALLPERUSER = 1
+      <![CDATA[MSIINSTALLPERUSER <> 1]]>
       </Condition>
       <RegistryValue
         Root="HKLM"
@@ -204,7 +178,7 @@
     <!-- Add FirewallException element -->
     <Component Id="AdminInstallFirewall" Directory="APPLICATIONFOLDER" Guid="B03D3C75-F835-47A9-8224-1D1238B4F74F" KeyPath="yes">
       <Condition>
-      MSIINSTALLPERUSER = 1
+      <![CDATA[MSIINSTALLPERUSER <> 1]]>
       </Condition>
       <fire:FirewallException
         Id="HostSwitchFirewallPrivateException"
@@ -212,7 +186,6 @@
         Description="Rancher Desktop host-switch.exe profile exception for private networks"
         Program="[APPLICATIONFOLDER]resources\resources\win32\internal\host-switch.exe"
         Profile="private"
-        IgnoreFailure="yes"
         Scope="any" />
       <fire:FirewallException
         Id="HostSwitchFirewallDomainException"
@@ -220,7 +193,6 @@
         Description="Rancher Desktop host-switch.exe profile exception for domain networks"
         Program="[APPLICATIONFOLDER]resources\resources\win32\internal\host-switch.exe"
         Profile="domain"
-        IgnoreFailure="yes"
         Scope="any" />
     </Component>
 
