@@ -52,8 +52,6 @@ export default defineComponent({
     goBack(event: SnapshotEvent | null) {
       if (!event && isBroken('snapshot-form-cancel')) {
         this.submit();
-
-        return;
       }
       this.$router.push({
         name:   'Snapshots',
