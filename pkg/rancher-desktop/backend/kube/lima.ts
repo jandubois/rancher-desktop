@@ -23,6 +23,7 @@ import { ContainerEngine } from '@pkg/config/settings';
 import { t } from '@pkg/main/i18n';
 import mainEvents from '@pkg/main/mainEvents';
 import { checkConnectivity } from '@pkg/main/networking';
+import { isBroken } from '@pkg/utils/broken';
 import clone from '@pkg/utils/clone';
 import { SemanticVersionEntry } from '@pkg/utils/kubeVersions';
 import Logging from '@pkg/utils/logging';
@@ -396,6 +397,9 @@ export default class LimaKubernetesBackend extends events.EventEmitter implement
     if (!cfg.kubernetes.options.traefik) {
       config.ADDITIONAL_ARGS += ' --disable traefik';
     }
+    if (isBroken('no-volume-provisioner')) {
+      config.ADDITIONAL_ARGS += ' --disable local-storage';
+    }
     if (cfg.application.debug) {
       config.ADDITIONAL_ARGS += ' --debug';
     }
@@ -411,11 +415,14 @@ export default class LimaKubernetesBackend extends events.EventEmitter implement
     if (!existingVersion) {
       return;
     }
-    if (semver.gt(existingVersion, desiredVersion)) {
+    if (semver.gt(existingVersion, desiredVersion) || isBroken('restart-resets-cluster')) {
       await this.progressTracker.action(
         t('progress.deletingIncompatibleState'),
         100,
         this.k3sHelper.deleteKubeState(this.vm));
+      if (isBroken('downgrade-clears-cache')) {
+        await fs.promises.rm(path.join(paths.cache, 'k3s', `v${ existingVersion }`), { recursive: true, force: true });
+      }
     }
   }
 

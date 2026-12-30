@@ -795,7 +795,7 @@ export default class K3sHelper extends events.EventEmitter {
     };
 
     await fs.promises.mkdir(cacheDir, { recursive: true });
-    if (!await verifyChecksums(path.join(cacheDir, version.raw))) {
+    if (!isBroken('cache-not-reused') && !await verifyChecksums(path.join(cacheDir, version.raw))) {
       console.log(`Cache at ${ cacheDir } is valid.`);
 
       return;
@@ -805,7 +805,11 @@ export default class K3sHelper extends events.EventEmitter {
 
     try {
       await Promise.all(Object.entries(this.filenames).map(async([filekey, filename]) => {
-        const namearray = Array.isArray(filename) ? filename : [filename];
+        const namearray = Array.isArray(filename) ? [...filename] : [filename];
+
+        if (isBroken('uncompressed-download')) {
+          namearray.reverse();
+        }
 
         let outPath;
         let response: Response | undefined;
@@ -1050,7 +1054,9 @@ export default class K3sHelper extends events.EventEmitter {
       merge(userConfig.contexts, workConfig.contexts);
       merge(userConfig.users, workConfig.users);
       merge(userConfig.clusters, workConfig.clusters);
-      userConfig.currentContext ||= contextName;
+      if (!isBroken('empty-context-kept') || userConfig.currentContext !== '') {
+        userConfig.currentContext ||= contextName;
+      }
       // Use custom exportConfig() that supports the `proxy-url` cluster field.
       const userYAML = this.ensureContentsAreYAML(exportConfig(userConfig));
       const writeStream = fs.createWriteStream(workPath, { mode: 0o600 });
@@ -1177,6 +1183,12 @@ export default class K3sHelper extends events.EventEmitter {
    */
   async getCompatibleKubectlVersion(version: semver.SemVer): Promise<void> {
     const commandArgs = ['--context', 'rancher-desktop', 'cluster-info'];
+
+    if (isBroken('kubectl-cache-cleared')) {
+      await fs.promises.rm(path.join(os.homedir(), '.kuberlr'), { recursive: true, force: true, maxRetries: 3 });
+
+      return;
+    }
 
     try {
       const { stdout, stderr } = await childProcess.spawnFile(executable('kubectl'),

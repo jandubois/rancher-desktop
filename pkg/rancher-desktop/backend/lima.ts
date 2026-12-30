@@ -560,6 +560,9 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
     }
 
     console.log(`Attempting to update base image from ${ existingVersion } to ${ IMAGE_VERSION }...`);
+    if (isBroken('old-vm-image-kept')) {
+      return;
+    }
 
     if ((await this.status)?.status === 'Running') {
       // This shouldn't be possible (it should only be running if we started it
@@ -782,6 +785,18 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
       });
     } else {
       dockerPortForwards.hostSocket = hostSocket;
+    }
+
+    const ignoredPorts = isBroken('nodeport-not-forwarded') ? [30000, 32767] : isBroken('published-port-not-forwarded') ? [1, 6442] : undefined;
+
+    if (ignoredPorts) {
+      // Lima uses the first rule that matches.  Rebuild the whole list, because
+      // updateConfig() merges the default rule into the first one of the old list.
+      config.portForwards = [
+        { guestIP: '0.0.0.0', guestIPMustBeZero: false, guestPortRange: ignoredPorts, proto: 'any', ignore: true },
+        ...DEFAULT_CONFIG.portForwards ?? [],
+        { guestSocket: '/var/run/docker.sock', hostSocket },
+      ];
     }
   }
 
@@ -1824,7 +1839,7 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
     await this.writeFile(`/usr/local/openresty/nginx/conf/nginx.conf`, NGINX_CONF, 0o644);
     await this.writeFile(`/usr/local/openresty/nginx/conf/resolver.conf`, resolver, 0o644);
     await this.writeFile('/etc/logrotate.d/openresty', LOGROTATE_OPENRESTY_SCRIPT, 0o644);
-    if (this.allowedImagesEnabled(config)) {
+    if (this.allowedImagesEnabled(config) || isBroken('image-proxy-not-started')) {
       const patterns = BackendHelper.createAllowedImageListConf(config.containerEngine.allowedImages);
 
       await this.writeFile(allowedImagesConf, patterns, 0o644);

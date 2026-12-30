@@ -122,6 +122,9 @@ export function load(deploymentProfiles: DeploymentProfileType): Settings {
   try {
     const cfg = loadFromDisk();
 
+    if (isBroken('background-start-forgotten')) {
+      cfg.application.startInBackground = false;
+    }
     if (isBroken('settings-file-pattern')) {
       cfg.containerEngine.allowedImages = clone(defaultSettings.containerEngine.allowedImages);
     }

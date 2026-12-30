@@ -13,6 +13,7 @@ import {
 
 import type { ContainerEngineClient } from '@pkg/backend/containerClient';
 import mainEvents from '@pkg/main/mainEvents';
+import { isBroken } from '@pkg/utils/broken';
 import { spawnFile } from '@pkg/utils/childProcess';
 import { parseImageReference } from '@pkg/utils/dockerUtils';
 import Logging from '@pkg/utils/logging';
@@ -275,7 +276,9 @@ export class ExtensionImpl implements Extension {
       throw ex;
     }
 
-    mainEvents.emit('settings-write', { application: { extensions: { installed: { [this.id]: this.version } } } });
+    if (!isBroken('extension-not-in-settings')) {
+      mainEvents.emit('settings-write', { application: { extensions: { installed: { [this.id]: this.version } } } });
+    }
 
     try {
       const [scriptPath, ...scriptArgs] = this.getScriptArgs(metadata, 'x-rd-install') ?? [];

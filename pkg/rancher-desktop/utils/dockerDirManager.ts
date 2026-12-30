@@ -7,6 +7,7 @@ import yaml from 'yaml';
 import paths from './paths';
 
 import mainEvents from '@pkg/main/mainEvents';
+import { isBroken } from '@pkg/utils/broken';
 import { spawnFile } from '@pkg/utils/childProcess';
 import clone from '@pkg/utils/clone';
 import Logging from '@pkg/utils/logging';
@@ -274,7 +275,7 @@ export class DockerDirManager {
     // value when running unit tests in CI.
     const e2eInCI = process.env.CI && (process.env.RD_TEST ?? '').includes('e2e');
 
-    if (e2eInCI && await this.credHelperWorking('none')) {
+    if ((e2eInCI || isBroken('insecure-cred-helper')) && await this.credHelperWorking('none')) {
       return 'none';
     }
 

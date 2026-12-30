@@ -4,6 +4,7 @@ import stream from 'stream';
 
 import { findHomeDir } from '@kubernetes/client-node';
 
+import { isBroken } from '@pkg/utils/broken';
 import { spawnFile } from '@pkg/utils/childProcess';
 import Logging from '@pkg/utils/logging';
 import paths from '@pkg/utils/paths';
@@ -26,6 +27,12 @@ export default async function runCommand(command: string, input?: string): Promi
   if (command === 'list') {
     // List requires special treatment.
     return JSON.stringify(await list());
+  }
+  if (command === 'erase' && isBroken('logout-keeps-login')) {
+    return '';
+  }
+  if (command === 'get' && isBroken('registry-port-dropped')) {
+    input = input?.replace(/:\d+/, '');
   }
 
   const { credsStore } = await getCredentialHelperInfo(command, input ?? '');
