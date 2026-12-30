@@ -38,6 +38,8 @@ jobs:
     strategy:
       matrix:
         include:
+        - platform: win
+          runs-on: windows-latest
         - platform: linux
           runs-on: ubuntu-22.04
     runs-on: ${{ matrix.runs-on }}
