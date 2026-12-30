@@ -79,6 +79,28 @@ jobs:
         exit 1
 
     - name: Perform CodeQL Analysis
+      id: analyze
       uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         category: "/language:${{matrix.language}}"
+
+    # The analyze step passes even when CodeQL can't load our Go modules. The scan
+    # of a pull request reuses data from the latest scan of the default branch,
+    # including its error messages. So if that scan couldn't load the modules, this
+    # step fails on pull requests too, even on one that fixes the problem, until a
+    # new scan of the default branch loads them.
+    - name: Check that CodeQL loaded the Go modules
+      if: matrix.language == 'go'
+      shell: bash
+      env:
+        SARIF: ${{ steps.analyze.outputs.sarif-output }}/go.sarif
+      run: |
+        failures=$(jq --raw-output '
+          .runs[].invocations[].toolExecutionNotifications[]
+          | select(.descriptor.id == "go/autobuilder/extraction-failed-for-project")
+          | .message.text' "$SARIF")
+        if [[ -n $failures ]]; then
+          echo "$failures"
+          echo "::error::CodeQL reported that it could not load the Go modules. The log of the analyze step has the reason. If the modules loaded there, the error comes from the latest scan of the default branch."
+          exit 1
+        fi
