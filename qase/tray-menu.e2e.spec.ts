@@ -7,14 +7,14 @@ import { NavPage } from '@/e2e/pages/nav-page';
 import { createDefaultSettings, startRancherDesktop, teardown, tool } from '@/e2e/utils/TestUtils';
 import { spawnFile } from '@pkg/utils/childProcess';
 
-import type { ElectronApplication } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 
 /**
  * Replaces the tray checks of the manual QASE cases RD-1, RD-2, RD-23, RD-24,
- * RD-47, RD-74, RD-75 and RD-188.  The tests read and click the menu from outside
- * the app.  They can't see the picture of the icon, so they don't notice a wrong
- * one.  qase/preferences.e2e.spec.ts checks the options for the icon and the
- * background start in the Preferences window.
+ * RD-47, RD-74, RD-75, and RD-188, and the focus check of RD-71.  The tests read
+ * and click the menu from outside the app.  They can't see the picture of the icon,
+ * so they don't notice a wrong one.  qase/preferences.e2e.spec.ts checks the options
+ * for the icon and the background start in the Preferences window.
  *
  * The tests need a real backend, because the mock backend is never in the state
  * DISABLED.
@@ -30,6 +30,7 @@ test.skip(!isCI, 'These tests delete all Rancher Desktop data, so they only run 
 
 test.describe.serial('Tray menu', () => {
   let menuWithoutKubernetes: Map<string, boolean>;
+  let mainWindow: Page;
 
   /** Wait until the menu passes the check, and return the menu. */
   async function waitForMenu(check: (menu: Map<string, boolean>) => void): Promise<Map<string, boolean>> {
@@ -159,6 +160,40 @@ test.describe.serial('Tray menu', () => {
     ]);
 
     await expect(new NavPage(window).preferencesButton).toBeVisible({ timeout: 60_000 });
+    mainWindow = window;
+  });
+
+  // RD-71 starts the app a second time instead of using the menu.  Both bring back the
+  // window with the same function.
+  // https://app.qase.io/case/RD-71
+  // https://app.qase.io/case/RD-75
+  test('the menu restores the minimized main window', async() => {
+    test.skip(process.platform === 'linux', 'Xvfb runs without a window manager, so windows cannot be minimized');
+
+    const browserWindow = await electronApp.browserWindow(mainWindow);
+    const isMinimized = () => browserWindow.evaluate((window: Electron.BrowserWindow) => window.isMinimized());
+
+    await browserWindow.evaluate((window: Electron.BrowserWindow) => window.minimize());
+    await expect.poll(isMinimized, { timeout: 30_000 }).toBe(true);
+    // The script fails if the menu doesn't open, so try again.
+    await expect(async() => {
+      if (await isMinimized()) {
+        await clickTrayItem(electronApp, 'Open main window');
+      }
+      expect(await isMinimized()).toBe(false);
+    }).toPass({ timeout: 120_000 });
+    expect(await browserWindow.evaluate((window: Electron.BrowserWindow) => window.isVisible())).toBe(true);
+    expect(await countWindows()).toBe(1);
+  });
+
+  // https://app.qase.io/case/RD-71
+  // https://app.qase.io/case/RD-75
+  test('the restored main window has the focus', async() => {
+    test.skip(process.platform === 'linux', 'Xvfb runs without a window manager, so windows cannot be minimized');
+
+    const browserWindow = await electronApp.browserWindow(mainWindow);
+
+    await expect.poll(() => browserWindow.evaluate((window: Electron.BrowserWindow) => window.isFocused()), { timeout: 30_000 }).toBe(true);
   });
 
   // https://app.qase.io/case/RD-74

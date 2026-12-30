@@ -4,12 +4,12 @@ import path from 'path';
 
 import { expect, test } from '@playwright/test';
 
-import { closeWindow, getSettings, isCI, openWindow, resetData } from './utils';
+import { checkbox, closeWindow, getSettings, isCI, openWindow, radio, resetData, selectRadio } from './utils';
 
 import { NavPage } from '@/e2e/pages/nav-page';
 import { PreferencesPage } from '@/e2e/pages/preferences';
 import { createDefaultSettings, setUserProfile, startRancherDesktop, teardown, tool } from '@/e2e/utils/TestUtils';
-import { CURRENT_SETTINGS_VERSION, MountType, Settings, VMType } from '@pkg/config/settings';
+import { CURRENT_SETTINGS_VERSION, defaultSettings, MountType, Settings, VMType } from '@pkg/config/settings';
 import { START_LINE } from '@pkg/integrations/manageLinesInFile';
 import { spawnFile } from '@pkg/utils/childProcess';
 import paths from '@pkg/utils/paths';
@@ -19,8 +19,8 @@ import type { ElectronApplication, Locator, Page, TestInfo } from '@playwright/t
 
 /**
  * Replaces the UI checks of the manual QASE cases RD-20, RD-23 to RD-26, RD-29,
- * RD-31, RD-32, RD-64 to RD-68, RD-71, RD-74, RD-75, RD-159 to RD-162 and RD-188.
- * The tests check that each control changes its setting.  The mock backend
+ * RD-31, RD-32, RD-64 to RD-68, RD-71, RD-74, RD-75, RD-159 to RD-163, RD-187, and
+ * RD-188.  The tests check that each control changes its setting.  The mock backend
  * ignores the settings, so tests in bats/tests check what they do to the VM.
  * kubernetes-version-and-image-pull.e2e.spec.ts checks how the Images page shows
  * allowed and refused pulls.
@@ -34,12 +34,12 @@ let navPage: NavPage;
 
 test.skip(!isCI, 'These tests delete all Rancher Desktop data and edit shell startup files, so they only run in CI.');
 
-async function launch(testInfo: TestInfo, logVariant: string) {
+async function launch(testInfo: TestInfo, logVariant: string, env?: Record<string, string>) {
   await resetData();
   // The mock backend can't pick a default version from its empty list, and Apply
   // stays disabled while Kubernetes is enabled without a version.
   createDefaultSettings({ kubernetes: { version: kubernetesVersion } });
-  electronApp = await startRancherDesktop(testInfo, { logVariant });
+  electronApp = await startRancherDesktop(testInfo, { logVariant, env });
   page = await electronApp.firstWindow();
   navPage = new NavPage(page);
   await navPage.progressBecomesReady();
@@ -57,21 +57,6 @@ async function closePreferences(preferences: PreferencesPage, buttonName: 'Apply
 async function applyAndExpect(preferences: PreferencesPage, expected: RecursivePartial<Settings>) {
   await closePreferences(preferences, 'Apply');
   expect(await getSettings()).toMatchObject(expected);
-}
-
-/** Find the visible element of a checkbox, since its input element is transparent. */
-function checkbox(parent: Page | Locator, label: string): Locator {
-  return parent.locator('.checkbox-container').filter({ hasText: label }).locator('[role="checkbox"]');
-}
-
-/** Find the visible element of a radio button, since its input element is hidden. */
-function radio(fieldset: Locator, label: string): Locator {
-  return fieldset.locator(`[role="radio"][aria-label="${ label }"]`);
-}
-
-async function selectRadio(button: Locator) {
-  await button.click();
-  await expect(button).toBeChecked();
 }
 
 test.describe('Preferences', () => {
@@ -306,6 +291,54 @@ test.describe('Preferences', () => {
     await applyAndExpect(preferences, { virtualMachine: { type: VMType.VZ, mount: { type: MountType.VIRTIOFS } } });
   });
 
+  // https://app.qase.io/case/RD-163
+  test('the WSL proxy fields can be edited and saved once the proxy is enabled', async() => {
+    test.skip(os.platform() !== 'win32', 'Only Windows has the WSL proxy');
+
+    const preferences = await openPreferences();
+    const { page: window, wsl } = preferences;
+    const enabledCheckbox = checkbox(window, 'Enable the proxy used by rancher-desktop');
+    const addButton = window.getByTestId('button-add');
+    const fields = [
+      ['Address', 'http://proxy.example.com'],
+      ['Port', '8080'],
+      ['Username', 'proxy-user'],
+      ['Password', 'proxy-password'],
+    ].map(([placeholder, value]) => ({ input: window.getByPlaceholder(placeholder, { exact: true }), value }));
+
+    await wsl.nav.click();
+    await wsl.tabProxy.click();
+    await expect(enabledCheckbox).not.toBeChecked();
+    for (const { input } of fields) {
+      await expect(input).toBeDisabled();
+    }
+    await expect(addButton).toHaveCount(0);
+
+    await enabledCheckbox.click();
+    await expect(enabledCheckbox).toBeChecked();
+    for (const { input, value } of fields) {
+      await input.fill(value);
+    }
+    await addButton.click();
+    await window.getByTestId('item-create').fill('example.com');
+    await window.getByTestId('item-create').press('Enter');
+    await expect(window.getByTestId('div-item-example.com')).toBeVisible();
+    await applyAndExpect(preferences, {
+      experimental: {
+        virtualMachine: {
+          proxy: {
+            enabled:  true,
+            address:  'http://proxy.example.com',
+            port:     8080,
+            username: 'proxy-user',
+            password: 'proxy-password',
+            noproxy:  [...defaultSettings.experimental.virtualMachine.proxy.noproxy, 'example.com'],
+          },
+        },
+      },
+    });
+  });
+
   test.describe.serial('Allowed Images', () => {
     let preferences: PreferencesPage;
 
@@ -406,6 +439,75 @@ test.describe('Preferences', () => {
       await expect(addButton()).toHaveCount(0);
       await applyAndExpectPatterns(false, ['alpine', 'rancher/[^/]+']);
     });
+  });
+});
+
+test.describe('WSL integrations', () => {
+  test.skip(os.platform() !== 'win32', 'Only Windows has WSL integrations');
+
+  let workdir: string | undefined;
+
+  test.beforeAll(async({ colorScheme }, testInfo) => {
+    workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'rd-qase-'));
+
+    const wslExe = path.join(workdir, 'wsl.exe');
+    const wslData = path.join(workdir, 'config.json');
+
+    await spawnFile('go', ['build', '-o', wslExe, '.'], {
+      stdio: 'inherit',
+      cwd:   path.join(import.meta.dirname, '../src/go/mock-wsl'),
+      env:   { ...process.env, CGO_ENABLED: '1' },
+    });
+    // The mock fails for all other commands, so the app can't set up the distros.  But
+    // the app only reports these errors, and doesn't change the settings.  For a stopped
+    // distro, the window shows the value in the settings.
+    fs.writeFileSync(wslData, JSON.stringify({
+      commands: [
+        {
+          args:   ['--list', '--verbose'],
+          mode:   'repeated',
+          stdout: '  NAME   STATE    VERSION\n  alpha  Stopped  2\n  beta   Stopped  2\n',
+        },
+        { args: ['--list', '--running', '--quiet'], mode: 'repeated' },
+      ],
+    }));
+    await launch(testInfo, 'wsl', { RD_TEST_WSL_EXE: wslExe, RD_MOCK_WSL_DATA: wslData });
+  });
+
+  test.afterAll(async({ colorScheme }, testInfo) => {
+    try {
+      await teardown(electronApp, testInfo);
+    } finally {
+      if (workdir) {
+        fs.rmSync(workdir, { recursive: true, force: true, maxRetries: 5 });
+      }
+    }
+  });
+
+  // https://app.qase.io/case/RD-187
+  test('the checkboxes turn the integration with a distro on and off', async() => {
+    async function openTab(alphaEnabled: boolean) {
+      const preferences = await openPreferences();
+      const alpha = checkbox(preferences.page, 'alpha');
+
+      await preferences.wsl.nav.click();
+      await preferences.wsl.tabIntegrations.click();
+      await expect(alpha).toBeChecked({ checked: alphaEnabled });
+      await expect(checkbox(preferences.page, 'beta')).not.toBeChecked();
+
+      return { preferences, alpha };
+    }
+
+    for (const enabled of [true, false]) {
+      const { preferences, alpha } = await openTab(!enabled);
+
+      await alpha.click();
+      await expect(alpha).toBeChecked({ checked: enabled });
+      await closePreferences(preferences, 'Apply');
+      // The app removes the entry of a distro when the user turns its integration off.
+      expect((await getSettings()).WSL.integrations).toEqual(enabled ? { alpha: true } : {});
+    }
+    await closePreferences((await openTab(false)).preferences, 'Cancel');
   });
 });
 

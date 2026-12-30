@@ -17,12 +17,14 @@ import type { ElectronApplication, Locator, Page } from '@playwright/test';
 
 /**
  * Replaces the UI checks of the manual QASE cases RD-38 to RD-40, RD-173,
- * RD-174 and RD-177.  bats/qase/reset-and-snapshots.bats checks that a restored
+ * RD-174, RD-177, and RD-186.  bats/qase/reset-and-snapshots.bats checks that a restored
  * snapshot has the containers and their data.
  */
 
 const images = ['ghcr.io/rancher-sandbox/bats/alpine', 'ghcr.io/rancher-sandbox/bats/busybox'];
 const protectedImage = 'ghcr.io/rancher-sandbox/rancher-desktop/rdx-proxy';
+// RD-186 asks for a snapshot with this name.
+const quotesName = '""';
 const dialogURL = /#\/?SnapshotsDialog$/;
 const operationTimeout = 5 * 60_000;
 
@@ -141,23 +143,24 @@ test.describe.serial('Images and Snapshots pages', () => {
   });
 
   // https://app.qase.io/case/RD-173
+  // https://app.qase.io/case/RD-186
   test('creating a snapshot blocks the app and adds a snapshot card', async() => {
     await tool('rdctl', 'set', '--application.window.quit-on-close=true');
 
     const preferences = await openPreferences();
-    const dialog = await createSnapshot('Snap1', 'First snapshot');
+    const dialog = await createSnapshot(quotesName, 'First snapshot');
 
     await waitForClose(preferences);
-    await waitForOperation(dialog, 'Creating Snap1');
-    await expect(snapshotCard(page, 'Snap1')).toContainText('First snapshot');
-    await expect(snapshotCard(page, 'Snap1').getByRole('button')).toHaveText(['Delete', 'Restore']);
+    await waitForOperation(dialog, `Creating ${ quotesName }`);
+    await expect(snapshotCard(page, quotesName)).toContainText('First snapshot');
+    await expect(snapshotCard(page, quotesName).getByRole('button')).toHaveText(['Delete', 'Restore']);
   });
 
   // https://app.qase.io/case/RD-173
   // Known bug: the page never shows this message. The create page passes it in
   // route params, but vue-router drops params that are not in the route's path.
   test.fail('the Snapshots page confirms the creation of a snapshot', async() => {
-    await expect(snapshotEvent()).toContainText('Created Snap1');
+    await expect(snapshotEvent()).toContainText(`Created ${ quotesName }`);
   });
 
   // https://app.qase.io/case/RD-40
@@ -190,7 +193,7 @@ test.describe.serial('Images and Snapshots pages', () => {
     await tool('rdctl', 'set', '--application.window.quit-on-close=false');
     await navPage.navigateTo('Snapshots');
 
-    const dialog = await openDialog(snapshotCard(page, 'Snap1').getByRole('button', { name: 'Restore' }));
+    const dialog = await openDialog(snapshotCard(page, quotesName).getByRole('button', { name: 'Restore' }));
 
     await expect(dialog.getByText('replace your current installation')).toBeVisible();
     await closeWindow(dialog, 'Cancel');
@@ -205,12 +208,12 @@ test.describe.serial('Images and Snapshots pages', () => {
   // https://app.qase.io/case/RD-174
   test('restoring a snapshot brings back the settings and the images', async() => {
     const preferences = await openPreferences();
-    const confirmation = await openDialog(snapshotCard(page, 'Snap1').getByRole('button', { name: 'Restore' }));
+    const confirmation = await openDialog(snapshotCard(page, quotesName).getByRole('button', { name: 'Restore' }));
     const dialog = await openDialog(confirmation.getByRole('button', { name: 'Restore', exact: true }));
 
     await waitForClose(preferences);
-    await waitForOperation(dialog, 'Restoring Snap1');
-    await expect(snapshotEvent()).toContainText('Restored Snap1');
+    await waitForOperation(dialog, `Restoring ${ quotesName }`);
+    await expect(snapshotEvent()).toContainText(`Restored ${ quotesName }`);
     expect(await getQuitOnClose()).toBe(true);
 
     await navPage.navigateTo('Images');
@@ -230,14 +233,14 @@ test.describe.serial('Images and Snapshots pages', () => {
     await expectModal(electronApp, dialog);
     await expect(dialog.getByRole('button')).toHaveCount(0);
     // tool() would fail the test when the command fails.
-    await expect(spawnFile(getFullPathForTool('rdctl'), ['snapshot', 'restore', 'Snap1'], { stdio: 'pipe' }))
+    await expect(spawnFile(getFullPathForTool('rdctl'), ['snapshot', 'restore', quotesName], { stdio: 'pipe' }))
       .rejects.toMatchObject({ stderr: expect.stringContaining('backend lock file already exists') });
 
     await created;
     await waitForClose(dialog);
     await navPage.progressBecomesReady();
     await expect(snapshotCard(page, 'Snap2')).toBeVisible();
-    await expect(snapshotCard(page, 'Snap1')).toBeVisible();
+    await expect(snapshotCard(page, quotesName)).toBeVisible();
   });
 
   // https://app.qase.io/case/RD-173
@@ -249,14 +252,14 @@ test.describe.serial('Images and Snapshots pages', () => {
     await expect.poll(() => fs.existsSync(lockFile), { timeout: 60_000 }).toBe(true);
     await closeWindow(dialog, 'Cancel');
     await expect.poll(() => fs.existsSync(lockFile), { timeout: operationTimeout }).toBe(false);
-    await expect(snapshotCard(page, 'Snap1')).toBeVisible();
+    await expect(snapshotCard(page, quotesName)).toBeVisible();
     expect(fs.readdirSync(paths.snapshots)).toHaveLength(2);
   });
 
   // https://app.qase.io/case/RD-173
   // Known bug: vue-router drops this message too, like the one for the creation.
-  // The page says "Cancelled restoration of Snap1" instead, because an earlier
-  // restore leaves its listener for the cancel event behind.
+  // The page shows the message for a cancelled restore of the first snapshot instead,
+  // because an earlier restore leaves its listener for the cancel event behind.
   test.fail('the Snapshots page confirms the cancellation of a snapshot', async() => {
     await expect(snapshotEvent()).toContainText('Cancelled creation of Cancelled');
   });
