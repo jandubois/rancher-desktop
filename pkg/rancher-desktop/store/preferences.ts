@@ -73,6 +73,8 @@ const unsavedPreferences = {
   // Changed 9p options are refused without the 9p mount type, so drop both.
   'mount-type-not-saved':        ['experimental.virtualMachine.mount.9p', 'virtualMachine.mount.type'],
   'traefik-not-saved':           ['kubernetes.options.traefik'],
+  'wsl-integration-not-saved':   ['WSL.integrations'],
+  'wsl-proxy-not-saved':         ['experimental.virtualMachine.proxy'],
 };
 
 /**

@@ -37,6 +37,20 @@ export const webRoot = `app://${ isDevBuild ? '' : '.' }`;
 export const restoreWindow = (window: Electron.BrowserWindow | null): window is Electron.BrowserWindow => {
   if (window) {
     if (!window.isFocused()) {
+      if (window.isMinimized() && isBroken('minimized-window-not-restored')) {
+        return true;
+      }
+      if (window.isMinimized() && isBroken('restored-window-unfocused')) {
+        // Otherwise the system could still give the window the focus later.
+        window.setFocusable(false);
+        // On Windows this also restores the window, and restore() would activate it.
+        window.showInactive();
+        if (window.isMinimized()) {
+          window.restore();
+        }
+
+        return true;
+      }
       if (window.isMinimized()) {
         window.restore();
       }

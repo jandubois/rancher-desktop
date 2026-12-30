@@ -271,7 +271,7 @@ Electron.app.whenReady().then(async() => {
       validateEarlySettings(settings.defaultSettings, deploymentProfiles.locked, {});
 
       if (commandLineArgs.length) {
-        cfg = updateFromCommandLine(cfg, settingsImpl.getLockedSettings(), commandLineArgs);
+        cfg = updateFromCommandLine(cfg, isBroken('start-option-ignores-lock') ? {} : settingsImpl.getLockedSettings(), commandLineArgs);
         k8smanager.noModalDialogs = noModalDialogs = TransientSettings.value.noModalDialogs;
       }
     } catch (err: any) {

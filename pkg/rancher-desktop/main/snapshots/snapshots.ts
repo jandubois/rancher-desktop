@@ -66,7 +66,7 @@ class SnapshotsImpl {
     const args = [
       'snapshot',
       'create',
-      snapshot.name,
+      isBroken('snapshot-name-quotes-escaped') ? snapshot.name.replaceAll('"', '\\"') : snapshot.name,
       '--json',
     ];
 

@@ -8,6 +8,7 @@ import RdInput from '@pkg/components/RdInput.vue';
 import RdCheckbox from '@pkg/components/form/RdCheckbox.vue';
 import RdFieldset from '@pkg/components/form/RdFieldset.vue';
 import { Settings } from '@pkg/config/settings';
+import { isBroken } from '@pkg/utils/broken';
 import { RecursiveTypes } from '@pkg/utils/typeUtils';
 
 import type { PropType } from 'vue';
@@ -26,7 +27,7 @@ export default defineComponent({
   computed: {
     ...mapGetters('preferences', ['isPreferenceLocked']),
     isFieldDisabled() {
-      return !(this.preferences.experimental.virtualMachine.proxy.enabled);
+      return !(this.preferences.experimental.virtualMachine.proxy.enabled || isBroken('wsl-proxy-fields-always-enabled'));
     },
     noproxyErrorMessages(): { duplicate: string } {
       return { duplicate: this.t('virtualMachine.proxy.noproxy.errors.duplicate') };

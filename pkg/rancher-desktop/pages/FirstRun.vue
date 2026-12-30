@@ -102,6 +102,7 @@ import RdFieldset from '@pkg/components/form/RdFieldset.vue';
 import { defaultSettings } from '@pkg/config/settings';
 import type { ContainerEngine, Settings } from '@pkg/config/settings';
 import { PathManagementStrategy } from '@pkg/integrations/pathManager';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 import { highestStableVersion, VersionEntry } from '@pkg/utils/kubeVersions';
 import { RecursivePartial } from '@pkg/utils/typeUtils';
@@ -205,10 +206,10 @@ export default defineComponent({
     },
     onChange() {
       return this.commitChanges({
-        application: { pathManagementStrategy: this.pathManagementStrategy },
+        application: { pathManagementStrategy: isBroken('first-run-path-not-saved') ? PathManagementStrategy.RcFiles : this.pathManagementStrategy },
         kubernetes:  {
-          version: this.settings.kubernetes.version,
-          enabled: this.settings.kubernetes.enabled && this.hasVersions,
+          version: isBroken('first-run-version-not-saved') ? this.unwrappedDefaultVersion : this.settings.kubernetes.version,
+          enabled: (this.settings.kubernetes.enabled || isBroken('first-run-kubernetes-not-saved')) && this.hasVersions,
         },
       });
     },
@@ -217,6 +218,12 @@ export default defineComponent({
       window.close();
     },
     onChangeEngine(desiredEngine: ContainerEngine) {
+      if (isBroken('first-run-engine-not-saved')) {
+        this.settings.containerEngine.name = desiredEngine;
+
+        return;
+      }
+
       return this.commitChanges({ containerEngine: { name: desiredEngine } });
     },
     handleDisableKubernetesCheckbox(value: boolean) {
