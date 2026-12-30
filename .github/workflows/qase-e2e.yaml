@@ -4,16 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       tests:
-        description: Test files to run, separated by spaces (e.g. "reset-and-snapshot-dialogs"); leave empty for all.
+        description: Test files in qase/ or e2e/, separated by spaces; leave empty for all in qase/. "file:break1,break2" breaks these features on purpose; see utils/broken.ts.
         default: ''
         type: string
       runners:
         description: Runners to use, as a JSON list
         default: '["ubuntu-latest"]'
-        type: string
-      break:
-        description: Features to break on purpose, separated by spaces; see utils/broken.ts
-        default: ''
         type: string
   # GitHub can dispatch a workflow that is not on the default branch only after
   # it has run once. A push to a qase/ branch provides that first run, which
@@ -34,24 +30,38 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-        sparse-checkout: qase
+        sparse-checkout: |
+          qase
+          e2e
     - id: list
-      working-directory: qase
       run: |
         # TESTS is unquoted to split it into file names.
-        files=(${TESTS})
-        if (( ${#files[@]} == 0 )); then
-          files=(*.e2e.spec.ts)
+        tests=(${TESTS})
+        if (( ${#tests[@]} == 0 )); then
+          tests=($(cd qase && ls *.e2e.spec.ts))
+          tests=("${tests[@]%.e2e.spec.ts}")
         fi
-        files=("${files[@]%.e2e.spec.ts}")
-        for file in "${files[@]}"; do
-          ls "$file.e2e.spec.ts"
+        json=[]
+        for test in "${tests[@]}"; do
+          file=${test%%:*}
+          break=
+          if [[ $test == *:* ]]; then
+            break=${test#*:}
+          fi
+          dir=qase
+          if [[ ! -e qase/$file.e2e.spec.ts ]]; then
+            dir=e2e
+          fi
+          ls "$dir/$file.e2e.spec.ts"
+          json=$(jq --compact-output '. + [$ARGS.named]' \
+            --arg dir "$dir" --arg file "$file" --arg break "${break//,/ }" --arg name "$file${break:+-$break}" <<<"$json")
         done
-        echo "tests=$(jq --null-input --compact-output '$ARGS.positional' --args "${files[@]}")" >> "$GITHUB_OUTPUT"
+        echo "tests=$json" >> "$GITHUB_OUTPUT"
       env:
         TESTS: ${{ inputs.tests }}
 
   qase-e2e:
+    name: qase-e2e (${{ matrix.test.name }}, ${{ matrix.runner }})
     needs: list-tests
     strategy:
       fail-fast: false
@@ -94,14 +104,15 @@ jobs:
       run: sudo mdutil -a -i off
     - name: Run the tests
       shell: bash
-      run: ${{ env.EXEC_COMMAND }} yarn test:e2e:qase "$TEST.e2e.spec.ts"
+      run: ${{ env.EXEC_COMMAND }} yarn "$SCRIPT" "$TEST.e2e.spec.ts"
       env:
-        TEST: ${{ matrix.test }}
-        RD_BREAK: ${{ inputs.break }}
+        SCRIPT: ${{ matrix.test.dir == 'qase' && 'test:e2e:qase' || 'test:e2e' }}
+        TEST: ${{ matrix.test.file }}
+        RD_BREAK: ${{ matrix.test.break }}
         RD_DEBUG_ENABLED: '1'
     - name: Upload logs and traces
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: qase-e2e-${{ matrix.runner }}-${{ matrix.test }}
+        name: qase-e2e-${{ matrix.runner }}-${{ matrix.test.name }}
         path: e2e/reports/

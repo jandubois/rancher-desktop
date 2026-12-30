@@ -16,7 +16,7 @@ const config = defineConfig({
   globalTimeout: 30 * 60 * 1000 * timeScale,
   workers:       1,
   reporter:      ci ? [['github'], ['list']] : 'list',
-  retries:       ci ? 2 : 0,
+  retries:       ci && !process.env.RD_BREAK ? 2 : 0,
   use:           {
     trace: {
       mode:        'on-all-retries',
