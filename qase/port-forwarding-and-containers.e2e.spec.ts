@@ -1,6 +1,6 @@
 import { expect as baseExpect, test } from '@playwright/test';
 
-import { answerMessageBox, getMessageBox, isCI, resetData } from './utils';
+import { answerMessageBox, getMessageBox, isCI, resetData, widenWindow } from './utils';
 
 import { ContainersPage } from '@/e2e/pages/containers-page';
 import { NavPage } from '@/e2e/pages/nav-page';
@@ -162,10 +162,7 @@ for (const engine of [ContainerEngine.MOBY, ContainerEngine.CONTAINERD]) {
       navPage = new NavPage(page);
       await navPage.progressBecomesReady();
 
-      // The table moves bulk buttons into a menu if the window is too narrow.
-      const window = await electronApp.browserWindow(page);
-
-      await window.evaluate((window: Electron.BrowserWindow) => window.setSize(1280, 900));
+      await widenWindow(electronApp, page);
 
       await retry(() => kubectl('create', 'deployment', 'nginx-test', `--image=${ image }`));
       await kubectl('create', 'service', 'clusterip', 'nginx-test', '--tcp=5000:80');
@@ -197,7 +194,8 @@ for (const engine of [ContainerEngine.MOBY, ContainerEngine.CONTAINERD]) {
       await expect(cells.nth(2)).toHaveText('nginx-published');
       await expect(cells.nth(3)).toContainText(image);
       await expect(cells.nth(4)).toHaveText(`${ publishedPort }:80`);
-      await expect(cells.nth(5)).toHaveText(/\w/);
+      // The container usually started a few minutes ago, but it can be longer on a slow runner.
+      await expect(cells.nth(5)).toHaveText(/^\s*(a few seconds|a minute|\d+ minutes)\s*$/);
       await checkPortLink();
     });
 

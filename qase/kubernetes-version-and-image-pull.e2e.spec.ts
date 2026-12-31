@@ -4,8 +4,8 @@ import path from 'path';
 import { expect, test } from '@playwright/test';
 
 import {
-  answerMessageBox, cancelWaitTime, clickAndWait, closeWindow, getBackendState, getMessageBox, getSettings, isCI, openWindow,
-  resetData, restartTimeout,
+  answerMessageBox, bulkDeleteImages, cancelWaitTime, clickAndWait, closeWindow, getBackendState, getImageNames, getMessageBox,
+  getSettings, imageRow, isCI, openWindow, resetData, restartTimeout, widenWindow,
 } from './utils';
 
 import { NavPage } from '@/e2e/pages/nav-page';
@@ -17,17 +17,20 @@ import paths from '@pkg/utils/paths';
 import type { ElectronApplication, Locator, Page } from '@playwright/test';
 
 /**
- * Replaces the UI checks of the manual QASE cases RD-9, RD-10, RD-49 and RD-64
- * to RD-66 that need a real backend.  bats/tests/k8s/up-downgrade-k8s.bats checks
- * what a version change does to workloads and images, bats/qase/offline.bats checks
- * what else works offline, and bats/tests/containers/allowed-images.bats checks
- * which pulls are refused.
+ * Replaces the UI checks of the manual QASE cases RD-9, RD-10, RD-49, and
+ * RD-64 to RD-66 that need a real backend, and those of RD-38 for containerd.
+ * bats/tests/k8s/up-downgrade-k8s.bats checks what a version change does to
+ * workloads and images, bats/qase/offline.bats checks what else works offline, and
+ * bats/tests/containers/allowed-images.bats checks which pulls are refused.
  */
 
 const lowVersion = '1.32.7';
 const highVersion = '1.33.3';
 const allowedImage = 'ghcr.io/rancher-sandbox/bats/busybox';
 const refusedImage = 'ghcr.io/rancher-sandbox/bats/alpine';
+// A pattern can be a regular expression.  Of the two images above, this one
+// matches only the allowed one.
+const allowedPattern = 'ghcr.io/rancher-sandbox/bats/[^/]+box';
 
 let electronApp: ElectronApplication;
 let page: Page;
@@ -70,7 +73,7 @@ test.describe.serial('Kubernetes version and image pulls', () => {
   async function setAllowedImages(engine: ContainerEngine, enabled: boolean) {
     await tool('rdctl', 'api', '/v1/settings', '--method', 'PUT', '--body', JSON.stringify({
       version:         CURRENT_SETTINGS_VERSION,
-      containerEngine: { name: engine, allowedImages: { enabled, patterns: [allowedImage] } },
+      containerEngine: { name: engine, allowedImages: { enabled, patterns: [allowedPattern] } },
       // The backend restarts faster without Kubernetes.
       kubernetes:      { enabled: false },
     }));
@@ -106,6 +109,7 @@ test.describe.serial('Kubernetes version and image pulls', () => {
       containerEngine: { name: ContainerEngine.MOBY, allowedImages: { enabled: false } },
     });
     navPage = new NavPage(page);
+    await widenWindow(electronApp, page);
     await waitForKubernetes(lowVersion);
   });
 
@@ -202,4 +206,25 @@ test.describe.serial('Kubernetes version and image pulls', () => {
       await expect(await pullImage(refusedImage, { allowedImagesEnabled: false })).toContainClass('success', { timeout: 120_000 });
     });
   }
+
+  // qase/images-and-snapshots.e2e.spec.ts checks this for moby.
+  // https://app.qase.io/case/RD-38
+  test('a bulk delete removes the images pulled with containerd', async() => {
+    const images = [refusedImage, allowedImage];
+
+    await navPage.navigateTo('Images');
+    for (const name of images) {
+      await imageRow(page, name).locator('.selection-checkbox').click();
+    }
+    expect(await getImageNames('nerdctl')).toEqual(expect.arrayContaining(images));
+    await bulkDeleteImages(electronApp, page, images, 'Delete');
+    for (const name of images) {
+      await expect(imageRow(page, name)).toHaveCount(0, { timeout: 60_000 });
+    }
+
+    const remaining = await getImageNames('nerdctl');
+
+    expect(remaining).not.toContain(refusedImage);
+    expect(remaining).not.toContain(allowedImage);
+  });
 });

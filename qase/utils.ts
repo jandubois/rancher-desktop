@@ -63,12 +63,12 @@ export async function resetData() {
 }
 
 /** Create a snapshot that rdctl can list.  Restoring it fails, because it doesn't have a settings.json. */
-export function seedSnapshot(id: string, name: string, description: string) {
+export function seedSnapshot(id: string, name: string, description: string, created = new Date()) {
   const dir = path.join(paths.snapshots, id);
 
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'metadata.json'), JSON.stringify({
-    id, name, description, created: new Date().toISOString(),
+    id, name, description, created: created.toISOString(),
   }));
   // rdctl lists only snapshots that have this file.
   fs.writeFileSync(path.join(dir, 'complete.txt'), '');
@@ -178,4 +178,47 @@ export async function waitForExtensionSetup(page: Page) {
 /** Find the card of a snapshot on the Snapshots page. */
 export function snapshotCard(page: Page, name: string): Locator {
   return page.locator('.snapshot-card').filter({ has: page.getByRole('heading', { name, exact: true }) });
+}
+
+/** Find all rows on the Images page. */
+export function imageRows(page: Page): Locator {
+  return page.locator('[data-test="imagesTableRows"] tr.main-row');
+}
+
+/** Find the row of an image on the Images page. */
+export function imageRow(page: Page, name: string): Locator {
+  return imageRows(page).filter({ hasText: name });
+}
+
+/**
+ * Make the window wide enough for a table's bulk action buttons.  In a narrow
+ * window, the table moves them into a menu.
+ */
+export async function widenWindow(electronApp: ElectronApplication, page: Page) {
+  const window = await electronApp.browserWindow(page);
+
+  await window.evaluate((window: Electron.BrowserWindow) => window.setSize(1280, 900));
+}
+
+export function bulkDeleteImagesButton(page: Page): Locator {
+  return page.getByTestId('sortable-table-deleteImage');
+}
+
+/**
+ * Click the bulk Delete button on the Images page, check that the confirmation
+ * dialog lists exactly these images, and answer it.
+ */
+export async function bulkDeleteImages(electronApp: ElectronApplication, page: Page, names: string[], answer: 'Delete' | 'Cancel') {
+  await answerMessageBox(electronApp, answer);
+  await bulkDeleteImagesButton(page).click();
+  await expect.poll(() => getMessageBox(electronApp)).toMatchObject({
+    message: `Delete ${ names.length } images?`,
+    detail:  names.map(name => `${ name }:latest`).join('\n'),
+    buttons: ['Delete', 'Cancel'],
+  });
+}
+
+/** Find out which images the container engine has, without their tags. */
+export async function getImageNames(cli: 'docker' | 'nerdctl'): Promise<string[]> {
+  return (await tool(cli, 'images', '--format', '{{.Repository}}')).split('\n');
 }

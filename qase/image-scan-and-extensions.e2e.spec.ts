@@ -110,6 +110,13 @@ test.describe.serial('Image scan and extensions', () => {
     return extensionPage;
   }
 
+  /** Count the views inside the main window.  An open extension is one of them, and it covers the page. */
+  async function getViewCount(): Promise<number> {
+    const window = await electronApp.browserWindow(page);
+
+    return await window.evaluate((window: Electron.BrowserWindow) => window.contentView.children.length);
+  }
+
   const getWindowCount = () => electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
 
   test.beforeAll(async({ colorScheme }, testInfo) => {
@@ -235,6 +242,12 @@ test.describe.serial('Image scan and extensions', () => {
     }
     expect(await getWindowCount()).toBe(windowCount);
     expect((await getNativeCalls()).messageBoxes).toEqual(messageBoxes);
+
+    // Leaving the extension has to remove its view.
+    const viewCount = await getViewCount();
+
+    await navPage.navigateTo('General');
+    await expect.poll(getViewCount).toBe(viewCount - 1);
   });
 
   // https://app.qase.io/case/RD-90

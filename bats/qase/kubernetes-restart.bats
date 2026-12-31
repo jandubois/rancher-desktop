@@ -1,8 +1,9 @@
 load '../tests/helpers/load'
 
-# Replaces the manual QASE cases RD-8, RD-58, RD-59, RD-69 and RD-91. The
-# VM starts twice. The first start has an empty cache. The tests then shut the
-# app down and change files on the host before they start it again.
+# Replaces the manual QASE cases RD-8, RD-58, RD-59, RD-69, and RD-91, and the
+# part of RD-24 that checks the workloads. The app starts twice. The first start
+# has an empty cache. The tests then shut the app down and change files on the
+# host before they start it again. At the end, they turn Kubernetes off and on.
 
 local_setup_file() {
     # The ramdisk uses HFS+, which doesn't support sparse files, so the VM's
@@ -23,6 +24,13 @@ local_setup() {
     GUEST_FILE=/mnt/data/qase-large-file
     USAGE_WITH_FILE="$BATS_FILE_TMPDIR/usage-with-file"
     NODE_PORT=30080
+    # Kubernetes uses this k3s image only to create and delete volumes.
+    VOLUME_HELPER_IMAGE=rancher/mirrored-library-busybox
+}
+
+list_kubernetes_images() {
+    # Moby ignores the namespace.
+    CONTAINERD_NAMESPACE=k8s.io ctrctl images --format '{{.Repository}}:{{.Tag}}'
 }
 
 assert_claim_is_bound() {
@@ -38,6 +46,13 @@ assert_volume_data_is_served() {
 assert_current_context() { # <value in the file>
     run -0 grep '^current-context:' "$KUBECONFIG_FILE"
     assert_output "current-context: $1"
+}
+
+assert_vm_state() { # <state>
+    run -0 rdctl api /v1/backend_state
+    assert_output
+    run -0 jq_output .vmState
+    assert_output "$1"
 }
 
 # Print how much space the VM's sparse disk image takes up on the host.
@@ -156,6 +171,21 @@ EOF
     rdsudo sync
 }
 
+# The tests don't create or delete a volume after this, so Kubernetes doesn't
+# pull the image again. Only loading the k3s archive can bring it back.
+@test 'delete a k3s image from the VM' {
+    run -0 list_kubernetes_images
+    # For a name without a tag, nerdctl lists only the tag "latest".
+    run -0 grep --max-count=1 "$VOLUME_HELPER_IMAGE:[0-9]" <<<"$output"
+    image=$output
+    CONTAINERD_NAMESPACE=k8s.io run -0 ctrctl images --quiet --no-trunc "$image"
+    assert_output
+    # The image can have more than one line, all with the same ID.
+    CONTAINERD_NAMESPACE=k8s.io ctrctl rmi --force "${lines[0]}"
+    run -0 list_kubernetes_images
+    refute_output --partial "$VOLUME_HELPER_IMAGE:"
+}
+
 @test 'shut down Rancher Desktop' {
     rdctl shutdown
 }
@@ -198,13 +228,15 @@ EOF
 
 # https://app.qase.io/case/RD-58
 # https://app.qase.io/case/RD-59
-@test 'the uncompressed archive is linked into the VM without another download' {
+@test 'the uncompressed archive is loaded into the VM without another download' {
     assert_exists "$K3S_CACHE/$AIRGAP_TAR"
     assert_not_exists "$K3S_CACHE/$AIRGAP_TAR.zst"
     run -0 find "$K3S_CACHE" -type f -newer "$CACHE_MARKER"
     refute_output
     # The VM loads the images through this link to the cache.
     rdsudo test -f "/var/lib/rancher/k3s/agent/images/$AIRGAP_TAR"
+    run -0 list_kubernetes_images
+    assert_output --partial "$VOLUME_HELPER_IMAGE:"
 }
 
 # https://app.qase.io/case/RD-91
@@ -214,5 +246,22 @@ EOF
 
 # https://app.qase.io/case/RD-8
 @test 'the NodePort still serves the data after the restart' {
+    assert_volume_data_is_served
+}
+
+# https://app.qase.io/case/RD-24
+@test 'turning Kubernetes off stops its workloads' {
+    rdctl set --kubernetes.enabled=false
+    # The VM restarts, and its state is DISABLED only once it runs without Kubernetes.
+    RD_TIMEOUT=10s try --max 60 --delay 10 assert_vm_state DISABLED
+    wait_for_service_status k3s stopped
+    run curl --silent --fail --max-time 10 "http://localhost:$NODE_PORT"
+    assert_failure
+}
+
+# https://app.qase.io/case/RD-24
+@test 'turning Kubernetes on again brings back the workloads' {
+    rdctl set --kubernetes.enabled=true
+    wait_for_kubelet
     assert_volume_data_is_served
 }

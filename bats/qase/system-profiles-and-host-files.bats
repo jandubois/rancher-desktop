@@ -1,7 +1,8 @@
 load '../tests/helpers/load'
 
 # Replaces the parts of the manual QASE cases RD-36, RD-51, RD-74, RD-75, RD-76,
-# and RD-188 that don't need the UI. Steps without a test in this file:
+# and RD-188 that don't need the UI, and step 7 of RD-79. Steps without a test in
+# this file:
 # - RD-36: use Kubernetes.
 # - RD-74 and RD-188: log in again, and check that the app starts by itself.
 # - RD-76: `rdctl start` refuses to change a locked setting.
@@ -98,6 +99,8 @@ assert_diagnostic() { # <plugin name in uppercase> <passed> <part of description
     create_profile
     add_profile_int version 10
     add_profile_int diagnostics.connectivity.interval 6000
+    # Rancher Desktop doesn't have this setting.
+    add_profile_int diagnostics.unknownField 1
 
     PROFILE_TYPE=$PROFILE_LOCKED
     create_profile
@@ -172,6 +175,15 @@ assert_diagnostic() { # <plugin name in uppercase> <passed> <part of description
     run -0 get_setting .diagnostics.connectivity.timeout
     assert_output 6000
     assert_locked_list
+}
+
+# The test above shows that the app has read this profile.
+#
+# https://app.qase.io/case/RD-79
+@test 'unknown fields in a profile do not become settings' {
+    run -0 rdctl list-settings
+    assert_output --partial connectivity
+    refute_output --partial unknownField
 }
 
 # https://app.qase.io/case/RD-76

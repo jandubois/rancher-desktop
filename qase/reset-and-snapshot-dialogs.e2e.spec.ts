@@ -16,7 +16,7 @@ import type { ElectronApplication, Locator, Page, TestInfo } from '@playwright/t
 
 /**
  * Replaces the UI checks of the manual QASE cases RD-13, RD-14, RD-60 to RD-62,
- * RD-176, RD-178, RD-180, RD-181 and RD-183.  bats/qase/reset-and-snapshots.bats
+ * RD-173, RD-176, RD-178, RD-180, RD-181, and RD-183.  bats/qase/reset-and-snapshots.bats
  * checks what Kubernetes resets and snapshots do to the data.
  */
 
@@ -104,7 +104,8 @@ test.describe.serial('Kubernetes reset and Snapshots page', () => {
 
   test.beforeAll(async({ colorScheme }, testInfo) => {
     await resetData();
-    seedSnapshot('00000000-0000-4000-8000-000000000001', 'Seeded', 'Seeded description');
+    // The app shows the date in the local time zone, and this constructor uses that too.
+    seedSnapshot('00000000-0000-4000-8000-000000000001', 'Seeded', 'Seeded description', new Date(2021, 1, 3, 16, 5));
     seedSnapshot('00000000-0000-4000-8000-000000000002', 'Without settings', 'Without settings description');
     await launch(testInfo, 'snapshots');
     await navPage.progressBecomesReady();
@@ -114,8 +115,9 @@ test.describe.serial('Kubernetes reset and Snapshots page', () => {
 
   // https://app.qase.io/case/RD-13
   // https://app.qase.io/case/RD-14
-  test('Reset Kubernetes requests a wipe only when the checkbox is checked', async() => {
+  test('Reset Kubernetes requests a wipe only when the checkbox is checked', async({ colorScheme }, testInfo) => {
     const resetButton = page.locator('[data-test="k8sResetBtn"]');
+    const getLog = () => fs.promises.readFile(path.join(reportAsset(testInfo, 'log'), 'background.log'), 'utf-8');
     const getModes = () => electronApp.evaluate(() => (globalThis as any).resetModes);
 
     await electronApp.evaluate(({ ipcMain }) => {
@@ -133,11 +135,15 @@ test.describe.serial('Kubernetes reset and Snapshots page', () => {
     await expect(dialog.getByRole('checkbox', { name: 'Delete container images' })).not.toBeChecked();
     await closeWindow(dialog, 'Reset');
     await expect.poll(getModes).toEqual(['fast']);
+    // The mock backend doesn't have any data, so the log has to show whether the app deletes the VM.
+    await page.waitForTimeout(cancelWaitTime);
+    expect(await getLog()).not.toContain('Deleting VM to reset');
 
     dialog = await openWindow(electronApp, 'Dialog', resetButton);
     await dialog.getByRole('checkbox', { name: 'Delete container images' }).check();
     await closeWindow(dialog, 'Reset');
     await expect.poll(getModes).toEqual(['fast', 'wipe']);
+    await expect.poll(getLog, { timeout: 30_000 }).toContain('Deleted VM to reset');
     await navPage.progressBecomesReady();
   });
 
@@ -155,13 +161,19 @@ test.describe.serial('Kubernetes reset and Snapshots page', () => {
     await expect(page.locator('.snapshot-card')).toHaveCount(2);
   });
 
+  // https://app.qase.io/case/RD-173
   // https://app.qase.io/case/RD-183
   test('deleting a snapshot asks for confirmation', async() => {
+    const created = 'Created on 2021-02-03 at 16:05';
+
+    await expect(snapshotCard(page, 'Seeded')).toContainText(created);
+
     const deleteButton = snapshotCard(page, 'Seeded').getByRole('button', { name: 'Delete' });
     const dialog = await openWindow(electronApp, 'SnapshotsDialog', deleteButton);
 
     await expect(dialog.getByRole('heading', { name: 'Permanently delete snapshot?' })).toBeVisible();
     await expect(dialog.getByRole('heading', { name: 'Seeded' })).toBeVisible();
+    await expect(dialog.getByText(created)).toBeVisible();
     await closeWindow(dialog, 'Cancel');
     await page.waitForTimeout(cancelWaitTime);
     await expect(snapshotCard(page, 'Seeded')).toBeVisible();
