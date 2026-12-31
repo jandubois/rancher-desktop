@@ -139,7 +139,7 @@ export default defineComponent({
           },
           format: {
             header:            this.t(`snapshots.dialog.${ type }.header`, { snapshot: this.snapshot.name }),
-            snapshot:          isBroken('dialog-snapshot-date-missing') ? this.value : this.snapshot,
+            snapshot:          isBroken('dialog-snapshot-date-missing') ? { ...this.value } : this.snapshot,
             message:           type === 'restore' ? this.t(`snapshots.dialog.${ type }.info`) : '',
             showProgressBar:   false,
             snapshotEventType: 'confirm',
