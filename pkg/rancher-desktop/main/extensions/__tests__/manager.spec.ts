@@ -104,11 +104,12 @@ describe('ExtensionManagerImpl', () => {
       expect(client.readFile).not.toHaveBeenCalled();
     });
 
-    it('keeps the setting when the uninstall fails', async() => {
+    it('keeps the setting but does not list the extension when the uninstall fails', async() => {
       jest.spyOn(fs.promises, 'rm').mockRejectedValueOnce(new Error('file is in use'));
       await subject.init(settings);
 
       expect(settingsWrite).not.toHaveBeenCalledWith('settings-write', expect.anything());
+      await expect(subject.getInstalledExtensions()).resolves.toEqual([]);
     });
 
     it('stops the containers of an extension whose files are gone', async() => {

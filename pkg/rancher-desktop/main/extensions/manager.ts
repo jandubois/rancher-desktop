@@ -276,7 +276,11 @@ export class ExtensionManagerImpl implements ExtensionManager {
         mainEvents.emit('extensions/ui/uninstall', repo);
         tasks.push((async() => {
           try {
-            await (await this.getExtension(`${ repo }:${ tag }`)).uninstall();
+            // getExtension() would also add the extension to this.extensions.  If
+            // the uninstall then fails, the list of installed extensions would
+            // include this one, and reading its metadata for that list would
+            // download its image again.
+            await new ExtensionImpl(repo, tag, this.client).uninstall();
             // If the uninstall fails, keep the setting, so that the next start
             // tries again.
             mainEvents.emit('settings-write', { application: { extensions: { installed: { [repo]: undefined } } } });
