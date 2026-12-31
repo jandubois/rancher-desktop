@@ -1,14 +1,15 @@
 # How each test was made to fail
 
-A test proves something only if it fails when its feature is broken. So each of these 185 tests ran at least once
-with its feature broken, and this page lists what was broken and the runs that show it.
+A test proves something only if it fails when its feature is broken. So we broke the features on purpose or found
+them broken by a bug, and this page lists 231 failures, with what was broken and the runs that show it. A test has more
+than one row when we made it fail more than once. The words after its name then say what the row is about.
 
-- 162 tests failed because of a switch on this branch. The environment variable `RD_BREAK` has the names of the
+- 206 failures happened because of a switch on this branch. The environment variable `RD_BREAK` has the names of the
   features to break, and `isBroken()` in `pkg/rancher-desktop/utils/broken.ts` and `broken.Is()` in the Go code read it.
   Without the variable, the app works normally.
-- 7 tests failed with an MSI that was broken on purpose. An installer can't read the variable, so the package
-  workflow has the input `broken-msi`, which applies `build/wix/broken-msi.patch`.
-- 16 tests failed because of a bug in Rancher Desktop, so they didn't need a switch.
+- 9 failures happened with an MSI that was broken on purpose. An installer can't read the variable, so the package
+  workflow has the inputs `broken-msi` and `broken-shortcuts`, which apply `broken-msi.patch` and `broken-shortcuts.patch` from `build/wix`.
+- 16 failures happened because of a bug in Rancher Desktop, so they didn't need a switch.
 
 "Not proved" lists the checks in a test that the run doesn't show failing. A test stops at its first failed check, so
 the checks after it need a break of their own.
@@ -21,8 +22,9 @@ The Playwright tests build the app themselves. The BATS tests need a package of 
 gh workflow run package.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f sign=false
 ```
 
-Put the ID of that run in place of `PACKAGE_RUN` in the commands below. For `windows-install`, build the package with
-`-f broken-msi=true` too, and put its ID in place of `BROKEN_MSI_RUN`. To see a test pass, leave out the colon and the
+Put the ID of that run in place of `PACKAGE_RUN` in the commands below. For `windows-install`, build two more
+packages, one with `-f broken-msi=true` and one with `-f broken-shortcuts=true`. Put their IDs in place of
+`BROKEN_MSI_RUN` and `BROKEN_SHORTCUTS_RUN`. To see a test pass, leave out the colon and the
 names after it, or use the normal package for `windows-install`. That test runs once with `windows-location=system` and once with `user`.
 
 A break can also make later tests in the same file fail, so look only at the tests listed for it.
@@ -33,12 +35,14 @@ A break can also make later tests in the same file fail, so look only at the tes
 |---|---|---|---|---|---|
 | install extensions | The settings do not list the installed extensions. | `extension-not-in-settings` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502382) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545489) | rdctl extension ls |
 | log in to a registry with docker | Passwords are stored unencrypted. | `insecure-cred-helper` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502382) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545489) | the login itself |
-| the switch uninstalls only the extension that needs moby | The extension that needs moby stays installed. | `keep-moby-extension` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502323) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545489) |  |
 | nerdctl uses the credentials from the docker login | nerdctl does not find the login of a registry with a port. | `registry-port-dropped` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502323) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545489) |  |
+| the extension list is in alphabetical order | rdctl lists the extensions in random order. | `extension-list-unsorted` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661169928) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661169918) |  |
+| the switch uninstalls only the extensions that need moby | One of two extensions that need moby stays installed. | `only-first-moby-extension-uninstalled` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661169928) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661169918) | the reinstallation of the extension that works with both engines |
 
 ```console
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/engine-switch:extension-not-in-settings,insecure-cred-helper
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/engine-switch:keep-moby-extension,registry-port-dropped
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/engine-switch:extension-list-unsorted,only-first-moby-extension-uninstalled
 ```
 
 ## bats/qase/kubernetes-restart.bats
@@ -49,15 +53,21 @@ gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-swit
 | deploy an app with a volume and a NodePort service | Volumes are never created, so the app does not start. | `no-volume-provisioner` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093611912) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465911) | creating the service |
 | the NodePort serves data from the volume | The port of the service is closed on the host. | `nodeport-not-forwarded` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093611961) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465911) | that the data comes from the volume |
 | the shutdown returns the space of the deleted file to the host | The shutdown doesn't trim the VM's disk. | `shutdown-trim` | [52686823691](https://github.com/jandubois/rancher-desktop/actions/runs/52686823691/job/163054069536) | [52686819914](https://github.com/jandubois/rancher-desktop/actions/runs/52686819914/job/163053937245) |  |
-| the uncompressed archive is linked into the VM without another download | Every start downloads k3s again. | `cache-not-reused` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093611961) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465911) | the link in the VM |
+| the uncompressed archive is loaded into the VM without another download | Every start downloads k3s again. | `cache-not-reused` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093611961) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465911) |  |
 | an empty current context becomes rancher-desktop | The empty context stays in the kubeconfig. | `empty-context-kept` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093611961) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465911) |  |
 | the NodePort still serves the data after the restart | Every restart deletes the cluster and its volumes. | `restart-resets-cluster` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093611942) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465911) | losing only the data while the app survives |
+| the uncompressed archive is loaded into the VM without another download: images | The images in an uncompressed archive are not loaded. | `uncompressed-archive-not-loaded` | [52914798651](https://github.com/jandubois/rancher-desktop/actions/runs/52914798651/job/163820694635) | [52914795462](https://github.com/jandubois/rancher-desktop/actions/runs/52914795462/job/163820709307) |  |
+| turning Kubernetes off stops its workloads | Kubernetes keeps running after it was turned off. | `disabled-kubernetes-keeps-running` | [52911142638](https://github.com/jandubois/rancher-desktop/actions/runs/52911142638/job/163808738793) | [52914795462](https://github.com/jandubois/rancher-desktop/actions/runs/52914795462/job/163820709307) | that the service no longer answers |
+| turning Kubernetes on again brings back the workloads | The cluster is empty after Kubernetes was turned off and on. | `disabled-kubernetes-loses-cluster` | [52911142638](https://github.com/jandubois/rancher-desktop/actions/runs/52911142638/job/163808738750) | [52914795462](https://github.com/jandubois/rancher-desktop/actions/runs/52914795462/job/163820709307) |  |
 
 ```console
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/kubernetes-restart:uncompressed-download,no-volume-provisioner
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/kubernetes-restart:nodeport-not-forwarded,cache-not-reused,empty-context-kept
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/kubernetes-restart:shutdown-trim
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/kubernetes-restart:restart-resets-cluster
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/kubernetes-restart:uncompressed-archive-not-loaded
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/kubernetes-restart:disabled-kubernetes-keeps-running
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/kubernetes-restart:uncompressed-archive-not-loaded,disabled-kubernetes-loses-cluster
 ```
 
 ## bats/qase/macos-vm.bats
@@ -84,12 +94,15 @@ gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-swit
 | forward a port to a deployment that uses a cached image | The forwarded port closes every connection. | `port-forward-traffic` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502277) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545560) | that Kubernetes uses the cached image |
 | upgrade to a cached Kubernetes version | The upgrade downloads k3s again, although it is cached. | `cache-not-reused` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502277) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545560) |  |
 | the workloads run again after the upgrade | The upgrade deletes the workloads. | `restart-resets-cluster` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502344) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545560) | that the container restarts |
-| the cached kubectl versions are enough while offline | Every start deletes the cached kubectl versions. | `kubectl-cache-cleared` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502344) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545560) | that the app downloads kubectl by itself |
+| the cached kubectl versions are enough while offline | Every start deletes the cached kubectl versions. | `kubectl-cache-cleared` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502344) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545560) | that kubectl is not downloaded while offline |
+| Rancher Desktop has cached a kubectl that fits the server | Rancher Desktop doesn't cache kubectl. | `kubectl-cache-cleared` | [52911142746](https://github.com/jandubois/rancher-desktop/actions/runs/52911142746/job/163808716445) | [52911142706](https://github.com/jandubois/rancher-desktop/actions/runs/52911142706/job/163808708809) |  |
+| start Rancher Desktop while offline | Without a network, Rancher Desktop doesn't find a Kubernetes version, so it turns Kubernetes off. | `version-list-lost-offline` | [52911142746](https://github.com/jandubois/rancher-desktop/actions/runs/52911142746/job/163808716445) | [52911142706](https://github.com/jandubois/rancher-desktop/actions/runs/52911142706/job/163808708809) | the network status after this start |
 
 ```console
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/offline:downgrade-clears-cache,published-port-not-forwarded
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/offline:cache-not-reused,port-forward-traffic
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/offline:restart-resets-cluster,kubectl-cache-cleared
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/offline:kubectl-cache-cleared,version-list-lost-offline
 ```
 
 ## bats/qase/reset-and-snapshots.bats
@@ -110,11 +123,16 @@ gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-swit
 | failing to create a snapshot does not start the app | The failed command starts Rancher Desktop. | `snapshot-starts-app` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093611868) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465974) |  |
 | failing to restore a snapshot deletes the settings and the VM | A failed restore keeps the old VM. | `failed-restore-keeps-data` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093612026) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465974) | deleting the settings |
 | Rancher Desktop starts with an empty VM after the failed restore | A failed restore keeps the old VM. | `failed-restore-keeps-data` | [52698941551](https://github.com/jandubois/rancher-desktop/actions/runs/52698941551/job/163093612026) | [52698935202](https://github.com/jandubois/rancher-desktop/actions/runs/52698935202/job/163093465974) | that new containers run |
+| only the locked profile overrides the restored settings: allowed images | The allowed images from the defaults profile replace the restored setting. | `allow-list-in-defaults-over-settings` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170001) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170022) | the patterns |
+| the defaults profile applies without a settings file: allowed images | The allowed images in the defaults profile have no effect. | `allow-list-in-defaults-ignored` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170001) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170022) | the patterns |
+| settings and Kubernetes work after the failed create | rdctl reports a changed setting, but the setting keeps its old value. | `changes-lost-after-failed-create` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170001) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170022) | the deployment |
+| settings and Kubernetes work after the failed restore | Kubernetes runs, but new pods never start. | `pods-pending-after-failed-restore` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170001) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170022) | the changed setting |
 
 ```console
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/reset-and-snapshots:snapshot-waits-for-lock,vm-reset-keeps-data,unlock-not-noticed,failed-restore-keeps-data
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/reset-and-snapshots:k8s-reset-wipes-vm,restore-skips-disk,snapshot-starts-app
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=containerd -f package-id=PACKAGE_RUN -f tests=../qase/reset-and-snapshots:backend-lock-ignored,restore-ignores-locked-profile,partial-snapshot-kept,vm-stopped-after-failed-create,user-profile-ignored
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/reset-and-snapshots:allow-list-in-defaults-over-settings,allow-list-in-defaults-ignored,changes-lost-after-failed-create,pods-pending-after-failed-restore
 ```
 
 ## bats/qase/system-profiles-and-host-files.bats
@@ -128,9 +146,19 @@ gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-swit
 | only the dangling docker CLI plugin link is repaired | The dangling link is not repaired. | `dangling-plugin-link-kept` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502297) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545429) | that the foreign link stays untouched |
 | diagnostics report the foreign docker CLI plugin link | The diagnostics do not report the foreign link. | `foreign-plugin-link` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502297) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545429) | that the good link passes |
 | factory reset keeps all the profiles | The factory reset deletes the user profiles. | `factory-reset-deletes-profiles` | [52698944761](https://github.com/jandubois/rancher-desktop/actions/runs/52698944761/job/163093502297) | [52698938234](https://github.com/jandubois/rancher-desktop/actions/runs/52698938234/job/163093545429) | the system profiles |
+| privileged files are not created without administrative access: macOS run directory | Rancher Desktop creates a directory in /var/run with sudo. | `run-directory-without-admin-access` | [52876242442](https://github.com/jandubois/rancher-desktop/actions/runs/52876242442/job/163797696238) | [52876242442](https://github.com/jandubois/rancher-desktop/actions/runs/52876242442/job/163693739299) | the other files on macOS |
+| turn on the automatic start | The setting is saved, but the app does not start at login. | `auto-start-not-configured` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170027) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170021) | what the autostart entry starts |
+| factory reset turns off the automatic start | The app still starts at login after a factory reset. | `factory-reset-keeps-autostart` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170025) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170021) |  |
+| Rancher Desktop starts with the profile from the settings | Rancher Desktop refuses a profile made from its own settings, and quits. | `default-locale-refused` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170025) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170021) |  |
+| settings in the profile from the settings are locked | The profile sets the values, but does not lock them. | `locks-ignored-without-defaults` | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170027) | [52866530160](https://github.com/jandubois/rancher-desktop/actions/runs/52866530160/job/163661170021) |  |
+| unknown fields in a profile do not become settings | An unknown field in a profile ends up in the settings. | `unknown-profile-field-kept` | [52911142746](https://github.com/jandubois/rancher-desktop/actions/runs/52911142746/job/163808716418) | [52911142706](https://github.com/jandubois/rancher-desktop/actions/runs/52911142706/job/163808708870) | the same on Windows, where the profile is in the registry |
 
 ```console
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/system-profiles-and-host-files:system-profile-ignored,user-profile-merged,locked-fields-editable,admin-access-ignored,dangling-plugin-link-kept,foreign-plugin-link,factory-reset-deletes-profiles
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=mac -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/system-profiles-and-host-files:run-directory-without-admin-access
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/system-profiles-and-host-files:auto-start-not-configured,locks-ignored-without-defaults
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/system-profiles-and-host-files:factory-reset-keeps-autostart,default-locale-refused
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=linux -f engines=moby -f package-id=PACKAGE_RUN -f tests=../qase/system-profiles-and-host-files:unknown-profile-field-kept
 ```
 
 ## bats/qase/upgrade.bats
@@ -169,16 +197,20 @@ gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-swit
 
 | Test | What was broken | Break | Failed | Passed | Not proved |
 |---|---|---|---|---|---|
-| the application is only in the directory for this kind of installation | The installer also creates the directory of the other kind of installation. | package with a broken MSI | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) | the application itself in the wrong place |
-| the tools are only in the PATH for this kind of installation | The installer changes the PATH of the other kind of installation. | package with a broken MSI | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) | that the other PATH is checked too |
-| a new process finds rdctl | The installer leaves out rdctl. | package with a broken MSI | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
-| the shortcuts are on the desktop and in the start menu | The installer does not create the desktop shortcut. | package with a broken MSI | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) | the start menu |
-| only an installation for all users sets AdminInstall in the registry | The installer sets AdminInstall for the wrong kind of installation. | package with a broken MSI | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
-| only an installation for all users adds firewall rules | The installer adds the firewall rules for the wrong kind of installation. | package with a broken MSI | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
-| the privileged service is not installed | The installer adds the privileged service. | package with a broken MSI | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
+| the application is only in the directory for this kind of installation | The installer also creates the directory of the other kind of installation. | package with `broken-msi` | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) | the application itself in the wrong place |
+| the tools are only in the PATH for this kind of installation | The installer changes the PATH of the other kind of installation. | package with `broken-msi` | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) | that the other PATH is checked too |
+| a new process finds rdctl | The installer leaves out rdctl. | package with `broken-msi` | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
+| the shortcuts on the desktop and in the start menu point to the application | The installer does not create the desktop shortcut. | package with `broken-msi` | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
+| only an installation for all users sets AdminInstall in the registry | The installer sets AdminInstall for the wrong kind of installation. | package with `broken-msi` | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
+| only an installation for all users adds firewall rules | The installer adds the firewall rules for the wrong kind of installation. | package with `broken-msi` | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
+| the privileged service is not installed | The installer adds the privileged service. | package with `broken-msi` | [52841930257](https://github.com/jandubois/rancher-desktop/actions/runs/52841930257/job/163577633781) | [52840181074](https://github.com/jandubois/rancher-desktop/actions/runs/52840181074/job/163571672464) |  |
+| the shortcuts on the desktop and in the start menu point to the application: all users | The shortcut in the start menu starts rdctl.exe. | package with `broken-shortcuts` | [52911937921](https://github.com/jandubois/rancher-desktop/actions/runs/52911937921/job/163811320576) | [52911142776](https://github.com/jandubois/rancher-desktop/actions/runs/52911142776/job/163808702982) | the program of the desktop shortcut, and the arguments |
+| the shortcuts on the desktop and in the start menu point to the application: current user | The shortcut in the start menu starts rdctl.exe. | package with `broken-shortcuts` | [52911941507](https://github.com/jandubois/rancher-desktop/actions/runs/52911941507/job/163811319206) | [52911142738](https://github.com/jandubois/rancher-desktop/actions/runs/52911142738/job/163808710946) | the program of the desktop shortcut, and the arguments |
 
 ```console
 gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=win -f engines=containerd -f windows-location=system -f package-id=BROKEN_MSI_RUN -f tests=../qase/windows-install
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=win -f engines=containerd -f windows-location=system -f package-id=BROKEN_SHORTCUTS_RUN -f tests=../qase/windows-install
+gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f platforms=win -f engines=containerd -f windows-location=user -f package-id=BROKEN_SHORTCUTS_RUN -f tests=../qase/windows-install
 ```
 
 ## bats/qase/windows-network.bats
@@ -251,6 +283,7 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 | a failed installation shows an error and does not install the extension | The card does not show the error. | `install-error-hidden` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066769865) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666175) | that the extension is not installed |
 | the sidebar switches between two extensions in the same window | The page of the first extension stays open. | `extension-switch` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770131) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666175) | that no other window or message box opens |
 | an extension can be uninstalled from the catalog | Uninstall does not do anything. | `uninstall-ignored` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770036) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666175) | the sidebar, the Installed tab and rdctl |
+| the sidebar switches between two extensions in the same window: closed page | The page of the extension stays open after the user leaves it. | `extension-view-kept` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397623) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933873) |  |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=image-scan-and-extensions:scan-result-dropped
@@ -261,6 +294,7 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=image-scan-and-extensions:install-error-hidden
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=image-scan-and-extensions:extension-switch
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=image-scan-and-extensions:uninstall-ignored
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=image-scan-and-extensions:extension-view-kept
 ```
 
 ## qase/images-and-snapshots.e2e.spec.ts
@@ -276,6 +310,9 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 | restoring a snapshot brings back the settings and the images | The settings from the snapshot are not used after the restore. | `restore-settings` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066769918) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666275) | the images and the dialog |
 | a snapshot created by rdctl blocks the app and other operations | The main window can still be used while rdctl creates a snapshot. | `rdctl-snapshot-not-modal` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066769844) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666275) | the refused second operation, and that the dialog opens |
 | cancelling the creation keeps only the earlier snapshots | The snapshot is still created after Cancel. | `snapshot-create-cancel` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066769967) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666275) | the cleanup of a partial snapshot |
+| creating a snapshot blocks the app and adds a snapshot card: a name with quotes | The snapshot gets another name than the one entered. | `snapshot-name-quotes-escaped` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975953) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975815) |  |
+| selecting all images shows how many can be deleted: Rancher images | Images from Rancher can be deleted. | `rancher-images-not-protected` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397645) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933984) | that the bulk delete keeps the Rancher image |
+| restoring a snapshot brings back the settings and the images: status bar | The status bar shows the old engine after the restore. | `restored-settings-not-shown` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397665) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933984) |  |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=images-and-snapshots:bulk-delete-cancel
@@ -287,6 +324,9 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=images-and-snapshots:restore-settings
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=images-and-snapshots:rdctl-snapshot-not-modal
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=images-and-snapshots:snapshot-create-cancel
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=images-and-snapshots:snapshot-name-quotes-escaped
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=images-and-snapshots:rancher-images-not-protected
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=images-and-snapshots:restored-settings-not-shown
 ```
 
 ## qase/kubernetes-version-and-image-pull.e2e.spec.ts
@@ -298,6 +338,8 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 | the version list has only the cached versions while offline | The list has all versions while offline. | `offline-versions` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770010) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666477) |  |
 | the Images page shows whether a pull with ${ engine } was allowed or refused | The page shows a refused pull as successful. | `moby-pull-failure` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770013) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666477) | the text of the refusal |
 | the Images page pulls a refused image with ${ engine } once the list is disabled | The list still applies after it was disabled. | `moby-disable-allowed-images` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770269) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666477) |  |
+| the Images page shows whether a pull with ${ engine } was allowed or refused: pattern | A regular expression in the allowed-images list matches only its own text. | `allowed-images-pattern-escaped` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397708) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933976) | the same with containerd |
+| a bulk delete removes the images pulled with containerd | The bulk delete removes only one of the selected images. | `containerd-bulk-delete-incomplete` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397711) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933976) | that nerdctl no longer lists the images |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=kubernetes-version-and-image-pull:upgrade-warning
@@ -305,6 +347,8 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=kubernetes-version-and-image-pull:offline-versions
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=kubernetes-version-and-image-pull:moby-pull-failure
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=kubernetes-version-and-image-pull:moby-disable-allowed-images
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=kubernetes-version-and-image-pull:allowed-images-pattern-escaped
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=kubernetes-version-and-image-pull:containerd-bulk-delete-incomplete
 ```
 
 ## qase/native-dialogs.e2e.spec.ts
@@ -313,9 +357,11 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 |---|---|---|---|---|---|
 | system profile: ${ type } | Rancher Desktop quits without showing the error box. | `profile-error-silent` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770045) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666163) | which error the box shows, because the test cannot read it on Linux |
 | user profile: ${ type } | Rancher Desktop quits without showing the error box. | `profile-error-silent` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770045) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666163) | which error the box shows, because the test cannot read it on Linux |
+| start option for a locked setting | The app starts and changes the locked setting. | `start-option-ignores-lock` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975912) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975755) | the text of the error box |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=native-dialogs:profile-error-silent
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=native-dialogs:start-option-ignores-lock
 ```
 
 ## qase/port-forwarding-and-containers.e2e.spec.ts
@@ -324,7 +370,7 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 |---|---|---|---|---|---|
 | a service can be forwarded to a random port | The forwarded port closes every connection. | `port-forward-traffic`, `pod-images` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770197) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) | Cancel |
 | a service can be forwarded to a chosen port | The chosen port is ignored. | `chosen-port`, `nerdctl-message` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770231) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) | Cancel |
-| the Containers page shows a container with a published port | A click on the link of a published port does nothing. | `port-link-ignored` | [52836729237](https://github.com/jandubois/rancher-desktop/actions/runs/52836729237/job/163559914205) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559927911) | the other cells that the test checks |
+| the Containers page shows a container with a published port | A click on the link of a published port does nothing. | `port-link-ignored` | [52836729237](https://github.com/jandubois/rancher-desktop/actions/runs/52836729237/job/163559914205) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559927911) | the cells other than the port and the uptime |
 | the Containers page shows that a container has exited on its own | The page does not notice that the container has exited. | `exit-event` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770142) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) |  |
 | the Images page shows the image of the pod in the k8s.io namespace | The page does not list the image of the pod. | `port-forward-traffic`, `pod-images` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770197) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) |  |
 | the filter finds the containers of a pod by name and by image | The filter ignores the image. | `filter-by-image` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770235) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) | the filter by name |
@@ -332,6 +378,7 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 | stopping the container of a pod shows the message from nerdctl | The page does not show the message. | `chosen-port`, `nerdctl-message` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770231) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) |  |
 | deleting the stopped container of a pod asks for confirmation and shows the error from nerdctl | The page deletes without asking for confirmation. | `delete-confirmation` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770215) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) | the error from nerdctl |
 | a bulk Delete removes only the stopped container of a pod | The bulk Delete includes the running containers. | `bulk-action-filter` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770211) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666171) | the deletion itself |
+| the Containers page shows a container with a published port: uptime | The page shows an uptime of 57 years for a new container. | `uptime-wrong-unit` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397668) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933856) | an uptime that is wrong by minutes |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=port-forwarding-and-containers:port-forward-traffic,pod-images
@@ -342,6 +389,7 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=port-forwarding-and-containers:full-image-name
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=port-forwarding-and-containers:delete-confirmation
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=port-forwarding-and-containers:bulk-action-filter
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=port-forwarding-and-containers:uptime-wrong-unit
 ```
 
 ## qase/preferences.e2e.spec.ts
@@ -363,6 +411,9 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 | disabling the list keeps the patterns but makes them read-only | The list can still be edited after it was disabled. | `disabled-patterns-editable` | [52836734054](https://github.com/jandubois/rancher-desktop/actions/runs/52836734054/job/163559948181) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559927909) | the Add button, and that the patterns are kept |
 | locked settings have a lock icon and cannot be changed | Locked settings are not locked, and do not have a lock icon. | `locked-fields-editable` | [52836734054](https://github.com/jandubois/rancher-desktop/actions/runs/52836734054/job/163559948066) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559927909) | that a locked setting cannot be changed |
 | settings stay locked after the main window was closed and reopened | Closing the main window unlocks all settings. | `locks-lost-on-reopen` | [52836734054](https://github.com/jandubois/rancher-desktop/actions/runs/52836734054/job/163559948226) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559927909) | that a locked setting cannot be changed |
+| the WSL proxy fields can be edited and saved once the proxy is enabled: saving | Apply does not save the proxy settings. | `wsl-proxy-not-saved` | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003353) | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003351) | each value on its own |
+| the WSL proxy fields can be edited and saved once the proxy is enabled: disabled fields | The fields can be edited while the proxy is off. | `wsl-proxy-fields-always-enabled` | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003302) | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003351) | the fields other than the address |
+| the checkboxes turn the integration with a distro on and off | Apply does not save the integration. | `wsl-integration-not-saved` | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003353) | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003351) | turning the integration off |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=preferences:engine-not-saved
@@ -380,6 +431,9 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=preferences:disabled-patterns-editable
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=preferences:locked-fields-editable
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=preferences:locks-lost-on-reopen
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=preferences:wsl-proxy-not-saved -f runners='["windows-latest"]'
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=preferences:wsl-proxy-fields-always-enabled -f runners='["windows-latest"]'
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=preferences:wsl-integration-not-saved -f runners='["windows-latest"]'
 ```
 
 ## qase/reset-and-snapshot-dialogs.e2e.spec.ts
@@ -394,6 +448,10 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 | cancelling a Factory Reset keeps the app running | Cancel deletes the settings. | `factory-reset-cancel` | [52836734054](https://github.com/jandubois/rancher-desktop/actions/runs/52836734054/job/163559948450) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559928111) | that the app keeps running |
 | Factory Reset keeps the cache when asked to | The option to keep the cache does the opposite. | `factory-reset-cache-inverted` | [52836734054](https://github.com/jandubois/rancher-desktop/actions/runs/52836734054/job/163559948278) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559928111) | that the other data is deleted, and that the option is off by default |
 | Factory Reset deletes the cache by default | The option to keep the cache does the opposite. | `factory-reset-cache-inverted` | [52836734054](https://github.com/jandubois/rancher-desktop/actions/runs/52836734054/job/163559948278) | [52836720336](https://github.com/jandubois/rancher-desktop/actions/runs/52836720336/job/163559928111) | that the other data is deleted, and that the option is off by default |
+| Reset Kubernetes requests a wipe only when the checkbox is checked: plain reset | A reset without the checkbox deletes the VM. | `k8s-reset-wipes-vm` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397632) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933894) | that a plain reset does anything |
+| Reset Kubernetes requests a wipe only when the checkbox is checked: wipe | A reset with the checkbox keeps the data in the VM. | `vm-reset-keeps-data` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397759) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933894) |  |
+| deleting a snapshot asks for confirmation: date on the card | The card shows today's date instead of the date of the snapshot. | `snapshot-date-is-today` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397743) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933894) | that the card uses the local time zone, if the runner uses UTC |
+| deleting a snapshot asks for confirmation: date in the dialog | The dialog doesn't show the date of the snapshot. | `dialog-snapshot-date-missing` | [52914801726](https://github.com/jandubois/rancher-desktop/actions/runs/52914801726/job/163820686615) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933894) |  |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:wipe-checkbox-ignored
@@ -403,6 +461,10 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:rdctl-snapshot-not-modal
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:factory-reset-cancel
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:factory-reset-cache-inverted
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:k8s-reset-wipes-vm
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:vm-reset-keeps-data
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:snapshot-date-is-today
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=reset-and-snapshot-dialogs:dialog-snapshot-date-missing
 ```
 
 ## qase/status-help-and-snapshot-names.e2e.spec.ts
@@ -447,6 +509,12 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 | the menu shows that Kubernetes is running | The menu still says that Kubernetes is starting. | `tray-started` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770261) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666266) |  |
 | the menu opens the main window | The menu item does not open the window. | `tray-main-window` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770225) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666266) |  |
 | hiding the icon does not stop the app | Hiding the icon stops the VM. | `hide-icon-stops-backend` | [52690719698](https://github.com/jandubois/rancher-desktop/actions/runs/52690719698/job/163066770232) | [52690716611](https://github.com/jandubois/rancher-desktop/actions/runs/52690716611/job/163066666266) | that the icon disappears and comes back |
+| the menu restores the minimized main window | The menu item does nothing while the window is minimized. | `minimized-window-not-restored` | [52876909189](https://github.com/jandubois/rancher-desktop/actions/runs/52876909189/job/163695955915) | [52863609584](https://github.com/jandubois/rancher-desktop/actions/runs/52863609584/job/163651196617) |  |
+| the restored main window has the focus | The window comes back without the focus. | `restored-window-unfocused` | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003352) | [52862971428](https://github.com/jandubois/rancher-desktop/actions/runs/52862971428/job/163649003376) |  |
+| hiding the icon does not stop the app: Kubernetes status | The menu says that Kubernetes is stopped after the icon was hidden and shown again. | `tray-state-lost-after-hide` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397589) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933909) |  |
+| the menu shows that Kubernetes is running: container engine | The menu shows the old engine after a switch. | `tray-engine-not-updated` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397706) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933909) | that the menu shows the engine before the switch |
+| a snapshot operation disables the menu items except the one for the main window: during the operation | All menu items stay enabled during a snapshot operation. | `tray-enabled-while-locked` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397677) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933909) | each item on its own |
+| a snapshot operation disables the menu items except the one for the main window: after the operation | The menu items stay disabled after the snapshot operation. | `tray-stays-locked` | [52907084564](https://github.com/jandubois/rancher-desktop/actions/runs/52907084564/job/163797397619) | [52907074568](https://github.com/jandubois/rancher-desktop/actions/runs/52907074568/job/163796933909) | each item on its own |
 
 ```console
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:tray-icon
@@ -455,6 +523,12 @@ gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:tray-started
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:tray-main-window
 gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:hide-icon-stops-backend
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:minimized-window-not-restored -f runners='["windows-latest"]'
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:restored-window-unfocused -f runners='["windows-latest"]'
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:tray-state-lost-after-hide
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:tray-engine-not-updated
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:tray-enabled-while-locked
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=tray-menu:tray-stays-locked
 ```
 
 ## e2e/startup-profiles.e2e.spec.ts
@@ -546,6 +620,36 @@ gh workflow run bats.yaml --repo jandubois/rancher-desktop --ref qase/break-swit
 | The installer detects that WSL is missing | The check accepts any exit code of "wsl --version", so a missing WSL counts as installed. | `wsl-version-exit-code-ignored` | [52833845162](https://github.com/jandubois/rancher-desktop/actions/runs/52833845162/job/163550106987) | [52833845162](https://github.com/jandubois/rancher-desktop/actions/runs/52833845162/job/163550106359) | that the installer then stops |
 
 To repeat it, push to this branch. Every push runs `wsl-detection-test.yaml` with and without the break.
+
+## qase/first-run-window.e2e.spec.ts
+
+| Test | What was broken | Break | Failed | Passed | Not proved |
+|---|---|---|---|---|---|
+| the choices in the first-run window are saved: PATH management | Choosing Manual has no effect. | `first-run-path-not-saved` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975659) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975733) |  |
+| the choices in the first-run window are saved: container engine | containerd looks selected, but is not saved. | `first-run-engine-not-saved` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975841) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975733) |  |
+| the choices in the first-run window are saved: Kubernetes | Closing the window turns Kubernetes on again. | `first-run-kubernetes-not-saved` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975714) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975733) |  |
+| the choices in the first-run window are saved: Kubernetes version | The default version is saved instead of the chosen one. | `first-run-version-not-saved` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975783) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975733) |  |
+
+```console
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=first-run-window:first-run-path-not-saved
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=first-run-window:first-run-engine-not-saved
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=first-run-window:first-run-kubernetes-not-saved
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=first-run-window:first-run-version-not-saved
+```
+
+## qase/cluster-dashboard.e2e.spec.ts
+
+| Test | What was broken | Break | Failed | Passed | Not proved |
+|---|---|---|---|---|---|
+| the dashboard lists the pod and the service with their namespace: pods | The Pods list has only the pods of kube-system. | `dashboard-pods-missing` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975773) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975657) | the check of the namespace |
+| the dashboard lists the pod and the service with their namespace: services | The Services list has only the services of kube-system. | `dashboard-services-missing` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975900) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975657) | the check of the namespace |
+| a new pod replaces a pod deleted in the dashboard | The dialog closes without an error, but the pod stays. | `dashboard-delete-ignored` | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975699) | [52862960333](https://github.com/jandubois/rancher-desktop/actions/runs/52862960333/job/163648975657) | the new pod, and Force Delete |
+
+```console
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=cluster-dashboard:dashboard-pods-missing
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=cluster-dashboard:dashboard-services-missing
+gh workflow run qase-e2e.yaml --repo jandubois/rancher-desktop --ref qase/break-switch -f tests=cluster-dashboard:dashboard-delete-ignored
+```
 
 ## Tests that failed because of a bug
 
