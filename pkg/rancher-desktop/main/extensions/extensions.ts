@@ -527,13 +527,8 @@ export class ExtensionImpl implements Extension {
       return false;
     }
 
-    // Read the metadata from this.dir, where install() stored it, not from the
-    // image.  After a switch from moby to containerd, the image is only in moby,
-    // so nerdctl would have to download it again to read a file from it.
-    const metadata = await this.getInstalledMetadata();
-
     try {
-      const [scriptPath, ...scriptArgs] = this.getScriptArgs(metadata, 'x-rd-uninstall') ?? [];
+      const [scriptPath, ...scriptArgs] = this.getScriptArgs(await this.getInstalledMetadata(), 'x-rd-uninstall') ?? [];
 
       if (scriptPath) {
         console.log(`Running ${ this.id } pre-uninstall script: ${ scriptPath } ${ scriptArgs.join(' ') }...`);
@@ -544,7 +539,7 @@ export class ExtensionImpl implements Extension {
     }
 
     try {
-      await this.uninstallContainers(metadata);
+      await this.uninstallContainers();
     } catch (ex) {
       console.error(`Ignoring error stopping ${ this.id } containers on uninstall: ${ ex }`);
     }
@@ -570,7 +565,9 @@ export class ExtensionImpl implements Extension {
     return true;
   }
 
-  protected async uninstallContainers(metadata: ExtensionMetadata) {
+  protected async uninstallContainers() {
+    const metadata = await this.getInstalledMetadata();
+
     if (!isVMTypeImage(metadata.vm) && !isVMTypeComposefile(metadata.vm)) {
       console.debug(`Extension ${ this.id } does not have containers to stop.`);
 
@@ -587,18 +584,19 @@ export class ExtensionImpl implements Extension {
   }
 
   /**
-   * Return the metadata stored on disk by install(), or metadata without any
-   * scripts or containers if the file can't be read.
+   * Return the metadata stored on disk by install(), or the metadata in the
+   * image if the file can't be read.
    */
   protected async getInstalledMetadata(): Promise<ExtensionMetadata> {
+    // Prefer the file, because after a switch from moby to containerd, the image
+    // is only in moby.  To read a file from it, nerdctl would have to download
+    // the image again.
     try {
       return JSON.parse(await fs.promises.readFile(path.join(this.dir, 'metadata.json'), 'utf-8'));
     } catch (ex) {
-      console.error(`Could not read the stored metadata of ${ this.id }, skipping its scripts and containers: ${ ex }`);
+      console.debug(`Could not read the stored metadata of ${ this.id } (${ ex }), reading it from the image.`);
 
-      // install() stores the metadata before it copies any scripts or starts any
-      // containers, so if the file is missing, there are none to clean up.
-      return { icon: '' };
+      return await this.metadata;
     }
   }
 

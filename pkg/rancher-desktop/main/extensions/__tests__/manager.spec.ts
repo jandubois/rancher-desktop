@@ -61,14 +61,16 @@ describe('ExtensionManagerImpl', () => {
     });
   });
 
-  describe('init with containerd', () => {
+  describe('uninstall with containerd', () => {
     const repo = 'docker/disk-usage-extension';
     const metadata = {
       icon: 'icon.svg',
       vm:   { image: 'web' },
       host: { 'x-rd-uninstall': { windows: 'cleanup', linux: 'cleanup', darwin: 'cleanup' } },
     };
-    const client = { runClient: jest.fn(), readFile: jest.fn(), composeDown: jest.fn() };
+    const settings = { application: { extensions: { allowed: { enabled: false, list: [] }, installed: { [repo]: '0.2.8' } } } } as any;
+    const client = { runClient: jest.fn(), readFile: jest.fn<() => Promise<string>>(), composeDown: jest.fn() };
+    let subject: InstanceType<typeof ExtensionManagerImpl>;
     let settingsWrite: jest.SpiedFunction<typeof mainEvents.emit>;
     let dir: string;
 
@@ -80,28 +82,41 @@ describe('ExtensionManagerImpl', () => {
       await fs.promises.writeFile(path.join(dir, 'metadata.json'), JSON.stringify(metadata));
       await fs.promises.writeFile(path.join(dir, 'compose', 'compose.yaml'), '{"services": {"web": {}}}');
       settingsWrite = jest.spyOn(mainEvents, 'emit').mockReturnValue(true);
+      subject = new ExtensionManagerImpl(client as any, true);
+      // jest.config.js replaces extension-data.yaml with an empty object, so the
+      // real isSupported() would throw when it loops over the extensions.
+      jest.spyOn(subject as any, 'isSupported').mockReturnValue(false);
     });
 
     afterEach(async() => {
       jest.restoreAllMocks();
+      jest.clearAllMocks();
       await fs.promises.rm(path.dirname(dir), { recursive: true });
     });
 
     it('uninstalls a moby-only extension without reading its image', async() => {
-      const subject = new ExtensionManagerImpl(client as any, true);
-
-      // jest.config.js replaces extension-data.yaml with an empty object, so the
-      // real isSupported() would throw when it loops over the extensions.
-      jest.spyOn(subject as any, 'isSupported').mockReturnValue(false);
-      await subject.init({
-        application: { extensions: { allowed: { enabled: false, list: [] }, installed: { [repo]: '0.2.8' } } },
-      } as any);
+      await subject.init(settings);
 
       expect(fs.existsSync(dir)).toBe(false);
       expect(settingsWrite).toHaveBeenCalledWith('settings-write', { application: { extensions: { installed: { [repo]: undefined } } } });
       expect(spawnFile).toHaveBeenCalledWith(path.join(dir, 'bin', 'cleanup'), [], expect.anything());
       expect(client.composeDown).toHaveBeenCalled();
       expect(client.readFile).not.toHaveBeenCalled();
+    });
+
+    it('keeps the setting when the uninstall fails', async() => {
+      jest.spyOn(fs.promises, 'rm').mockRejectedValueOnce(new Error('file is in use'));
+      await subject.init(settings);
+
+      expect(settingsWrite).not.toHaveBeenCalledWith('settings-write', expect.anything());
+    });
+
+    it('stops the containers of an extension whose files are gone', async() => {
+      await fs.promises.rm(dir, { recursive: true });
+      client.readFile.mockResolvedValue(JSON.stringify(metadata));
+      await new ExtensionImpl(repo, '0.2.8', client as any).uninstall();
+
+      expect(client.composeDown).toHaveBeenCalled();
     });
   });
 
