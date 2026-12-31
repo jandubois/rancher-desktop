@@ -527,8 +527,13 @@ export class ExtensionImpl implements Extension {
       return false;
     }
 
+    // Read the metadata from this.dir, where install() stored it, not from the
+    // image.  After a switch from moby to containerd, the image is only in moby,
+    // so nerdctl would have to download it again to read a file from it.
+    const metadata = await this.getInstalledMetadata();
+
     try {
-      const [scriptPath, ...scriptArgs] = this.getScriptArgs(await this.metadata, 'x-rd-uninstall') ?? [];
+      const [scriptPath, ...scriptArgs] = this.getScriptArgs(metadata, 'x-rd-uninstall') ?? [];
 
       if (scriptPath) {
         console.log(`Running ${ this.id } pre-uninstall script: ${ scriptPath } ${ scriptArgs.join(' ') }...`);
@@ -539,7 +544,7 @@ export class ExtensionImpl implements Extension {
     }
 
     try {
-      await this.uninstallContainers();
+      await this.uninstallContainers(metadata);
     } catch (ex) {
       console.error(`Ignoring error stopping ${ this.id } containers on uninstall: ${ ex }`);
     }
@@ -565,9 +570,7 @@ export class ExtensionImpl implements Extension {
     return true;
   }
 
-  protected async uninstallContainers() {
-    const metadata = await this.metadata;
-
+  protected async uninstallContainers(metadata: ExtensionMetadata) {
     if (!isVMTypeImage(metadata.vm) && !isVMTypeComposefile(metadata.vm)) {
       console.debug(`Extension ${ this.id } does not have containers to stop.`);
 
@@ -581,6 +584,22 @@ export class ExtensionImpl implements Extension {
       namespace:  this.extensionNamespace,
       env:        { DESKTOP_PLUGIN_IMAGE: this.image },
     });
+  }
+
+  /**
+   * Return the metadata stored on disk by install(), or metadata without any
+   * scripts or containers if the file can't be read.
+   */
+  protected async getInstalledMetadata(): Promise<ExtensionMetadata> {
+    try {
+      return JSON.parse(await fs.promises.readFile(path.join(this.dir, 'metadata.json'), 'utf-8'));
+    } catch (ex) {
+      console.error(`Could not read the stored metadata of ${ this.id }, skipping its scripts and containers: ${ ex }`);
+
+      // install() stores the metadata before it copies any scripts or starts any
+      // containers, so if the file is missing, there are none to clean up.
+      return { icon: '' };
+    }
   }
 
   protected async getInstalledVersion(): Promise<string | undefined> {

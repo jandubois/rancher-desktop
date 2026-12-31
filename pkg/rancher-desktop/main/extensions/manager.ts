@@ -275,6 +275,13 @@ export class ExtensionManagerImpl implements ExtensionManager {
         console.log(`Uninstalling unsupported extension ${ repo }:${ tag }`);
         mainEvents.emit('settings-write', { application: { extensions: { installed: { [repo]: undefined } } } });
         mainEvents.emit('extensions/ui/uninstall', repo);
+        tasks.push((async() => {
+          try {
+            await (await this.getExtension(`${ repo }:${ tag }`)).uninstall();
+          } catch (ex) {
+            console.error(`Failed to uninstall unsupported extension ${ repo }:${ tag }`, ex);
+          }
+        })());
         continue;
       }
 
