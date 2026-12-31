@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   answerMessageBox, bulkDeleteImages, cancelWaitTime, clickAndWait, closeWindow, getBackendState, getImageNames, getMessageBox,
-  getSettings, imageRow, isCI, openWindow, resetData, restartTimeout,
+  getSettings, imageRow, isCI, openWindow, resetData, restartTimeout, widenWindow,
 } from './utils';
 
 import { NavPage } from '@/e2e/pages/nav-page';
@@ -109,6 +109,7 @@ test.describe.serial('Kubernetes version and image pulls', () => {
       containerEngine: { name: ContainerEngine.MOBY, allowedImages: { enabled: false } },
     });
     navPage = new NavPage(page);
+    await widenWindow(electronApp, page);
     await waitForKubernetes(lowVersion);
   });
 

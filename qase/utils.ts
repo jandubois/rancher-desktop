@@ -190,6 +190,16 @@ export function imageRow(page: Page, name: string): Locator {
   return imageRows(page).filter({ hasText: name });
 }
 
+/**
+ * Make the window wide enough for a table's bulk action buttons.  In a narrow
+ * window, the table moves them into a menu.
+ */
+export async function widenWindow(electronApp: ElectronApplication, page: Page) {
+  const window = await electronApp.browserWindow(page);
+
+  await window.evaluate((window: Electron.BrowserWindow) => window.setSize(1280, 900));
+}
+
 export function bulkDeleteImagesButton(page: Page): Locator {
   return page.getByTestId('sortable-table-deleteImage');
 }

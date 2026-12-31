@@ -1,6 +1,6 @@
 import { expect as baseExpect, test } from '@playwright/test';
 
-import { answerMessageBox, getMessageBox, isCI, resetData } from './utils';
+import { answerMessageBox, getMessageBox, isCI, resetData, widenWindow } from './utils';
 
 import { ContainersPage } from '@/e2e/pages/containers-page';
 import { NavPage } from '@/e2e/pages/nav-page';
@@ -162,10 +162,7 @@ for (const engine of [ContainerEngine.MOBY, ContainerEngine.CONTAINERD]) {
       navPage = new NavPage(page);
       await navPage.progressBecomesReady();
 
-      // The table moves bulk buttons into a menu if the window is too narrow.
-      const window = await electronApp.browserWindow(page);
-
-      await window.evaluate((window: Electron.BrowserWindow) => window.setSize(1280, 900));
+      await widenWindow(electronApp, page);
 
       await retry(() => kubectl('create', 'deployment', 'nginx-test', `--image=${ image }`));
       await kubectl('create', 'service', 'clusterip', 'nginx-test', '--tcp=5000:80');
