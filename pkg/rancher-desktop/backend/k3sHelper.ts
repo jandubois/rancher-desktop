@@ -405,6 +405,9 @@ export default class K3sHelper extends events.EventEmitter {
           { headers: { Accept: this.channelApiAccept } });
       } catch (ex: any) {
         console.log(`updateCache: error: ${ ex }`);
+        if (isBroken('version-list-lost-offline')) {
+          this.versions = {};
+        }
         if (!isOnline) {
           return;
         }

@@ -187,11 +187,15 @@ mainEvents.on('settings-update', async(newSettings) => {
     if (firstRunDialogComplete) {
       Tray.getInstance(cfg).show();
     }
-    mainEvents.emit('k8s-check-state', k8smanager);
+    if (!isBroken('tray-state-lost-after-hide')) {
+      mainEvents.emit('k8s-check-state', k8smanager);
+    }
   }
 
   await runRdctlSetup(newSettings);
-  window.send('preferences/changed');
+  if (!isBroken('restored-settings-not-shown')) {
+    window.send('preferences/changed');
+  }
 });
 
 mainEvents.handle('settings-fetch', () => {

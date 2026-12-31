@@ -568,7 +568,9 @@ function validateDeploymentProfileWithErrors(profile: any, errors: string[], sch
   for (const key in profile) {
     if (!(key in schema)) {
       console.log(`Deployment Profile ignoring '${ fullPath(key) }': not in schema.`);
-      delete profile[key];
+      if (!isBroken('unknown-profile-field-kept')) {
+        delete profile[key];
+      }
       continue;
     }
     const schemaVal = schema[key];

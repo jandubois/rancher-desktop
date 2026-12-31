@@ -413,7 +413,7 @@ export const actions = {
         };
 
         if (container.State === 'running' && container.Started) {
-          info.started = new Date(container.Started);
+          info.started = new Date(isBroken('uptime-wrong-unit') ? container.Started / 1000 : container.Started);
         }
         containers[container.Id] = merge(containers[container.Id] ?? {}, info);
         ids.add(container.Id);

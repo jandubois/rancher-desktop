@@ -27,6 +27,7 @@ import Images from '@pkg/components/Images.vue';
 import { defaultSettings } from '@pkg/config/settings';
 import { mapTypedActions, mapTypedGetters, mapTypedMutations, mapTypedState } from '@pkg/entry/store';
 import { IpcRendererEvents } from '@pkg/typings/electron-ipc';
+import { isBroken } from '@pkg/utils/broken';
 import { ipcRenderer } from '@pkg/utils/ipcRenderer';
 
 type Image = Parameters<IpcRendererEvents['images-changed']>[0][number];
@@ -63,7 +64,7 @@ export default defineComponent({
     rancherImages(): string[] {
       return this.images
         .map(image => image.imageName)
-        .filter(name => name.startsWith('rancher/'));
+        .filter(name => name.startsWith('rancher/') && !isBroken('rancher-images-not-protected'));
     },
     installedExtensionImages(): string[] {
       return this.installedExtensions.map(image => image.id);

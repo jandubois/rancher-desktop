@@ -2049,6 +2049,8 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
 
         if (kubernetesVersion) {
           await this.kubeBackend.deleteIncompatibleData(kubernetesVersion);
+        } else if (isBroken('disabled-kubernetes-loses-cluster')) {
+          await this.kubeBackend.reset();
         }
 
         await Promise.all([
@@ -2122,6 +2124,8 @@ export default class LimaBackend extends events.EventEmitter implements VMBacken
 
         if (kubernetesVersion) {
           actions.push(this.kubeBackend.start(config, kubernetesVersion));
+        } else if (isBroken('disabled-kubernetes-keeps-running')) {
+          actions.push(this.startService('k3s'));
         }
 
         await Promise.all(actions);

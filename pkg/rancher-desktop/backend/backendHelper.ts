@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import Electron from 'electron';
+import escapeRegExp from 'lodash/escapeRegExp';
 import merge from 'lodash/merge';
 import semver from 'semver';
 import yaml from 'yaml';
@@ -94,7 +95,7 @@ export default class BackendHelper {
     // TODO: remove hard-coded sandbox_image from our /etc/containerd/config.toml
     patterns += '"~*^registry-1\\.docker\\.io(:443)?/v2/rancher/mirrored-pause/manifests/[^/]+$" 0;\n';
 
-    for (const pattern of allowedImages.patterns) {
+    for (const pattern of isBroken('allowed-images-pattern-escaped') ? allowedImages.patterns.map(escapeRegExp) : allowedImages.patterns) {
       let host = 'registry-1.docker.io';
       // escape all unescaped double-quotes because the final pattern will be quoted to avoid nginx syntax errors
       let repo = pattern.replaceAll(/(\\*)(")/g, this.escapeChar).split('/');

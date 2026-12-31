@@ -405,7 +405,9 @@ export default class LimaKubernetesBackend extends events.EventEmitter implement
       config.ADDITIONAL_ARGS += ' --debug';
     }
     await this.vm.writeFile('/usr/local/bin/docker-load-airgap-images', DOCKER_LOAD_AIRGAP_IMAGES_SCRIPT, 0o755);
-    await this.vm.writeFile('/etc/init.d/k3s', SERVICE_K3S_SCRIPT, 0o755);
+    await this.vm.writeFile('/etc/init.d/k3s', isBroken('uncompressed-archive-not-loaded')
+      ? SERVICE_K3S_SCRIPT.replaceAll('{IMAGEPATH}.tar ]', '{IMAGEPATH}.missing ]')
+      : SERVICE_K3S_SCRIPT, 0o755);
     await this.vm.writeConf('k3s', config);
     await this.vm.writeFile('/etc/logrotate.d/k3s', LOGROTATE_K3S_SCRIPT);
   }

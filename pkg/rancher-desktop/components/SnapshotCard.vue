@@ -16,7 +16,7 @@ function formatDate(value: string) {
     return null;
   }
 
-  const date = dayjs(value);
+  const date = dayjs(isBroken('snapshot-date-is-today') ? undefined : value);
 
   return {
     date: date.format('YYYY-MM-DD'),
@@ -139,7 +139,7 @@ export default defineComponent({
           },
           format: {
             header:            this.t(`snapshots.dialog.${ type }.header`, { snapshot: this.snapshot.name }),
-            snapshot:          this.snapshot,
+            snapshot:          isBroken('dialog-snapshot-date-missing') ? this.value : this.snapshot,
             message:           type === 'restore' ? this.t(`snapshots.dialog.${ type }.info`) : '',
             showProgressBar:   false,
             snapshotEventType: 'confirm',

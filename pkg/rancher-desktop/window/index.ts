@@ -498,7 +498,7 @@ export function openExtension(id: string, relPath: string) {
 export function closeExtension() {
   currentExtension = undefined;
   lastOpenExtension = undefined;
-  if (!view) {
+  if (!view || isBroken('extension-view-kept')) {
     return;
   }
 

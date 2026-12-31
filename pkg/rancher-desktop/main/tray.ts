@@ -314,7 +314,7 @@ export class Tray {
   }
 
   protected backendStateChanged(backendIsLocked: string) {
-    this.backendIsLocked = backendIsLocked;
+    this.backendIsLocked = backendIsLocked || (isBroken('tray-stays-locked') ? this.backendIsLocked : '');
     this.updateMenu();
   }
 
@@ -379,7 +379,7 @@ export class Tray {
     const containerEngineMenu = this.contextMenuItems.find(item => item.id === 'container-engine');
 
     if (containerEngineMenu) {
-      const containerEngine = this.settings.containerEngine.name;
+      const containerEngine = isBroken('tray-engine-not-updated') ? 'moby' : this.settings.containerEngine.name;
 
       containerEngineMenu.label = t('tray.containerEngine', { name: containerEngine === 'containerd' ? containerEngine : `dockerd (${ containerEngine })` });
       containerEngineMenu.icon = containerEngine === 'containerd' ? path.join(paths.resources, 'icons', 'containerd-icon-color.png') : '';
@@ -408,7 +408,7 @@ export class Tray {
     this.contextMenuItems
       .filter(item => item.id && ['preferences', 'dashboard', 'contexts', 'quit'].includes(item.id))
       .forEach((item) => {
-        item.enabled = !this.backendIsLocked;
+        item.enabled = !this.backendIsLocked || isBroken('tray-enabled-while-locked');
       });
 
     const contextMenu = Electron.Menu.buildFromTemplate(this.contextMenuItems);

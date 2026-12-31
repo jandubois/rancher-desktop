@@ -56,7 +56,7 @@ export default class NerdctlImageProcessor extends imageProcessor.ImageProcessor
   }
 
   async deleteImages(imageIDs: string[]): Promise<imageProcessor.childResultType> {
-    return await this.runImagesCommand(['rmi', ...imageIDs]);
+    return await this.runImagesCommand(['rmi', ...(isBroken('containerd-bulk-delete-incomplete') ? imageIDs.slice(0, 1) : imageIDs)]);
   }
 
   async pullImage(taggedImageName: string): Promise<imageProcessor.childResultType> {
