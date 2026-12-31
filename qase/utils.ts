@@ -7,7 +7,7 @@ import path from 'path';
 
 import { expect } from '@playwright/test';
 
-import { tool } from '@/e2e/utils/TestUtils';
+import { kubectl, retry, tool } from '@/e2e/utils/TestUtils';
 import { Settings } from '@pkg/config/settings';
 import { reopenLogs } from '@pkg/utils/logging';
 import paths from '@pkg/utils/paths';
@@ -221,4 +221,20 @@ export async function bulkDeleteImages(electronApp: ElectronApplication, page: P
 /** Find out which images the container engine has, without their tags. */
 export async function getImageNames(cli: 'docker' | 'nerdctl'): Promise<string[]> {
   return (await tool(cli, 'images', '--format', '{{.Repository}}')).split('\n');
+}
+
+/**
+ * Create a deployment with one pod that doesn't pull its image again.  By
+ * default, Kubernetes pulls an image without a tag whenever a container starts,
+ * so a restart fails while the network is down.
+ */
+export async function createDeployment(name: string, image: string, namespace = 'default') {
+  const patch = [
+    { op: 'replace', path: '/spec/template/spec/containers/0/imagePullPolicy', value: 'IfNotPresent' },
+    { op: 'replace', path: '/spec/replicas', value: 1 },
+  ];
+
+  // Start without a pod, because changing the pull policy would replace it.
+  await retry(() => kubectl('create', 'deployment', name, `--image=${ image }`, '--replicas=0', `--namespace=${ namespace }`));
+  await kubectl('patch', 'deployment', name, '--type=json', `--patch=${ JSON.stringify(patch) }`, `--namespace=${ namespace }`);
 }

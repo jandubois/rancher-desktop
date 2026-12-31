@@ -1,11 +1,11 @@
 import { expect as baseExpect, test } from '@playwright/test';
 
-import { answerMessageBox, getMessageBox, isCI, resetData, widenWindow } from './utils';
+import { answerMessageBox, createDeployment, getMessageBox, isCI, resetData, widenWindow } from './utils';
 
 import { ContainersPage } from '@/e2e/pages/containers-page';
 import { NavPage } from '@/e2e/pages/nav-page';
 import {
-  createDefaultSettings, kubectl, retry, startRancherDesktop, teardown, tool,
+  createDefaultSettings, kubectl, startRancherDesktop, teardown, tool,
 } from '@/e2e/utils/TestUtils';
 import { ContainerEngine } from '@pkg/config/settings';
 
@@ -164,7 +164,7 @@ for (const engine of [ContainerEngine.MOBY, ContainerEngine.CONTAINERD]) {
 
       await widenWindow(electronApp, page);
 
-      await retry(() => kubectl('create', 'deployment', 'nginx-test', `--image=${ image }`));
+      await createDeployment('nginx-test', image);
       await kubectl('create', 'service', 'clusterip', 'nginx-test', '--tcp=5000:80');
       await kubectl('rollout', 'status', 'deployment/nginx-test', '--timeout=300s');
       await tool(cli, 'run', '--detach', '--name', 'nginx-published', '--publish', `${ publishedPort }:80`, image);

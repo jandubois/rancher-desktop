@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { checkbox, clickAndWait, isCI, resetData } from './utils';
+import { checkbox, clickAndWait, createDeployment, isCI, resetData } from './utils';
 
 import { NavPage } from '@/e2e/pages/nav-page';
 import { kubectl, retry, startSlowerDesktop, teardown } from '@/e2e/utils/TestUtils';
@@ -44,7 +44,7 @@ test.beforeAll(async({ colorScheme }, testInfo) => {
 
   await navPage.progressBecomesReady();
   await retry(() => kubectl('create', 'namespace', namespace));
-  await kubectl('create', 'deployment', deployment, `--image=${ image }`, `--namespace=${ namespace }`);
+  await createDeployment(deployment, image, namespace);
   await kubectl('create', 'service', 'clusterip', deployment, '--tcp=5000:80', `--namespace=${ namespace }`);
   await kubectl('rollout', 'status', `deployment/${ deployment }`, '--timeout=300s', `--namespace=${ namespace }`);
   dashboard = await clickAndWait(navPage.dashboardButton,
