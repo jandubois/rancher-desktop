@@ -174,7 +174,11 @@ EOF
 # The tests don't create or delete a volume after this, so Kubernetes doesn't
 # pull the image again. Only loading the k3s archive can bring it back.
 @test 'delete a k3s image from the VM' {
-    CONTAINERD_NAMESPACE=k8s.io run -0 ctrctl images --quiet --no-trunc "$VOLUME_HELPER_IMAGE"
+    run -0 list_kubernetes_images
+    # For a name without a tag, nerdctl lists only the tag "latest".
+    run -0 grep --max-count=1 "$VOLUME_HELPER_IMAGE:[0-9]" <<<"$output"
+    image=$output
+    CONTAINERD_NAMESPACE=k8s.io run -0 ctrctl images --quiet --no-trunc "$image"
     assert_output
     # The image can have more than one line, all with the same ID.
     CONTAINERD_NAMESPACE=k8s.io ctrctl rmi --force "${lines[0]}"
