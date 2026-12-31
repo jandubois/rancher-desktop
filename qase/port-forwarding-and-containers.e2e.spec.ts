@@ -197,7 +197,8 @@ for (const engine of [ContainerEngine.MOBY, ContainerEngine.CONTAINERD]) {
       await expect(cells.nth(2)).toHaveText('nginx-published');
       await expect(cells.nth(3)).toContainText(image);
       await expect(cells.nth(4)).toHaveText(`${ publishedPort }:80`);
-      await expect(cells.nth(5)).toHaveText(/\w/);
+      // The container usually started a few minutes ago, but it can be longer on a slow runner.
+      await expect(cells.nth(5)).toHaveText(/^\s*(a few seconds|a minute|\d+ minutes)\s*$/);
       await checkPortLink();
     });
 

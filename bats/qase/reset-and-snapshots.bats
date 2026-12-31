@@ -114,7 +114,9 @@ assert_create_without_settings_fails() {
     wait_for_startup
     # Creating the snapshot has restarted the VM, and that stopped restart-no.
     # Start it again, so that the checks below fail if the reset does nothing.
-    ctrctl start restart-no
+    # nerdctl often needs more than one try to start a container after the VM has
+    # restarted; see https://github.com/containerd/nerdctl/issues/665.
+    try ctrctl start restart-no
     run -0 ctrctl ps --format '{{.Names}}'
     assert_line restart-no
 

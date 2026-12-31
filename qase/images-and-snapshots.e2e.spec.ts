@@ -3,8 +3,8 @@ import fs from 'fs';
 import { expect, test } from '@playwright/test';
 
 import {
-  answerMessageBox, cancelWaitTime, closeWindow, expectModal, getBackendState, getMessageBox, getSettings, isCI, lockFile,
-  openWindow, resetData, snapshotCard,
+  bulkDeleteImages, bulkDeleteImagesButton, cancelWaitTime, closeWindow, expectModal, getBackendState, getImageNames, getSettings,
+  imageRow, imageRows, isCI, lockFile, openWindow, resetData, snapshotCard,
 } from './utils';
 
 import { NavPage } from '@/e2e/pages/nav-page';
@@ -22,7 +22,10 @@ import type { ElectronApplication, Locator, Page } from '@playwright/test';
  */
 
 const images = ['ghcr.io/rancher-sandbox/bats/alpine', 'ghcr.io/rancher-sandbox/bats/busybox'];
-const protectedImage = 'ghcr.io/rancher-sandbox/rancher-desktop/rdx-proxy';
+// The Images page doesn't offer to delete Rancher Desktop's own image for extensions.  It also
+// protects every image whose name starts with "rancher/", because Kubernetes uses such images.
+const rancherImage = 'rancher/qase-protected';
+const protectedImages = ['ghcr.io/rancher-sandbox/rancher-desktop/rdx-proxy', rancherImage];
 // RD-186 asks for a snapshot with this name.
 const quotesName = '""';
 const dialogURL = /#\/?SnapshotsDialog$/;
@@ -49,26 +52,7 @@ async function waitForClose(window: Page) {
 }
 
 test.describe.serial('Images and Snapshots pages', () => {
-  const imageRows = () => page.locator('[data-test="imagesTableRows"] tr.main-row');
-  const imageRow = (name: string) => imageRows().filter({ hasText: name });
-  const bulkDeleteButton = () => page.getByTestId('sortable-table-deleteImage');
   const snapshotEvent = () => page.locator('.snapshots .event');
-
-  /** Find out which images docker has, without their tags. */
-  async function getImageNames(): Promise<string[]> {
-    return (await tool('docker', 'images', '--format', '{{.Repository}}')).split('\n');
-  }
-
-  /** Click the bulk Delete button, check the text of the confirmation dialog, and answer it. */
-  async function bulkDelete(answer: 'Delete' | 'Cancel') {
-    await answerMessageBox(electronApp, answer);
-    await bulkDeleteButton().click();
-    await expect.poll(() => getMessageBox(electronApp)).toMatchObject({
-      message: 'Delete 2 images?',
-      detail:  images.map(name => `${ name }:latest`).join('\n'),
-      buttons: ['Delete', 'Cancel'],
-    });
-  }
 
   /** Fill in and submit the form to create a snapshot, and return the dialog that blocks the app. */
   async function createSnapshot(name: string, description: string): Promise<Page> {
@@ -117,13 +101,13 @@ test.describe.serial('Images and Snapshots pages', () => {
   test('cancelling a bulk delete keeps the images', async() => {
     await navPage.navigateTo('Images');
     for (const name of images) {
-      await imageRow(name).locator('.selection-checkbox').click();
+      await imageRow(page, name).locator('.selection-checkbox').click();
     }
-    await bulkDelete('Cancel');
+    await bulkDeleteImages(electronApp, page, images, 'Cancel');
     await page.waitForTimeout(cancelWaitTime);
-    expect(await getImageNames()).toEqual(expect.arrayContaining(images));
+    expect(await getImageNames('docker')).toEqual(expect.arrayContaining(images));
     for (const name of images) {
-      await expect(imageRow(name)).toBeVisible();
+      await expect(imageRow(page, name)).toBeVisible();
     }
   });
 
@@ -165,25 +149,30 @@ test.describe.serial('Images and Snapshots pages', () => {
 
   // https://app.qase.io/case/RD-40
   test('selecting all images shows how many can be deleted', async() => {
+    await tool('docker', 'tag', `${ images[0] }:latest`, rancherImage);
     await navPage.navigateTo('Images');
-    await expect(imageRow(protectedImage)).toBeVisible();
+    for (const name of protectedImages) {
+      await expect(imageRow(page, name)).toBeVisible({ timeout: 60_000 });
+    }
     await page.getByTestId('sortable-table_check_select_all').click();
-    await bulkDeleteButton().hover();
-    await expect(page.getByText(`Available for 2 of the ${ await imageRows().count() } selected`)).toBeVisible();
+    await bulkDeleteImagesButton(page).hover();
+    await expect(page.getByText(`Available for 2 of the ${ await imageRows(page).count() } selected`)).toBeVisible();
   });
 
   // https://app.qase.io/case/RD-38
   // https://app.qase.io/case/RD-40
   test('a bulk delete skips the protected images', async() => {
-    await bulkDelete('Delete');
+    await bulkDeleteImages(electronApp, page, images, 'Delete');
     for (const name of images) {
-      await expect(imageRow(name)).toHaveCount(0, { timeout: 60_000 });
+      await expect(imageRow(page, name)).toHaveCount(0, { timeout: 60_000 });
     }
-    await expect(imageRow(protectedImage)).toBeVisible();
+    for (const name of protectedImages) {
+      await expect(imageRow(page, name)).toBeVisible();
+    }
 
-    const remaining = await getImageNames();
+    const remaining = await getImageNames('docker');
 
-    expect(remaining).toContain(protectedImage);
+    expect(remaining).toEqual(expect.arrayContaining(protectedImages));
     expect(remaining).not.toContain(images[0]);
     expect(remaining).not.toContain(images[1]);
   });
@@ -207,6 +196,14 @@ test.describe.serial('Images and Snapshots pages', () => {
 
   // https://app.qase.io/case/RD-174
   test('restoring a snapshot brings back the settings and the images', async() => {
+    const statusBarEngine = page.locator('footer .status-bar-item').filter({ hasText: 'CE:' }).locator('.item-value');
+
+    // The snapshot was created with moby, so use another engine before restoring it.
+    await tool('rdctl', 'set', '--container-engine.name=containerd');
+    await expect.poll(getBackendState).toMatch(/STOPPING|STOPPED|STARTING/);
+    await navPage.progressBecomesReady();
+    await expect(statusBarEngine).toHaveText('containerd');
+
     const preferences = await openPreferences();
     const confirmation = await openDialog(snapshotCard(page, quotesName).getByRole('button', { name: 'Restore' }));
     const dialog = await openDialog(confirmation.getByRole('button', { name: 'Restore', exact: true }));
@@ -215,10 +212,11 @@ test.describe.serial('Images and Snapshots pages', () => {
     await waitForOperation(dialog, `Restoring ${ quotesName }`);
     await expect(snapshotEvent()).toContainText(`Restored ${ quotesName }`);
     expect(await getQuitOnClose()).toBe(true);
+    await expect(statusBarEngine).toHaveText('moby');
 
     await navPage.navigateTo('Images');
     for (const name of images) {
-      await expect(imageRow(name)).toBeVisible({ timeout: 60_000 });
+      await expect(imageRow(page, name)).toBeVisible({ timeout: 60_000 });
     }
   });
 

@@ -83,23 +83,41 @@ path_entries() { # <Machine or User>
 
 # https://app.qase.io/case/RD-3
 # https://app.qase.io/case/RD-4
-@test 'the shortcuts are on the desktop and in the start menu' {
+@test 'the shortcuts on the desktop and in the start menu point to the application' {
+    application=$(wslpath -w "${PATH_RESOURCES%/resources/resources}/Rancher Desktop.exe")
+    # The MSI creates advertised shortcuts. They refer to a component of the MSI,
+    # and their TargetPath is only the path of an icon, so ask Windows Installer
+    # for the program. The output has the arguments in brackets, so "[]" means that
+    # the shortcut doesn't have any.
     # shellcheck disable=SC2016 # PowerShell expands these variables.
     script='
+        $shell = New-Object -ComObject WScript.Shell
+        $installer = New-Object -ComObject WindowsInstaller.Installer
+        function Get-ComProperty($object, $name, $parameters) {
+            $object.GetType().InvokeMember($name, "GetProperty", $null, $object, $parameters)
+        }
         foreach ($name in "CommonDesktopDirectory", "CommonPrograms", "DesktopDirectory", "Programs") {
             $folder = [Environment]::GetFolderPath($name, "DoNotVerify")
-            if (Test-Path "$folder\Rancher Desktop.lnk") { $name }
+            $link = "$folder\Rancher Desktop.lnk"
+            if (Test-Path $link) {
+                $record = Get-ComProperty $installer "ShortcutTarget" @($link)
+                $product = [string](Get-ComProperty $record "StringData" @(1))
+                $component = [string](Get-ComProperty $record "StringData" @(3))
+                $program = Get-ComProperty $installer "ComponentPath" @($product, $component)
+                $arguments = $shell.CreateShortcut($link).Arguments
+                "${name}: $program [$arguments]"
+            }
         }'
     run -0 powershell_output "$script"
     if installed_for_all_users; then
         assert_output - <<EOF
-CommonDesktopDirectory
-CommonPrograms
+CommonDesktopDirectory: $application []
+CommonPrograms: $application []
 EOF
     else
         assert_output - <<EOF
-DesktopDirectory
-Programs
+DesktopDirectory: $application []
+Programs: $application []
 EOF
     fi
 }

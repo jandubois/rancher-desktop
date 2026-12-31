@@ -1,20 +1,23 @@
+import fs from 'fs';
+
 import { expect, test } from '@playwright/test';
 
 import { clickTrayItem, readTrayMenu, startTrayHost, stopTrayHost } from './tray/tray';
-import { getBackendState, isCI, resetData, restartTimeout } from './utils';
+import { getBackendState, isCI, lockFile, resetData, restartTimeout } from './utils';
 
 import { NavPage } from '@/e2e/pages/nav-page';
 import { createDefaultSettings, startRancherDesktop, teardown, tool } from '@/e2e/utils/TestUtils';
+import { ContainerEngine } from '@pkg/config/settings';
 import { spawnFile } from '@pkg/utils/childProcess';
 
 import type { ElectronApplication, Page } from '@playwright/test';
 
 /**
- * Replaces the tray checks of the manual QASE cases RD-1, RD-2, RD-23, RD-24,
- * RD-47, RD-74, RD-75, and RD-188, and the focus check of RD-71.  The tests read
- * and click the menu from outside the app.  They can't see the picture of the icon,
- * so they don't notice a wrong one.  qase/preferences.e2e.spec.ts checks the options
- * for the icon and the background start in the Preferences window.
+ * Replaces the tray checks of the manual QASE cases RD-1, RD-2, RD-20, RD-23, RD-24,
+ * RD-47, RD-74, RD-75, RD-173, RD-174, and RD-188, and the focus check of RD-71.
+ * The tests read and click the menu from outside the app.  They can't see the picture
+ * of the icon, so they don't notice a wrong one.  qase/preferences.e2e.spec.ts checks
+ * the options for the icon and the background start in the Preferences window.
  *
  * The tests need a real backend, because the mock backend is never in the state
  * DISABLED.
@@ -89,9 +92,10 @@ test.describe.serial('Tray menu', () => {
     const env = await startTrayHost();
 
     createDefaultSettings({
-      application: { startInBackground: true },
-      kubernetes:  { enabled: false, version: '1.33.3' },
-      diagnostics: { connectivity: { interval: 1_000 } },
+      application:     { startInBackground: true },
+      containerEngine: { name: ContainerEngine.MOBY },
+      kubernetes:      { enabled: false, version: '1.33.3' },
+      diagnostics:     { connectivity: { interval: 1_000 } },
     });
     electronApp = await startRancherDesktop(testInfo, { mock: false, timeout: 120_000, env });
   });
@@ -113,10 +117,11 @@ test.describe.serial('Tray menu', () => {
     expect(await countWindows()).toBe(0);
   });
 
+  // https://app.qase.io/case/RD-20
   // https://app.qase.io/case/RD-23
   test('the menu shows that Kubernetes is disabled', async() => {
     await waitForBackend('DISABLED');
-    menuWithoutKubernetes = await waitForItems('Kubernetes is disabled', 'Open cluster dashboard');
+    menuWithoutKubernetes = await waitForItems('Kubernetes is disabled', 'Open cluster dashboard', 'Container engine: dockerd (moby)');
     // The status item is always disabled, so this checks that the script can recognize
     // a disabled item.  If it couldn't, the next test would keep failing as expected
     // even after the bug is fixed.
@@ -153,14 +158,40 @@ test.describe.serial('Tray menu', () => {
     await waitForItems('Network status: online');
   });
 
+  // https://app.qase.io/case/RD-20
   // https://app.qase.io/case/RD-24
   test('the menu shows that Kubernetes is running', async() => {
-    await tool('rdctl', 'set', '--kubernetes.enabled=true');
+    // Change both settings at once, so that the backend restarts only once.
+    await tool('rdctl', 'set', '--kubernetes.enabled=true', '--container-engine.name=containerd');
     await waitForBackend('STARTED');
 
-    const menu = await waitForItems('Kubernetes is running');
+    const menu = await waitForItems('Kubernetes is running', 'Container engine: containerd');
 
     expect(menu.get('Open cluster dashboard')).toBe(true);
+  });
+
+  // A real snapshot could finish before the test has read the menu, so the test creates
+  // and deletes the lock file itself.  Then it sends the request that rdctl sends at the
+  // end of a snapshot operation.  The request makes the app look for the lock file, and
+  // it doesn't restart a backend that is already running.  During a snapshot operation,
+  // a dialog blocks the main window.  That window isn't open yet, so the dialog doesn't
+  // appear here.
+  // https://app.qase.io/case/RD-173
+  // https://app.qase.io/case/RD-174
+  test('a snapshot operation disables the menu items except the one for the main window', async() => {
+    const checkLock = () => tool('rdctl', 'api', '/v1/backend_state', '--method', 'PUT', '--body', '{"vmState":"STARTED"}');
+    const waitForEnabledItems = (labels: string[]) =>
+      waitForMenu(menu => expect(actionItems.filter(label => menu.get(label))).toEqual(labels));
+
+    await waitForEnabledItems(actionItems);
+    fs.writeFileSync(lockFile, JSON.stringify({ action: 'Creating snapshot "other"' }));
+    await checkLock();
+    await waitForEnabledItems(['Open main window']);
+
+    fs.rmSync(lockFile);
+    await checkLock();
+    await waitForEnabledItems(actionItems);
+    expect(await getBackendState()).toBe('STARTED');
   });
 
   // https://app.qase.io/case/RD-75
@@ -219,6 +250,6 @@ test.describe.serial('Tray menu', () => {
     expect(await countWindows()).toBe(0);
 
     await tool('rdctl', 'set', '--application.hide-notification-icon=false');
-    await waitForItems(...actionItems);
+    await waitForItems(...actionItems, 'Kubernetes is running');
   });
 });
