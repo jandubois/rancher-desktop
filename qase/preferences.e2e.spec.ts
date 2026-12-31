@@ -367,10 +367,10 @@ test.describe('Preferences', () => {
     });
 
     // https://app.qase.io/case/RD-67
-    // Known bug: every change of the text enables Apply.  The tab disables it only
-    // when the error appears, not when one duplicate replaces another.
-    test.fail('Apply stays disabled when one duplicate replaces another', async() => {
+    test('Apply stays disabled when one duplicate replaces another', async() => {
       await expect(applyButton()).toBeDisabled();
+      // Give the trace time to record the window.
+      await preferences.page.waitForTimeout(2_000);
     });
 
     // https://app.qase.io/case/RD-67
