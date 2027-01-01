@@ -90,15 +90,20 @@ stop_lima() {
     timeout 180 "$PROBE_LIMACTL" stop 0 || "$PROBE_LIMACTL" stop --force 0
 }
 
-# repeat_boots NAME START STOP: start and stop the VM for 45 minutes, but at
-# most 12 times.
+# Record host activity in the logs directory until killed.
+start_sampler() {
+    "$PATH_BATS_HELPERS/sample.sh" "$PATH_BATS_LOGS/_samples" >/dev/null 2>&1 3>&- 4>&- &
+}
+
+# repeat_boots NAME START STOP: start and stop the VM for PROBE_MINUTES, but at
+# most PROBE_BOOTS times.
 repeat_boots() {
     local begin=$SECONDS
     local n
-    "$PATH_BATS_HELPERS/sample.sh" "$PATH_BATS_LOGS/_samples" >/dev/null 2>&1 3>&- &
+    start_sampler
     local sampler=$!
     for ((n = 1; n <= ${PROBE_BOOTS:-12}; n++)); do
-        ((SECONDS - begin < 45 * 60)) || break
+        ((SECONDS - begin < ${PROBE_MINUTES:-45} * 60)) || break
         timed_boot "$1-$n-at-$(((SECONDS - begin) / 60))min" "$2" "$3"
     done
     kill "$sampler" || :

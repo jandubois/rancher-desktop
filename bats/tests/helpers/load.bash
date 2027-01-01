@@ -138,7 +138,10 @@ setup() {
         echo "#"
     fi
 
-    if is_macos && [[ $BATS_TEST_FILENAME == */snapshots/* ]]; then
+    if is_macos && [[ $BATS_TEST_FILENAME =~ /(snapshots|lastfile)/ ]]; then
+        if ((BATS_SUITE_TEST_NUMBER == 1)); then
+            start_sampler
+        fi
         host_probe "test-$BATS_SUITE_TEST_NUMBER"
     fi
 
@@ -146,7 +149,7 @@ setup() {
 }
 
 teardown() {
-    if is_macos && [[ $BATS_TEST_FILENAME == */snapshots/* ]]; then
+    if is_macos && [[ $BATS_TEST_FILENAME =~ /(snapshots|lastfile)/ ]]; then
         probe_print "boot label=test-$BATS_SUITE_TEST_NUMBER $(boot_phases)"
     fi
     if [ -z "$BATS_TEST_SKIPPED" ] && [ -z "$BATS_TEST_COMPLETED" ]; then
