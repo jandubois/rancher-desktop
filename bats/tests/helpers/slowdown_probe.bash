@@ -44,24 +44,65 @@ boot_phases() {
         END {printf "kernel=%.1f apkovl=%.1f packages=%.1f", k, b - a, d - c}'
 }
 
-# Start the VM, report how long it took, and stop it again.  Never fails, so
-# that one bad boot does not end the experiment.
+# Run a command, report how long the VM takes to finish booting, and stop it
+# again.  Never fails, so that one bad boot does not end the experiment.
 timed_boot() {
-    local label=$1 start=$SECONDS boot=timeout
+    local label=$1
+    local start_vm=$2
+    local stop_vm=$3
+    local boot=timeout
     host_probe "$label"
-    start=$SECONDS
-    start_container_engine >/dev/null 2>&1 3>&- || probe_print "start failed label=$label"
+    local start=$SECONDS
+    (
+        sleep "${PROBE_TOP_DELAY:-25}"
+        top_probe "$label-booting"
+    ) &
+    local top_pid=$!
+    "$start_vm" >/dev/null 2>&1 3>&- || probe_print "start failed label=$label"
     while ((SECONDS - start < 900)); do
-        if (cd / && RD_TIMEOUT=20s rdctl shell test -f /var/run/lima-boot-done) >/dev/null 2>&1 3>&-; then
+        if (cd / && timeout 20 "$PROBE_LIMACTL" shell 0 test -f /var/run/lima-boot-done) >/dev/null 2>&1 3>&-; then
             boot=$((SECONDS - start))
             break
         fi
         sleep 2
     done
-    probe_print "boot label=$label seconds=$boot $(boot_phases)"
-    try --no-scale --max 60 --delay 5 assert_backend_available >/dev/null 2>&1 || :
-    probe_print "backend label=$label seconds=$((SECONDS - start))"
-    top_probe "$label"
-    RD_TIMEOUT=180s rdctl shutdown >/dev/null 2>&1 3>&- || probe_print "shutdown failed label=$label"
+    wait "$top_pid" || :
+    probe_print "boot label=$label seconds=$boot $(boot_phases) free=$(vm_stat | awk '/Pages free/ {print int($3 / 256)}')MB"
+    "$stop_vm" >/dev/null 2>&1 3>&- || probe_print "stop failed label=$label"
     sleep 5
 }
+
+start_rd() {
+    start_container_engine
+    try --no-scale --max 60 --delay 5 assert_backend_available
+}
+
+stop_rd() {
+    RD_TIMEOUT=180s rdctl shutdown
+}
+
+# `limactl start` blocks until the VM is ready.
+start_lima() {
+    (cd / && timeout 900 "$PROBE_LIMACTL" start --tty=false 0)
+}
+
+stop_lima() {
+    timeout 180 "$PROBE_LIMACTL" stop 0 || "$PROBE_LIMACTL" stop --force 0
+}
+
+# repeat_boots NAME START STOP: start and stop the VM for 45 minutes, but at
+# most 12 times.
+repeat_boots() {
+    local begin=$SECONDS
+    local n
+    "$PATH_BATS_HELPERS/sample.sh" "$PATH_BATS_LOGS/_samples" >/dev/null 2>&1 3>&- &
+    local sampler=$!
+    for ((n = 1; n <= ${PROBE_BOOTS:-12}; n++)); do
+        ((SECONDS - begin < 45 * 60)) || break
+        timed_boot "$1-$n-at-$(((SECONDS - begin) / 60))min" "$2" "$3"
+    done
+    kill "$sampler" || :
+}
+
+export LIMA_HOME
+PROBE_LIMACTL="$PATH_RESOURCES/$PLATFORM/lima/bin/limactl"
