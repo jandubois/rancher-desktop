@@ -111,3 +111,25 @@ repeat_boots() {
 
 export LIMA_HOME
 PROBE_LIMACTL="$PATH_RESOURCES/$PLATFORM/lima/bin/limactl"
+
+# Run the host benchmarks.  Only a run with vms=0 measures the runner alone.
+host_bench() {
+    local bench="$BATS_SUITE_TMPDIR/hostbench"
+    if [[ ! -x $bench ]]; then
+        cc -O1 -o "$bench" "$PATH_BATS_HELPERS/hostbench.c"
+    fi
+    probe_print "bench label=$1 vms=$(pgrep -f com.apple.Virtualization.VirtualMachine | wc -l | xargs)" \
+        "$("$bench")" "$(vm_stat | awk -F'[:.]' '
+            /^Pages (free|active|inactive|speculative|wired down|purgeable)|^File-backed|^Anonymous|^Pages occupied/ {
+                gsub(/[ "]+/, "_", $1); printf "%s=%dMB ", $1, $2 / 256}')"
+}
+
+# The directory name says which treatment to apply, as in slow-rest-a.
+apply_treatment() {
+    case "$(basename "$BATS_TEST_DIRNAME")" in
+    slow-control) ;;
+    slow-rest-*) sleep 900 ;;
+    slow-purge-*) sudo purge ;;
+    *) fail "unknown treatment" ;;
+    esac
+}

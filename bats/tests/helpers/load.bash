@@ -144,12 +144,16 @@ setup() {
         fi
         host_probe "test-$BATS_SUITE_TEST_NUMBER"
     fi
+    # The VM is down before these two tests of each round.
+    if [[ $BATS_TEST_FILENAME =~ /slow-.*/round- ]] && ((BATS_TEST_NUMBER == 2 || BATS_TEST_NUMBER == 6)); then
+        host_bench "test-$BATS_SUITE_TEST_NUMBER"
+    fi
 
     call_local_function
 }
 
 teardown() {
-    if is_macos && [[ $BATS_TEST_FILENAME =~ /(snapshots|lastfile)/ ]]; then
+    if is_macos && [[ $BATS_TEST_FILENAME =~ /(snapshots|lastfile|slow-.*)/ ]]; then
         probe_print "boot label=test-$BATS_SUITE_TEST_NUMBER $(boot_phases)"
     fi
     if [ -z "$BATS_TEST_SKIPPED" ] && [ -z "$BATS_TEST_COMPLETED" ]; then

@@ -1,0 +1,1 @@
+../slowdown/treatment.bats
