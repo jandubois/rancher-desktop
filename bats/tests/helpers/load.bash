@@ -73,6 +73,7 @@ source "$PATH_BATS_HELPERS/profile.bash"
 # vm.bash uses various PATH_* variables from paths.bash,
 # rdctl from commands.bash, and jq_output from utils.bash
 source "$PATH_BATS_HELPERS/vm.bash"
+source "$PATH_BATS_HELPERS/slowdown_probe.bash"
 
 # Add BATS helper executables to $PATH.  On Windows, we use the Linux version
 # from WSL.
@@ -137,10 +138,17 @@ setup() {
         echo "#"
     fi
 
+    if is_macos && [[ $BATS_TEST_FILENAME == */snapshots/* ]]; then
+        host_probe "test-$BATS_SUITE_TEST_NUMBER"
+    fi
+
     call_local_function
 }
 
 teardown() {
+    if is_macos && [[ $BATS_TEST_FILENAME == */snapshots/* ]]; then
+        probe_print "boot label=test-$BATS_SUITE_TEST_NUMBER $(boot_phases)"
+    fi
     if [ -z "$BATS_TEST_SKIPPED" ] && [ -z "$BATS_TEST_COMPLETED" ]; then
         capture_logs
         take_screenshot
