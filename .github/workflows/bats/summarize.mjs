@@ -228,7 +228,8 @@ async function updateRunInfo(runs) {
     // Because there may be more values than the ones we're looking for, we can't
     // just make it a Map.
     const jobMap = jobInfo.jobs.map(job => {
-      const name = (/\((.*)\)/.exec(job.name) ?? [])[1];
+      // GitHub truncates long job names, which drops the closing parenthesis.
+      const name = (/\(([^)]*)/.exec(job.name) ?? [])[1];
       const vals = new Set((name?.split(',') ?? []).map(n => n.trim()));
       return /** @type {const} */([vals, job.id]);
     });
