@@ -4,6 +4,11 @@ probe_print() {
     echo "# probe $(date -u +%H:%M:%S) $*" >&3
 }
 
+# pgrep fails when there is no VM, and pipefail would pass that failure on.
+count_vms() {
+    { pgrep -f com.apple.Virtualization.VirtualMachine || :; } | wc -l | xargs
+}
+
 # Time a fixed amount of hashing, in ms: one process, then one per CPU.
 host_probe() {
     local start end cpu1 cpun i
@@ -52,7 +57,7 @@ timed_boot() {
     local stop_vm=$3
     local boot=timeout
     local stale
-    stale=$(pgrep -f com.apple.Virtualization.VirtualMachine | wc -l | xargs)
+    stale=$(count_vms)
     host_probe "$label"
     local start=$SECONDS
     local top_pid=
@@ -103,7 +108,7 @@ stop_lima() {
 # Stop RD and the VM, whatever state they are in.
 stop_everything() {
     stop_rd || probe_print "rdctl shutdown failed"
-    if pgrep -f com.apple.Virtualization.VirtualMachine >/dev/null; then
+    if (($(count_vms) > 0)); then
         stop_lima || probe_print "limactl stop failed"
     fi
 }
@@ -136,7 +141,7 @@ host_bench() {
     if [[ ! -x $bench ]]; then
         cc -O1 -o "$bench" "$PATH_BATS_HELPERS/hostbench.c"
     fi
-    probe_print "bench label=$1 vms=$(pgrep -f com.apple.Virtualization.VirtualMachine | wc -l | xargs)" \
+    probe_print "bench label=$1 vms=$(count_vms)" \
         "$("$bench")" "$(vm_stat | awk -F'[:.]' '
             /^Pages (free|active|inactive|speculative|wired down|purgeable)|^File-backed|^Anonymous|^Pages occupied/ {
                 gsub(/[ "]+/, "_", $1); printf "%s=%dMB ", $1, $2 / 256}')"
