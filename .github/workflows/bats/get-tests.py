@@ -37,10 +37,12 @@ class Result:
 
     key = staticmethod(attrgetter("name", "host", "engine"))
 
-# The macOS runners are too slow for these suites to finish in a single job.
-# A job that hits the Run BATS step's two-hour timeout does not report the
-# tests that it never reached.
-SPLIT_PER_FILE_ON_MAC = ("k8s", "containers")
+# On the slow macOS runners, each file in these suites gets its own job.
+# In a single job, the k8s and containers suites hit the Run BATS step's
+# two-hour timeout, and the job does not report the tests still left to run.
+# The snapshots suite usually finishes in time, but VM starts take longer late
+# in a job, so its last tests can time out waiting for the VM.
+SPLIT_PER_FILE_ON_MAC = ("k8s", "containers", "snapshots")
 
 def resolve_test(test: str, platform: Platforms) -> Iterator[str]:
     """
