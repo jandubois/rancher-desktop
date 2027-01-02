@@ -166,6 +166,14 @@ guest_bench() {
     probe_print "guest label=$1 $result"
 }
 
+# Run a command as root, and kill it after SECONDS.  The time limit runs as root
+# too, because our user can't signal a root process.
+sudo_timeout() {
+    local seconds=$1
+    shift
+    sudo "$(type -P timeout)" --kill-after=10 "$seconds" "$@"
+}
+
 # Run the VM without an operating system, and save the kernel's memory zones
 # and the full process list.  Call it only when no other VM runs.
 deep_probe() {
@@ -179,7 +187,7 @@ deep_probe() {
     fi
     result=$(timeout 180 "$tinyvm" 2>&1) || result="failed $result"
     probe_print "tinyvm label=$1 vms=$(count_vms) $result"
-    sudo zprint >"$dir/zprint-$1.txt" 2>&1 || probe_print "zprint failed label=$1"
+    sudo_timeout 60 zprint >"$dir/zprint-$1.txt" 2>&1 || probe_print "zprint failed label=$1"
     ps -axo pid,ppid,etime,time,rss,command >"$dir/ps-$1.txt"
 }
 
@@ -196,7 +204,7 @@ spindump_boot() {
     done
     [[ -n $pid ]] || return 1
     sleep 5
-    sudo spindump "$pid" 10 10 -onlyTarget -noBinary -o "$dir/spindump-$1.txt"
+    sudo_timeout 180 spindump "$pid" 10 10 -onlyTarget -noBinary -o "$dir/spindump-$1.txt"
 }
 
 # The second round of top shows current CPU use.
