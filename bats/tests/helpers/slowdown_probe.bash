@@ -53,11 +53,14 @@ timed_boot() {
     local boot=timeout
     host_probe "$label"
     local start=$SECONDS
-    (
-        sleep "${PROBE_TOP_DELAY:-25}"
-        top_probe "$label-booting"
-    ) &
-    local top_pid=$!
+    local top_pid=
+    if [[ -z ${PROBE_NO_TOP:-} ]]; then
+        (
+            sleep "${PROBE_TOP_DELAY:-25}"
+            top_probe "$label-booting"
+        ) &
+        top_pid=$!
+    fi
     "$start_vm" >/dev/null 2>&1 3>&- || probe_print "start failed label=$label"
     while ((SECONDS - start < 900)); do
         if (cd / && timeout 20 "$PROBE_LIMACTL" shell 0 test -f /var/run/lima-boot-done) >/dev/null 2>&1 3>&-; then
@@ -66,8 +69,12 @@ timed_boot() {
         fi
         sleep 2
     done
-    wait "$top_pid" || :
+    [[ -z $top_pid ]] || wait "$top_pid" || :
     probe_print "boot label=$label seconds=$boot $(boot_phases) free=$(vm_stat | awk '/Pages free/ {print int($3 / 256)}')MB"
+    if [[ -n ${PROBE_BENCH_UP:-} && $boot != timeout ]]; then
+        host_bench "$label-up"
+        guest_bench "$label"
+    fi
     "$stop_vm" >/dev/null 2>&1 3>&- || probe_print "stop failed label=$label"
     sleep 5
 }
@@ -122,6 +129,16 @@ host_bench() {
         "$("$bench")" "$(vm_stat | awk -F'[:.]' '
             /^Pages (free|active|inactive|speculative|wired down|purgeable)|^File-backed|^Anonymous|^Pages occupied/ {
                 gsub(/[ "]+/, "_", $1); printf "%s=%dMB ", $1, $2 / 256}')"
+}
+
+# Run the same benchmarks inside the guest.  Rebuild guestbench with
+# uvx --from ziglang python-zig cc -target x86_64-linux-musl -O1 -s -static -o guestbench hostbench.c
+guest_bench() {
+    local result
+    result=$(cd / && timeout 300 "$PROBE_LIMACTL" shell 0 sh -c \
+        'cat >/tmp/guestbench && chmod +x /tmp/guestbench && /tmp/guestbench' \
+        <"$PATH_BATS_HELPERS/guestbench" 2>/dev/null 3>&-) || result="failed $result"
+    probe_print "guest label=$1 $result"
 }
 
 # The directory name says which treatment to apply, as in slow-rest-a.

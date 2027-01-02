@@ -5,9 +5,10 @@
 // Scratch code for a CI experiment; not for merging.
 //
 // Time the kinds of work that a hypervisor can slow down, and print the median
-// of five rounds of each on one line.
+// of five rounds of each on one line.  Runs on the macOS host and, built as
+// guestbench, inside the Linux guest.
 
-#include <mach/mach_time.h>
+#define _GNU_SOURCE
 #include <pthread.h>
 #include <spawn.h>
 #include <stdint.h>
@@ -15,6 +16,7 @@
 #include <stdlib.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #define ROUNDS 5
@@ -22,10 +24,11 @@
 #define MB (1024UL * 1024UL)
 
 extern char **environ;
-static mach_timebase_info_data_t timebase;
 
 static double now_ns(void) {
-    return (double)mach_absolute_time() * timebase.numer / timebase.denom;
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1e9 + ts.tv_nsec;
 }
 
 static void check(int ok, const char *what) {
@@ -73,7 +76,11 @@ static double bench_fault(void) {
 
 static double bench_spawn(void) {
     const int n = 40;
+#if defined(__APPLE__)
     char *argv[] = {"/usr/bin/true", NULL};
+#else
+    char *argv[] = {"/bin/true", NULL};
+#endif
     double start = now_ns();
     for (int i = 0; i < n; i++) {
         pid_t pid;
@@ -134,7 +141,7 @@ static double bench_chase(void) {
             buffer[i * stride] = (uint32_t)i;
         }
         for (size_t i = pages - 1; i > 0; i--) {
-            size_t j = arc4random_uniform((uint32_t)i);
+            size_t j = (size_t)random() % i;
             uint32_t tmp = buffer[i * stride];
             buffer[i * stride] = buffer[j * stride];
             buffer[j * stride] = tmp;
@@ -197,7 +204,6 @@ int main(void) {
         {"spawn_ns", bench_spawn},     {"pingpong_ns", bench_pingpong}, {"sleep_late_ns", bench_sleep},
         {"chase_ns", bench_chase},     {"lost_pct", bench_lost},
     };
-    mach_timebase_info(&timebase);
     check(pipe(ping) == 0 && pipe(pong) == 0, "pipe");
     for (size_t b = 0; b < sizeof(benches) / sizeof(benches[0]); b++) {
         double result[ROUNDS];
