@@ -51,6 +51,8 @@ timed_boot() {
     local start_vm=$2
     local stop_vm=$3
     local boot=timeout
+    local stale
+    stale=$(pgrep -f com.apple.Virtualization.VirtualMachine | wc -l | xargs)
     host_probe "$label"
     local start=$SECONDS
     local top_pid=
@@ -70,8 +72,9 @@ timed_boot() {
         sleep 2
     done
     [[ -z $top_pid ]] || wait "$top_pid" || :
-    probe_print "boot label=$label seconds=$boot $(boot_phases) free=$(vm_stat | awk '/Pages free/ {print int($3 / 256)}')MB"
+    probe_print "boot label=$label seconds=$boot stale=$stale $(boot_phases) free=$(vm_stat | awk '/Pages free/ {print int($3 / 256)}')MB"
     if [[ -n ${PROBE_BENCH_UP:-} && $boot != timeout ]]; then
+        top_probe "$label-up"
         host_bench "$label-up"
         guest_bench "$label"
     fi
@@ -95,6 +98,14 @@ start_lima() {
 
 stop_lima() {
     timeout 180 "$PROBE_LIMACTL" stop 0 || "$PROBE_LIMACTL" stop --force 0
+}
+
+# Stop RD and the VM, whatever state they are in.
+stop_everything() {
+    stop_rd || probe_print "rdctl shutdown failed"
+    if pgrep -f com.apple.Virtualization.VirtualMachine >/dev/null; then
+        stop_lima || probe_print "limactl stop failed"
+    fi
 }
 
 # Record host activity in the logs directory until killed.
