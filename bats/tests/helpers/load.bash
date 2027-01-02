@@ -147,6 +147,9 @@ setup() {
     # The VM is down before these two tests of each round.
     if [[ $BATS_TEST_FILENAME =~ /(slow|guest)-.*/round- ]] && ((BATS_TEST_NUMBER == 2 || BATS_TEST_NUMBER == 6)); then
         host_bench "test-$BATS_SUITE_TEST_NUMBER"
+        if [[ $BATS_TEST_FILENAME =~ /guest-.*/ ]]; then
+            deep_probe "test-$BATS_SUITE_TEST_NUMBER"
+        fi
     fi
 
     call_local_function

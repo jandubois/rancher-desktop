@@ -68,6 +68,11 @@ timed_boot() {
         ) &
         top_pid=$!
     fi
+    local dump_pid=
+    if [[ -n ${PROBE_DEEP:-} ]]; then
+        spindump_boot "$label" >/dev/null 2>&1 3>&- 4>&- &
+        dump_pid=$!
+    fi
     "$start_vm" >/dev/null 2>&1 3>&- || probe_print "start failed label=$label"
     while ((SECONDS - start < 900)); do
         if (cd / && timeout 20 "$PROBE_LIMACTL" shell 0 test -f /var/run/lima-boot-done) >/dev/null 2>&1 3>&-; then
@@ -78,6 +83,10 @@ timed_boot() {
     done
     [[ -z $top_pid ]] || wait "$top_pid" || :
     probe_print "boot label=$label seconds=$boot stale=$stale $(boot_phases) free=$(vm_stat | awk '/Pages free/ {print int($3 / 256)}')MB"
+    if [[ -n $dump_pid ]]; then
+        wait "$dump_pid" || probe_print "spindump failed label=$label"
+        guest_top "$label"
+    fi
     if [[ -n ${PROBE_BENCH_UP:-} && $boot != timeout ]]; then
         top_probe "$label-up"
         host_bench "$label-up"
@@ -155,6 +164,53 @@ guest_bench() {
         'cat >/tmp/guestbench && chmod +x /tmp/guestbench && /tmp/guestbench' \
         <"$PATH_BATS_HELPERS/guestbench" 2>/dev/null 3>&-) || result="failed $result"
     probe_print "guest label=$1 $result"
+}
+
+# Run the VM without an operating system, and save the kernel's memory zones
+# and the full process list.  Call it only when no other VM runs.
+deep_probe() {
+    local tinyvm="$BATS_SUITE_TMPDIR/tinyvm"
+    local dir="$PATH_BATS_LOGS/_probe"
+    local result
+    mkdir -p "$dir"
+    if [[ ! -x $tinyvm ]]; then
+        cc -O1 -arch x86_64 -framework Hypervisor -o "$tinyvm" "$PATH_BATS_HELPERS/tinyvm.c"
+        codesign --sign - --entitlements "$PATH_BATS_HELPERS/tinyvm.entitlements" "$tinyvm" 2>/dev/null
+    fi
+    result=$(timeout 180 "$tinyvm" 2>&1) || result="failed $result"
+    probe_print "tinyvm label=$1 vms=$(count_vms) $result"
+    sudo zprint >"$dir/zprint-$1.txt" 2>&1 || probe_print "zprint failed label=$1"
+    ps -axo pid,ppid,etime,time,rss,command >"$dir/ps-$1.txt"
+}
+
+# Sample the VM process's user and kernel stacks for 10 s, starting 5 s after
+# the process shows up, while the guest's kernel and init run.
+spindump_boot() {
+    local dir="$PATH_BATS_LOGS/_probe"
+    local pid=
+    local i
+    mkdir -p "$dir"
+    for ((i = 0; i < 120; i++)); do
+        pid=$(pgrep -f com.apple.Virtualization.VirtualMachine) && break
+        sleep 1
+    done
+    [[ -n $pid ]] || return 1
+    sleep 5
+    sudo spindump "$pid" 10 10 -onlyTarget -noBinary -o "$dir/spindump-$1.txt"
+}
+
+# The second round of top shows current CPU use.
+guest_top() {
+    local file="$PATH_BATS_LOGS/_probe/guest-top-$1.txt"
+    if (cd / && timeout 60 "$PROBE_LIMACTL" shell 0 sh -c \
+        'cat /proc/uptime /proc/loadavg; top -b -n 2 -d 5') >"$file" 2>&1 3>&-; then
+        local line
+        awk '/^Mem:/ {n++} n == 2' "$file" | sed -n '2p;5,9p' | while read -r line; do
+            probe_print "guesttop label=$1 $line"
+        done
+    else
+        probe_print "guesttop failed label=$1"
+    fi
 }
 
 # The directory name says which treatment to apply, as in slow-rest-a.
